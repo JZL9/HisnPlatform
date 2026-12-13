@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Pricing" %}{% endblock %}
+
+{% block content %}
+  <h1 class="h2 mb-2">{% translate "Pricing" %}</h1>
+  <p class="text-body-secondary mb-4">{% translate "Monthly prices in Saudi riyals. Limits are shown before any checkout." %}</p>
+  <div class="row g-4">
+    {% for plan in plans %}
+      <div class="col-md-4">
+        {% include "partials/_plan_card.html" %}
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

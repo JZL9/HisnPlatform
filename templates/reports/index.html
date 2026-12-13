@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Reports" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-4">{% translate "Reports" %}</h1>
+  {% translate "No reports yet" as empty_title %}
+  {% translate "Reports are generated from a saved snapshot of your checks and findings." as empty_text %}
+  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+{% endblock %}

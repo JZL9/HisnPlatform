@@ -1,0 +1,18 @@
+{% extends "auth_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Sign in" %}{% endblock %}
+
+{% block auth_content %}
+  <h1 class="h4 mb-4">{% translate "Sign in" %}</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/_form.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary w-100">{% translate "Sign in" %}</button>
+  </form>
+  <div class="d-flex justify-content-between mt-3 small">
+    <a href="{% url 'accounts:password_reset' %}">{% translate "Forgot your password?" %}</a>
+    <a href="{% url 'accounts:signup' %}">{% translate "Create an account" %}</a>
+  </div>
+{% endblock %}

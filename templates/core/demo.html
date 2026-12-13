@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Demo" %}{% endblock %}
+
+{% block content %}
+  <h1 class="h2 mb-3">{% translate "Guided demo" %}</h1>
+  <p class="text-body-secondary">{% translate "The demo uses a fictitious company, reserved example domains and labeled sample data. It makes no network checks, sends nothing and charges nothing." %}</p>
+  {% translate "The guided demo is being prepared" as empty_title %}
+  {% translate "It will walk through a domain check, a connected service and a message review from start to verified result." as empty_text %}
+  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+{% endblock %}

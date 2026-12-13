@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Message review" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-4">{% translate "Message review" %}</h1>
+  {% translate "No reviews yet" as empty_title %}
+  {% translate "Paste a suspicious email or invoice instruction to see which warning signs it contains." as empty_text %}
+  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+{% endblock %}

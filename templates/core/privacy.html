@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Privacy" %}{% endblock %}
+
+{% block content %}
+  <h1 class="h2 mb-4">{% translate "Privacy" %}</h1>
+  <div class="alert alert-warning" role="note">{% translate "Draft. This policy needs a qualified review before HISN accepts real customer data." %}</div>
+  <p>{% translate "HISN reads public configuration of domains you have verified and, if you connect them, read-only settings from Microsoft 365 and Cloudflare. It never changes your systems." %}</p>
+  <p>{% translate "Messages you paste for review are processed in memory and discarded. Only redacted warning signs and the case history are kept." %}</p>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block body %}
+  <section class="hero py-5">
+    <div class="container py-lg-4">
+      {% include "partials/_messages.html" %}
+      <div class="row align-items-center g-5">
+        <div class="col-lg-7">
+          <h1 class="display-5 fw-bold mb-3">{% translate "Know where the risk is, and follow its fix until you are sure." %}</h1>
+          <p class="lead text-body-secondary mb-4">{% translate "HISN checks your domain, email and connected services, explains what needs attention in plain language, and tracks every fix until it is verified." %}</p>
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-lg" href="{% url 'accounts:signup' %}">{% translate "Start free" %}</a>
+            <a class="btn btn-outline-primary btn-lg" href="{% url 'core:demo' %}">{% translate "Try the demo" %}</a>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <ol class="list-group list-group-numbered">
+            <li class="list-group-item">{% translate "What needs attention?" %}</li>
+            <li class="list-group-item">{% translate "Who is fixing it?" %}</li>
+            <li class="list-group-item">{% translate "How do we know it was fixed?" %}</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}

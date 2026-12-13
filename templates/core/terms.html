@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Terms" %}{% endblock %}
+
+{% block content %}
+  <h1 class="h2 mb-4">{% translate "Terms" %}</h1>
+  <div class="alert alert-warning" role="note">{% translate "Draft. These terms need a qualified review before HISN accepts payments." %}</div>
+  <p>{% translate "HISN monitors and advises. It does not block traffic or email, and a score is not proof of safety or certification." %}</p>
+{% endblock %}

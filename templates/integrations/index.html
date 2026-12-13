@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Connected services" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-4">{% translate "Connected services" %}</h1>
+  {% translate "No services connected" as empty_title %}
+  {% translate "Microsoft 365 and Cloudflare connections are read-only and can be revoked at any time." as empty_text %}
+  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "How it works" %}{% endblock %}
+
+{% block content %}
+  <h1 class="h2 mb-4">{% translate "How it works" %}</h1>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">{% translate "Prove and check" %}</h2>
+          <p class="mb-0">{% translate "Verify your domain with a DNS record, then run read-only checks on web and email configuration." %}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">{% translate "Assign and fix" %}</h2>
+          <p class="mb-0">{% translate "Each finding explains the business impact and the exact change. Assign it to the person who will make it." %}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100">
+        <div class="card-body">
+          <h2 class="h5">{% translate "Recheck and report" %}</h2>
+          <p class="mb-0">{% translate "Recheck after the fix. Issues close only on verified evidence, and the report shows before and after." %}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

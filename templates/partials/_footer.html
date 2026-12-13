@@ -1,0 +1,12 @@
+{% load i18n %}
+<footer class="border-top py-4 mt-auto">
+  <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 small text-body-secondary">
+    <p class="mb-0">© <span lang="ar">حصن</span> <span lang="en">HISN</span></p>
+    <ul class="list-inline mb-0">
+      <li class="list-inline-item"><a href="{% url 'core:how_it_works' %}">{% translate "How it works" %}</a></li>
+      <li class="list-inline-item"><a href="{% url 'core:pricing' %}">{% translate "Pricing" %}</a></li>
+      <li class="list-inline-item"><a href="{% url 'core:privacy' %}">{% translate "Privacy" %}</a></li>
+      <li class="list-inline-item"><a href="{% url 'core:terms' %}">{% translate "Terms" %}</a></li>
+    </ul>
+  </div>
+</footer>

@@ -1,0 +1,49 @@
+{% load static i18n %}
+<header class="border-bottom bg-body">
+  <nav class="navbar navbar-expand-md container" aria-label="{% translate 'Main' %}">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
+      <img src="{% static 'img/hisn-mark.svg' %}" alt="" width="32" height="32">
+      <span class="brand-ar" lang="ar">حصن</span>
+      <span class="brand-en" lang="en">HISN</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="{% translate 'Toggle navigation' %}">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav me-auto">
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:overview' %}">{% translate "Overview" %}</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:how_it_works' %}">{% translate "How it works" %}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:pricing' %}">{% translate "Pricing" %}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:demo' %}">{% translate "Demo" %}</a></li>
+        {% endif %}
+      </ul>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <form action="{% url 'set_language' %}" method="post">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% if LANGUAGE_CODE == "ar" %}
+            <button type="submit" name="language" value="en" class="btn btn-sm btn-outline-secondary" lang="en">English</button>
+          {% else %}
+            <button type="submit" name="language" value="ar" class="btn btn-sm btn-outline-secondary" lang="ar">العربية</button>
+          {% endif %}
+        </form>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-theme-toggle aria-pressed="false">
+          <span data-theme-label-light>{% translate "Dark theme" %}</span>
+          <span data-theme-label-dark hidden>{% translate "Light theme" %}</span>
+        </button>
+        {% if user.is_authenticated %}
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:profile' %}">{{ user.get_username }}</a>
+          <form action="{% url 'accounts:logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">{% translate "Sign out" %}</button>
+          </form>
+        {% else %}
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+          <a class="btn btn-sm btn-primary" href="{% url 'accounts:signup' %}">{% translate "Start free" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</header>

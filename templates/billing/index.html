@@ -1,0 +1,17 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Billing" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-3">{% translate "Billing" %}</h1>
+  <p>{% blocktranslate with name=current_plan.name %}Current plan: <strong>{{ name }}</strong>{% endblocktranslate %}</p>
+  <div class="alert alert-info" role="note">{% translate "Paid plans will open once live billing has been verified. No card details are ever collected by HISN." %}</div>
+  <div class="row g-3">
+    {% for plan in plans %}
+      <div class="col-md-4">
+        {% include "partials/_plan_card.html" %}
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Settings" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-4">{% translate "Settings" %}</h1>
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 mb-3">{% translate "Profile" %}</h2>
+          <p class="small text-body-secondary">
+            {% translate "Email" %}: <bdi dir="ltr">{{ user.email }}</bdi>
+          </p>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include "partials/_form.html" %}
+            <button type="submit" class="btn btn-primary">{% translate "Save" %}</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 mb-3">{% translate "Security" %}</h2>
+          <a class="btn btn-outline-primary" href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
