@@ -4,8 +4,30 @@
 {% block title %}{% translate "Domains" %}{% endblock %}
 
 {% block app_content %}
-  <h1 class="h3 mb-4">{% translate "Domains" %}</h1>
-  {% translate "No domains yet" as empty_title %}
-  {% translate "Add your company domain and prove ownership with a DNS TXT record before any check runs." as empty_text %}
-  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">{% translate "Domains" %}</h1>
+    <a class="btn btn-primary" href="{% url 'domains:create' %}">{% translate "Add a domain" %}</a>
+  </div>
+
+  {% if domains %}
+    <ul class="list-group">
+      {% for domain in domains %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
+          <div>
+            <p class="fw-semibold mb-0"><a href="{% url 'domains:detail' domain.pk %}">{{ domain.name }}</a></p>
+            {% if domain.label %}<p class="text-body-secondary small mb-0">{{ domain.label }}</p>{% endif %}
+          </div>
+          {% if domain.is_verified %}
+            <span class="badge text-bg-success">✓ {% translate "Verified" %}</span>
+          {% else %}
+            <span class="badge text-bg-warning">⏳ {% translate "Pending verification" %}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    {% translate "No domains yet" as empty_title %}
+    {% translate "Add your company domain and prove ownership with a DNS TXT record before any check runs." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% endif %}
 {% endblock %}
