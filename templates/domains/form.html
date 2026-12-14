@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block app_content %}
+  <div class="row">
+    <div class="col-lg-8 col-xl-6">
+      <h1 class="h3 mb-4">{{ title }}</h1>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_form.html" %}
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" type="submit">{% translate "Save" %}</button>
+          <a class="btn btn-outline-secondary" href="{% url 'domains:index' %}">{% translate "Cancel" %}</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

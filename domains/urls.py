@@ -6,4 +6,5 @@ app_name = "domains"
 
 urlpatterns = [
     path("", views.index, name="index"),
+    path("add/", views.create, name="create"),
 ]
