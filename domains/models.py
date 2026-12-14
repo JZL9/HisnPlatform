@@ -51,7 +51,7 @@ class Domain(models.Model):
         super().clean()
         if self.name:
             self.name = self.name.strip().lower()
-            
+
     def save(self, *args, **kwargs):
         self.name = self.name.strip().lower()
         super().save(*args, **kwargs)
@@ -59,3 +59,8 @@ class Domain(models.Model):
     @property
     def is_verified(self):
         return self.status == self.Status.VERIFIED
+    
+    def reset_verification(self):
+        self.status = self.Status.PENDING
+        self.verified_at = None
+        self.verification_token = generate_verification_token()

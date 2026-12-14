@@ -1,0 +1,47 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{{ domain.name }}{% endblock %}
+
+{% block app_content %}
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'domains:index' %}">{% translate "Domains" %}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ domain.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">{{ domain.name }}</h1>
+      {% if domain.label %}<p class="text-body-secondary mb-0">{{ domain.label }}</p>{% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary" href="{% url 'domains:update' domain.pk %}">{% translate "Edit" %}</a>
+      <a class="btn btn-outline-danger" href="{% url 'domains:delete' domain.pk %}">{% translate "Delete" %}</a>
+    </div>
+  </div>
+
+  {% if domain.is_verified %}
+    <div class="alert alert-success" role="status">
+      ✓ {% blocktranslate with date=domain.verified_at|date:"Y-m-d" %}Ownership verified on {{ date }}.{% endblocktranslate %}
+    </div>
+  {% else %}
+    <section class="card" aria-labelledby="verifyTitle">
+      <div class="card-body">
+        <h2 class="h5" id="verifyTitle">⏳ {% translate "Prove you own this domain" %}</h2>
+        <p class="text-body-secondary">
+          {% translate "Add this TXT record in your DNS provider. It can take a few minutes to appear." %}
+        </p>
+        <dl class="row mb-0">
+          <dt class="col-sm-3">{% translate "Type" %}</dt>
+          <dd class="col-sm-9"><code>TXT</code></dd>
+          <dt class="col-sm-3">{% translate "Name / Host" %}</dt>
+          <dd class="col-sm-9"><code>@</code></dd>
+          <dt class="col-sm-3">{% translate "Value" %}</dt>
+          <dd class="col-sm-9"><code class="text-break">{{ domain.verification_token }}</code></dd>
+        </dl>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

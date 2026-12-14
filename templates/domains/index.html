@@ -14,7 +14,7 @@
       {% for domain in domains %}
         <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
           <div>
-            <p class="fw-semibold mb-0">{{ domain.name }}</p>
+            <p class="fw-semibold mb-0"><a href="{% url 'domains:detail' domain.pk %}">{{ domain.name }}</a></p>
             {% if domain.label %}<p class="text-body-secondary small mb-0">{{ domain.label }}</p>{% endif %}
           </div>
           {% if domain.is_verified %}
