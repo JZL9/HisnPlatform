@@ -37,7 +37,7 @@ class Domain(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["-created_at"]
         constraints = [
             models.UniqueConstraint(
                 fields=["owner", "name"],
