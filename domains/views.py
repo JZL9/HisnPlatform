@@ -2,9 +2,11 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
 
 from .forms import DomainForm
 from .models import Domain
+from .verification import VerificationError, has_verification_record
 
 
 @login_required
@@ -68,3 +70,34 @@ def delete(request, pk):
         messages.success(request, _("%(name)s was deleted.") % {"name": name})
         return redirect("domains:index")
     return render(request, "domains/confirm_delete.html", {"domain": domain})
+
+
+
+@login_required
+@require_POST
+def verify(request, pk):
+    domain = get_object_or_404(Domain, pk=pk, owner=request.user)
+
+    if domain.is_verified:
+        messages.info(request, _("This domain is already verified."))
+        return redirect("domains:detail", pk=domain.pk)
+
+    try:
+        found = has_verification_record(domain)
+    except VerificationError:
+        messages.error(
+            request,
+            _("We could not reach the DNS servers right now. Please try again in a few minutes."),
+        )
+        return redirect("domains:detail", pk=domain.pk)
+
+    if found:
+        domain.mark_verified()
+        domain.save()
+        messages.success(request, _("Ownership verified. You can now scan %(name)s.") % {"name": domain.name})
+    else:
+        messages.warning(
+            request,
+            _("We did not find the TXT record yet. DNS changes can take up to an hour, then try again."),
+        )
+    return redirect("domains:detail", pk=domain.pk)

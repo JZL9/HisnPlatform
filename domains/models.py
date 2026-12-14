@@ -2,6 +2,7 @@ import secrets
 
 from django.conf import settings
 from django.db import models
+from django.utils import timezone
 
 
 def generate_verification_token():
@@ -64,3 +65,8 @@ class Domain(models.Model):
         self.status = self.Status.PENDING
         self.verified_at = None
         self.verification_token = generate_verification_token()
+
+    
+    def mark_verified(self):
+        self.status = self.Status.VERIFIED
+        self.verified_at = timezone.now()
