@@ -1,5 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -9,10 +11,35 @@ from .models import Domain
 from .verification import VerificationError, has_verification_record
 
 
+PAGE_SIZE = 10
+
 @login_required
 def index(request):
+    query = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+
     domains = request.user.domains.all()
-    return render(request, "domains/index.html", {"domains": domains})
+    if query:
+        domains = domains.filter(Q(name__icontains=query) | Q(label__icontains=query))
+    if status in Domain.Status.values:
+        domains = domains.filter(status=status)
+
+    paginator = Paginator(domains, PAGE_SIZE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    filters = request.GET.copy()
+    filters.pop("page", None)
+
+    context = {
+        "page_obj": page_obj,
+        "query": query,
+        "status": status,
+        "status_choices": Domain.Status.choices,
+        "is_filtered": bool(query or status),
+        "has_any_domain": request.user.domains.exists(),
+        "filter_query": filters.urlencode(),
+    }
+    return render(request, "domains/index.html", context)
 
 
 @login_required
