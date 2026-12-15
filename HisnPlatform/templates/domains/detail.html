@@ -7,13 +7,13 @@
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a href="{% url 'domains:index' %}">{% translate "Domains" %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{{ domain.name }}</li>
+      <li class="breadcrumb-item active" aria-current="page"><bdi>{{ domain.name }}</bdi></li>
     </ol>
   </nav>
 
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
     <div>
-      <h1 class="h3 mb-1">{{ domain.name }}</h1>
+      <h1 class="h3 mb-1"><bdi>{{ domain.name }}</bdi></h1>
       {% if domain.label %}<p class="text-body-secondary mb-0">{{ domain.label }}</p>{% endif %}
     </div>
     <div class="d-flex flex-wrap gap-2">
@@ -22,17 +22,11 @@
     </div>
   </div>
 
-  {% if domain.is_verified %}
-    <div class="alert alert-success" role="status">
-      ✓ {% blocktranslate with date=domain.verified_at|date:"Y-m-d" %}Ownership verified on {{ date }}.{% endblocktranslate %}
-    </div>
-  {% else %}
+  {% if not domain.is_verified %}
     <section class="card" aria-labelledby="verifyTitle">
       <div class="card-body">
         <h2 class="h5" id="verifyTitle">⏳ {% translate "Prove you own this domain" %}</h2>
-        <p class="text-body-secondary">
-          {% translate "Add this TXT record in your DNS provider. It can take a few minutes to appear." %}
-        </p>
+        <p class="text-body-secondary">{% translate "Add this TXT record in your DNS provider. It can take a few minutes to appear." %}</p>
         <dl class="row mb-0">
           <dt class="col-sm-3">{% translate "Type" %}</dt>
           <dd class="col-sm-9"><code>TXT</code></dd>
@@ -47,5 +41,101 @@
         </form>
       </div>
     </section>
+
+  {% else %}
+    <div class="row g-3 mb-4">
+      <div class="col-lg-4">
+        <section class="card h-100" aria-labelledby="scoreTitle">
+          <div class="card-body d-flex flex-column gap-3">
+            <h2 class="h6 text-body-secondary mb-0" id="scoreTitle">{% translate "Security score" %}</h2>
+            {% if latest_scan %}
+              <p class="display-5 fw-semibold mb-0"><bdi>{{ latest_scan.score }}</bdi><span class="fs-5 text-body-secondary"> / 100</span></p>
+              <p class="small text-body-secondary mb-0">{% blocktranslate with time=latest_scan.finished_at|timesince %}Last scan {{ time }} ago{% endblocktranslate %}</p>
+            {% else %}
+              <p class="mb-0">{% translate "No scan yet. Run your first scan to get a score." %}</p>
+            {% endif %}
+
+            {% if wait_minutes %}
+              <button class="btn btn-primary" type="button" disabled>
+                {% blocktranslate count minutes=wait_minutes %}Next scan in {{ minutes }} minute{% plural %}Next scan in {{ minutes }} minutes{% endblocktranslate %}
+              </button>
+            {% else %}
+              <form method="post" action="{% url 'domains:scan' domain.pk %}">
+                {% csrf_token %}
+                <button class="btn btn-primary w-100" type="submit">{% translate "Scan now" %}</button>
+              </form>
+            {% endif %}
+            <p class="small text-body-secondary mb-0">{% translate "One scan every 5 minutes per domain. A scan can take up to 30 seconds." %}</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="col-lg-8">
+        <section class="card h-100" aria-labelledby="resultsTitle">
+          <div class="card-body">
+            <h2 class="h5" id="resultsTitle">{% translate "Check results" %}</h2>
+            {% if results %}
+              <ul class="list-group list-group-flush">
+                {% for result in results %}
+                  <li class="list-group-item px-0">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                      <strong>{{ result.title }}</strong>
+                      {% if result.outcome == "pass" %}
+                        <span class="badge text-bg-success">✓ {% translate "Pass" %}</span>
+                      {% elif result.outcome == "warn" %}
+                        <span class="badge text-bg-warning">! {% translate "Warning" %}</span>
+                      {% elif result.outcome == "fail" %}
+                        <span class="badge text-bg-danger">▲ {% translate "Fail" %}</span>
+                      {% else %}
+                        <span class="badge text-bg-secondary">? {% translate "Could not check" %}</span>
+                      {% endif %}
+                    </div>
+                    {% if result.detail %}<p class="small text-body-secondary mb-0 mt-1">{{ result.detail }}</p>{% endif %}
+                    {% if result.recommendation %}<p class="small mb-0 mt-1"><strong>{% translate "How to fix:" %}</strong> {{ result.recommendation }}</p>{% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="text-body-secondary mb-0">{% translate "Results will appear here after your first scan." %}</p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    </div>
+
+    {% if history.object_list %}
+      <section aria-labelledby="historyTitle">
+        <h2 class="h5" id="historyTitle">{% translate "Scan history" %}</h2>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th scope="col">{% translate "Date" %}</th>
+                <th scope="col">{% translate "Score" %}</th>
+                <th scope="col">{% translate "Status" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in history %}
+                <tr>
+                  <td>{{ item.started_at|date:"Y-m-d H:i" }}</td>
+                  <td>{% if item.score is not None %}<bdi>{{ item.score }}</bdi>{% else %}—{% endif %}</td>
+                  <td>
+                    {{ item.get_status_display }}
+                    {% if item.error_message %}<div class="small text-body-secondary">{{ item.error_message }}</div>{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if history.has_other_pages %}
+          <div class="d-flex gap-2 justify-content-end">
+            {% if history.has_previous %}<a class="btn btn-outline-secondary" href="?page={{ history.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+            {% if history.has_next %}<a class="btn btn-outline-secondary" href="?page={{ history.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
   {% endif %}
 {% endblock %}
