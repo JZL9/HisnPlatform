@@ -5,13 +5,63 @@
 
 {% block app_content %}
   <h1 class="h3 mb-3">{% translate "Billing" %}</h1>
-  <p>{% blocktranslate with name=current_plan.name %}Current plan: <strong>{{ name }}</strong>{% endblocktranslate %}</p>
-  <div class="alert alert-info" role="note">{% translate "Paid plans will open once live billing has been verified. No card details are ever collected by HISN." %}</div>
-  <div class="row g-3">
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <section class="card h-100"><div class="card-body">
+        <h2 class="h6 text-body-secondary">{% translate "Current plan" %}</h2>
+        <p class="fs-4 fw-semibold mb-1">{{ current_plan.name }}</p>
+        <p class="small mb-0">{% blocktranslate with d=usage.domains dl=current_plan.max_domains m=usage.members ml=current_plan.max_members r=usage.reviews rl=current_plan.monthly_message_reviews %}{{ d }}/{{ dl }} domains · {{ m }}/{{ ml }} seats · {{ r }}/{{ rl }} reviews this month{% endblocktranslate %}</p>
+      </div></section>
+    </div>
+    <div class="col-md-6">
+      <section class="card h-100"><div class="card-body">
+        <h2 class="h6 text-body-secondary">{% translate "Subscription" %}</h2>
+        {% if subscription %}
+          <p class="mb-1">{{ subscription.get_status_display }}{% if subscription.synthetic %} <span class="badge text-bg-warning">{% translate "Simulated" %}</span>{% elif not subscription.live %} <span class="badge text-bg-light border">{% translate "Test mode" %}</span>{% endif %}</p>
+          {% if subscription.current_period_end %}<p class="small mb-1">{% if subscription.cancel_at_period_end %}{% translate "Ends on" %}{% else %}{% translate "Renews on" %}{% endif %} {{ subscription.current_period_end|date:"Y-m-d" }}</p>{% endif %}
+          {% if subscription.status == "past_due" %}<p class="small text-danger mb-1">{% translate "The last payment failed. Paid features are paused until Moyasar confirms a payment." %}</p>{% endif %}
+          {% if is_owner %}
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              {% if not subscription.synthetic %}<form method="post" action="{% url 'billing:refresh' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Refresh status" %}</button></form>{% endif %}
+              {% if not subscription.cancel_at_period_end %}<a class="btn btn-sm btn-outline-danger" href="{% url 'billing:cancel' %}">{% translate "Cancel subscription" %}</a>{% endif %}
+            </div>
+          {% endif %}
+        {% else %}
+          <p class="mb-0">{% translate "No paid subscription." %}</p>
+        {% endif %}
+      </div></section>
+    </div>
+  </div>
+
+  <div class="alert alert-light border small" role="note">{% translate "Payments are handled on Moyasar's hosted page. HISN never sees or stores card details. Your plan changes only after HISN confirms the payment with Moyasar directly." %}</div>
+
+  <div class="row g-3 mb-4">
     {% for plan in plans %}
-      <div class="col-md-4">
-        {% include "partials/_plan_card.html" %}
-      </div>
+      <div class="col-md-4">{% include "partials/_plan_card.html" with in_billing=True %}</div>
     {% endfor %}
   </div>
+
+  {% if synthetic_transitions and is_owner %}
+    <section class="card border-warning mb-4"><div class="card-body">
+      <h2 class="h6">{% translate "Simulate billing events (demo only)" %}</h2>
+      <p class="small text-body-secondary">{% translate "These events never contact Moyasar and never move money. They show how HISN reacts." %}</p>
+      <form method="post" action="{% url 'billing:simulate' %}" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <input type="hidden" name="plan" value="business">
+        <button class="btn btn-sm btn-outline-warning" name="transition" value="activate">{% translate "Payment succeeds" %}</button>
+        <button class="btn btn-sm btn-outline-warning" name="transition" value="payment_failed">{% translate "Renewal fails" %}</button>
+        <button class="btn btn-sm btn-outline-warning" name="transition" value="recover">{% translate "Retry succeeds" %}</button>
+        <button class="btn btn-sm btn-outline-warning" name="transition" value="cancel">{% translate "Subscription canceled" %}</button>
+      </form>
+    </div></section>
+  {% endif %}
+
+  {% if payments %}
+    <h2 class="h5">{% translate "Payments" %}</h2>
+    <div class="table-responsive"><table class="table table-sm">
+      <caption class="visually-hidden">{% translate "Payments" %}</caption>
+      <thead><tr><th scope="col">{% translate "Date" %}</th><th scope="col">{% translate "Amount" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
+      <tbody>{% for p in payments %}<tr><td>{{ p.created_at|date:"Y-m-d" }}</td><td><bdi>{% widthratio p.amount_halalas 100 1 %} {{ p.currency }}</bdi>{% if p.synthetic %} <span class="badge text-bg-warning">{% translate "Simulated" %}</span>{% endif %}</td><td>{{ p.status }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  {% endif %}
 {% endblock %}

@@ -1,47 +1,115 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
-from .forms import DomainForm
-from .models import Domain
+from accounts import onboarding
+from billing import entitlements
+from findings import scoring
+from findings.models import Finding
+from organizations.tenancy import audit, owner_required, worker_required, workspace_required
+
+from .controls import CONTROLS, REASONS, SEVERITY_LABELS
+from .forms import DomainForm, ImportFindingsForm
+from .models import CheckRun, Domain
+from .services import CheckRefused, import_findings, request_check, stop_monitoring
 from .verification import VerificationError, has_verification_record
 
+REFUSAL_MESSAGES = {
+    "not_verified": gettext_lazy("Prove ownership of this domain before running checks."),
+    "cooldown": gettext_lazy("A check ran a moment ago. Please wait two minutes before rechecking."),
+}
 
-@login_required
+
+def _domain(request, pk):
+    return get_object_or_404(Domain, pk=pk, organization=request.organization)
+
+
+def _latest_run(domain):
+    return domain.runs.filter(status__in=[CheckRun.Status.COMPLETE, CheckRun.Status.PARTIAL]).first()
+
+
+@workspace_required()
 def index(request):
-    domains = request.user.domains.all()
-    return render(request, "domains/index.html", {"domains": domains})
+    domains = request.organization.domains.prefetch_related(
+        Prefetch("runs", queryset=CheckRun.objects.order_by("-created_at"))
+    )
+    rows = []
+    for domain in domains:
+        finished = [run for run in domain.runs.all() if run.is_finished_ok]
+        rows.append({"domain": domain, "run": finished[0] if finished else None})
+    context = {
+        "rows": rows,
+        "limit": entitlements.domain_limit(request.organization),
+        "active_count": entitlements.active_domain_count(request.organization),
+        "can_add": entitlements.can_add_domain(request.organization),
+    }
+    return render(request, "domains/index.html", context)
 
 
-@login_required
+@owner_required
 def create(request):
-    domain = Domain(owner=request.user)
+    organization = request.organization
+    if not entitlements.can_add_domain(organization):
+        messages.error(request, _("Your plan allows %(count)s monitored domains. Pause one or upgrade first.")
+                       % {"count": entitlements.domain_limit(organization)})
+        return redirect("domains:index")
+    domain = Domain(organization=organization, owner=request.user)
     if request.method == "POST":
         form = DomainForm(request.POST, instance=domain)
         if form.is_valid():
             domain = form.save()
+            if request.session.get(onboarding.PENDING_DOMAIN) == domain.name:
+                request.session.pop(onboarding.PENDING_DOMAIN)
+            audit(organization, request.user, "domain.added", domain.name)
             messages.success(
                 request,
-                _("%(name)s was added. Prove ownership to start scanning.") % {"name": domain.name},
+                _("%(name)s was added. Prove ownership to start scanning.") % {"name": domain.display_name},
             )
             return redirect("domains:detail", pk=domain.pk)
     else:
-        form = DomainForm(instance=domain)
+        form = DomainForm(instance=domain, initial={"name": onboarding.pending_domain(request) or ""})
     return render(request, "domains/form.html", {"form": form, "title": _("Add a domain")})
 
 
-
-@login_required
+@workspace_required()
 def detail(request, pk):
-    domain = get_object_or_404(Domain, pk=pk, owner=request.user)
-    return render(request, "domains/detail.html", {"domain": domain})
+    domain = _domain(request, pk)
+    latest = _latest_run(domain)
+    active = domain.runs.filter(status__in=CheckRun.ACTIVE).first()
+    observations = list(latest.observations.all()) if latest else []
+    summary = scoring.compute(observations) if latest else None
+    open_findings = domain.findings.filter(status__in=Finding.OPEN_STATES).select_related("assignee")
+    context = {
+        "domain": domain,
+        "latest": latest,
+        "active": active,
+        "observations": observations,
+        "summary": summary,
+        "controls": CONTROLS,
+        "reasons": REASONS,
+        "severity_labels": SEVERITY_LABELS,
+        "open_findings": open_findings,
+        "runs": domain.runs.all()[:10],
+        "uptime": _uptime(domain),
+    }
+    return render(request, "domains/detail.html", context)
 
 
-@login_required
+def _uptime(domain):
+    https = domain.observations.filter(control="web.https").order_by("-checked_at")[:30]
+    values = [obs.result for obs in https if obs.result in ("pass", "fail")]
+    if not values:
+        return None
+    return {"percent": round(values.count("pass") * 100 / len(values)), "samples": len(values)}
+
+
+@owner_required
 def update(request, pk):
-    domain = get_object_or_404(Domain, pk=pk, owner=request.user)
+    domain = _domain(request, pk)
     original_name = domain.name
     if request.method == "POST":
         form = DomainForm(request.POST, instance=domain)
@@ -49,37 +117,48 @@ def update(request, pk):
             domain = form.save(commit=False)
             if domain.name != original_name:
                 domain.reset_verification()
+                stop_monitoring(domain)
                 messages.warning(
                     request,
                     _("The domain name changed, so you need to prove ownership again."),
                 )
             domain.save()
-            messages.success(request, _("%(name)s was updated.") % {"name": domain.name})
+            audit(request.organization, request.user, "domain.updated", domain.name)
+            messages.success(request, _("%(name)s was updated.") % {"name": domain.display_name})
             return redirect("domains:detail", pk=domain.pk)
     else:
         form = DomainForm(instance=domain)
     return render(request, "domains/form.html", {"form": form, "title": _("Edit domain")})
 
 
-@login_required
+@owner_required
 def delete(request, pk):
-    domain = get_object_or_404(Domain, pk=pk, owner=request.user)
+    domain = _domain(request, pk)
     if request.method == "POST":
         name = domain.name
+        stop_monitoring(domain)
         domain.delete()
+        audit(request.organization, request.user, "domain.deleted", name)
         messages.success(request, _("%(name)s was deleted.") % {"name": name})
         return redirect("domains:index")
     return render(request, "domains/confirm_delete.html", {"domain": domain})
 
 
-
-@login_required
+@worker_required
 @require_POST
 def verify(request, pk):
-    domain = get_object_or_404(Domain, pk=pk, owner=request.user)
+    domain = _domain(request, pk)
 
     if domain.is_verified:
         messages.info(request, _("This domain is already verified."))
+        return redirect("domains:detail", pk=domain.pk)
+
+    if domain.challenge_expired:
+        messages.error(request, _("This challenge has expired. Generate a new one and update your TXT record."))
+        return redirect("domains:detail", pk=domain.pk)
+
+    if request.organization.is_demo:
+        messages.info(request, _("Demo domains are pre-verified sample data."))
         return redirect("domains:detail", pk=domain.pk)
 
     try:
@@ -94,10 +173,124 @@ def verify(request, pk):
     if found:
         domain.mark_verified()
         domain.save()
-        messages.success(request, _("Ownership verified. You can now scan %(name)s.") % {"name": domain.name})
+        audit(request.organization, request.user, "domain.verified", domain.name)
+        messages.success(request, _("Ownership verified. You can now scan %(name)s.") % {"name": domain.display_name})
     else:
         messages.warning(
             request,
             _("We did not find the TXT record yet. DNS changes can take up to an hour, then try again."),
         )
     return redirect("domains:detail", pk=domain.pk)
+
+
+@owner_required
+@require_POST
+def regenerate_challenge(request, pk):
+    domain = _domain(request, pk)
+    if domain.is_verified:
+        messages.info(request, _("This domain is already verified."))
+    else:
+        domain.reset_verification()
+        domain.save()
+        audit(request.organization, request.user, "domain.challenge_regenerated", domain.name)
+        messages.success(request, _("A new challenge was created. Replace the old TXT value with the new one."))
+    return redirect("domains:detail", pk=domain.pk)
+
+
+@worker_required
+@require_POST
+def run_check(request, pk):
+    domain = _domain(request, pk)
+    try:
+        run, created = request_check(domain, request.user)
+    except CheckRefused as refusal:
+        messages.error(request, REFUSAL_MESSAGES[refusal.code])
+        return redirect("domains:detail", pk=domain.pk)
+    if created:
+        audit(request.organization, request.user, "check.requested", domain.name, run=run.pk)
+        messages.success(request, _("Check queued. Results appear here when it finishes."))
+    else:
+        messages.info(request, _("A check is already running for this domain."))
+    return redirect("domains:detail", pk=domain.pk)
+
+
+@workspace_required()
+def run_status(request, pk, run_pk):
+    domain = _domain(request, pk)
+    run = get_object_or_404(CheckRun, pk=run_pk, domain=domain, organization=request.organization)
+    response = render(request, "domains/_run_status.html", {"run": run, "domain": domain})
+    if not run.is_active and request.headers.get("HX-Request"):
+        response["HX-Refresh"] = "true"
+    return response
+
+
+@workspace_required()
+def runs(request, pk):
+    domain = _domain(request, pk)
+    page = Paginator(domain.runs.all(), 20).get_page(request.GET.get("page"))
+    return render(request, "domains/runs.html", {"domain": domain, "page": page})
+
+
+@workspace_required()
+def run_detail(request, pk, run_pk):
+    domain = _domain(request, pk)
+    run = get_object_or_404(CheckRun, pk=run_pk, domain=domain, organization=request.organization)
+    observations = run.observations.all()
+    return render(request, "domains/run_detail.html", {
+        "domain": domain, "run": run, "observations": observations, "controls": CONTROLS,
+        "reasons": REASONS, "summary": scoring.compute(observations),
+        "hide_evidence": request.membership.role == "viewer",
+    })
+
+
+@owner_required
+@require_POST
+def toggle_monitoring(request, pk):
+    domain = _domain(request, pk)
+    if domain.monitoring_enabled:
+        domain.monitoring_enabled = False
+        stop_monitoring(domain)
+        messages.success(request, _("Monitoring paused for %(name)s. Its history is kept.") % {"name": domain.display_name})
+    elif entitlements.can_add_domain(request.organization):
+        domain.monitoring_enabled = True
+        messages.success(request, _("Monitoring resumed for %(name)s.") % {"name": domain.display_name})
+    else:
+        messages.error(request, _("Your plan's monitored domain limit is reached. Pause another domain first."))
+        return redirect("domains:detail", pk=domain.pk)
+    domain.save(update_fields=["monitoring_enabled"])
+    audit(request.organization, request.user, "domain.monitoring_toggled", domain.name, enabled=domain.monitoring_enabled)
+    return redirect("domains:detail", pk=domain.pk)
+
+
+@worker_required
+@require_POST
+def set_fixture(request, pk):
+    domain = _domain(request, pk)
+    if not request.organization.is_demo:
+        messages.error(request, _("Sample data can only be changed in the demo workspace."))
+        return redirect("domains:detail", pk=domain.pk)
+    state = request.POST.get("state")
+    if state not in {"initial", "corrected"}:
+        messages.error(request, _("Unknown sample state."))
+        return redirect("domains:detail", pk=domain.pk)
+    domain.fixture_state = state
+    domain.save(update_fields=["fixture_state"])
+    audit(request.organization, request.user, "demo.fixture_changed", domain.name, state=state)
+    messages.success(request, _("Demo sample data switched. Run a recheck to see the new evidence."))
+    return redirect("domains:detail", pk=domain.pk)
+
+
+@worker_required
+def import_view(request, pk):
+    domain = _domain(request, pk)
+    form = ImportFindingsForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            created = import_findings(request.organization, domain, form.cleaned_data["data"], request.user)
+        except ValueError:
+            form.add_error("data", _("The data must be a JSON list of findings, each with a title."))
+        else:
+            audit(request.organization, request.user, "findings.imported", domain.name, count=len(created))
+            messages.success(request, _("%(count)s imported findings were added and labeled as imported.") % {"count": len(created)})
+            return redirect("findings:index")
+    return render(request, "domains/import.html", {"domain": domain, "form": form})

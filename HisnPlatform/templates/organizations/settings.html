@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Workspace settings" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-4">{% translate "Workspace settings" %}</h1>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <form method="post" novalidate class="card"><div class="card-body">
+        {% csrf_token %}
+        {% include "partials/_form.html" %}
+        <p class="small text-body-secondary">{% translate "AI explanations send only the generic control name, severity and reason. Domain names, emails, invoices and personal data are never sent. Spending is capped for the whole pilot." %}</p>
+        <button class="btn btn-primary" type="submit">{% translate "Save" %}</button>
+      </div></form>
+    </div>
+    <div class="col-lg-5">
+      <section class="card border-danger"><div class="card-body">
+        <h2 class="h5 text-danger">{% translate "Delete workspace" %}</h2>
+        <p>{% translate "This permanently deletes domains, findings, reports, reviews and connections for this workspace." %}</p>
+        <a class="btn btn-outline-danger" href="{% url 'organizations:delete' %}">{% translate "Delete workspace" %}</a>
+      </div></section>
+    </div>
+  </div>
+{% endblock %}

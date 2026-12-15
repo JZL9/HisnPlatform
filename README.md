@@ -4,35 +4,39 @@ HISN helps Saudi small businesses answer three questions in Arabic or English: w
 
 ## Features
 
-Implemented in this skeleton:
+- Arabic-first RTL and English LTR layout, light and dark theme
+- Accounts with email verification, password reset and login lockout
+- Company workspaces with Owner, Analyst and Viewer roles, invitations and an audit log
+- Domain ownership proof through a DNS TXT record before any check runs
+- Read-only email, web and DNS checks with a score that shows its coverage
+- Findings with evidence, plain-language fixes, assignment, due dates, comments, recheck and time-limited risk acceptance
+- Read-only Cloudflare and Microsoft 365 connections with encrypted credentials and labeled sample data
+- Suspicious email and invoice review that never stores the message and asks for independent confirmation of payment changes
+- Before/after reports in HTML and PDF, plus weekly scheduled reports
+- In-app, email and Telegram alerts with per-person preferences
+- Free, Essential and Business plans through Moyasar subscriptions
+- Optional DeepSeek explanations with a USD 5 hard ceiling and built-in fallback text
+- Labeled demo workspace that makes no network checks, sends nothing and charges nothing
+- Staff console at `/staff/` (HISN 2.0, Phase 0): invitation-only staff with groups and Team Lead / Agent levels, mandatory TOTP two-factor sign-in with recovery codes, shared work queues, platform settings and an append-only staff audit log
+- One AI gateway for every feature, with schema-checked answers, fallback text and per-workspace budgets
 
-- Arabic-first RTL and English LTR layout with a persistent language switch
-- Light and dark theme with a saved preference
-- Registration, sign in, sign out, password reset, password change and profile
-- Login-protected workspace pages: overview, domains, findings, connected services, message review, reports, notifications, team, billing and settings
-- Public pages: home, how it works, pricing, privacy, terms and guided demo
-- Server-side plan allowlist for Free, Essential and Business
-- Automated tests for public pages, protected pages and the account flows
-
-Planned for the pilot:
-
-- Domain ownership proof, read-only web and email checks, findings, assignment and recheck
-- Read-only Microsoft 365 and Cloudflare review
-- Suspicious email and invoice review with independent verification
-- Before/after reports in HTML and PDF
-- Moyasar subscriptions, pending live verification
+What is proven and what still needs live credentials is listed in [HisnPlatform/docs/readiness.md](HisnPlatform/docs/readiness.md).
 
 ## User stories
 
-[docs/user-stories.md](docs/user-stories.md)
+[HisnPlatform/docs/user-stories.md](HisnPlatform/docs/user-stories.md)
 
 ## UML
 
-[docs/uml.md](docs/uml.md)
+[HisnPlatform/docs/uml.md](HisnPlatform/docs/uml.md)
 
 ## Wireframes
 
-[docs/wireframes/README.md](docs/wireframes/README.md)
+[HisnPlatform/docs/wireframes/README.md](HisnPlatform/docs/wireframes/README.md)
+
+## Course requirements
+
+[HisnPlatform/docs/requirements.md](HisnPlatform/docs/requirements.md)
 
 ---
 
@@ -40,7 +44,7 @@ Planned for the pilot:
 
 | Part | Choice |
 | --- | --- |
-| Language | Python 3.12 or newer |
+| Language | Python 3.14 or newer |
 | Framework | Django 6.1.4 |
 | Database | PostgreSQL 17 (SQLite fallback for quick local runs) |
 | Templates | Django templates with inheritance and partials |
@@ -48,8 +52,14 @@ Planned for the pilot:
 | Interactions | HTMX 2.0.11 |
 | Static files | WhiteNoise |
 | Settings | python-dotenv |
+| PDF | WeasyPrint |
+| Security | django-axes, cryptography (AES-256-GCM) |
+| Microsoft sign-in | MSAL |
+| Jobs | Database job table with `run_worker` |
 
 ## Project layout
+
+The Django project lives in the `HisnPlatform/` folder. `requirements.txt` stays at the repository root.
 
 ```
 config/          settings, root URLs, WSGI and ASGI
@@ -76,11 +86,15 @@ python -m venv .venv
 ```
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+Set-Location HisnPlatform
 ```
 
 ```powershell
-pip install -r requirements.txt
+..\.venv\Scripts\Activate.ps1
+```
+
+```powershell
+pip install -r ..\requirements.txt
 ```
 
 ```powershell
@@ -98,7 +112,25 @@ python manage.py migrate
 ```
 
 ```powershell
+python manage.py seed_demo
+```
+
+```powershell
 python manage.py runserver
+```
+
+In a second terminal, start the job worker (checks, syncs, alerts and scheduled reports):
+
+```powershell
+python manage.py run_worker
+```
+
+Set `HISN_JOBS_RUN_INLINE=true` in `.env` to run jobs right away without the worker during development.
+
+Generate `CREDENTIALS_ENCRYPTION_KEY` (32 bytes, URL-safe base64):
+
+```powershell
+python -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
 ```
 
 ## Local setup on Linux or macOS
@@ -106,18 +138,24 @@ python manage.py runserver
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+cd HisnPlatform
+pip install -r ../requirements.txt
 cp .env.example .env
 python manage.py migrate
+python manage.py seed_demo
 python manage.py runserver
 ```
 
 ## Docker Compose
 
-Runs the web app, PostgreSQL and Mailpit for local mail capture.
+Runs the web app, the job worker, PostgreSQL and Mailpit for local mail capture. Run it from the `HisnPlatform/` folder.
 
 ```powershell
 docker compose up --build
+```
+
+```powershell
+docker compose exec web python manage.py seed_demo
 ```
 
 - App: http://localhost:8000
@@ -125,12 +163,17 @@ docker compose up --build
 
 ## Environment variables
 
-Every variable is listed in [.env.example](.env.example) with a safe placeholder. Never commit `.env`.
+Every variable is listed in [HisnPlatform/.env.example](HisnPlatform/.env.example) with a safe placeholder. Never commit `.env`.
 
 | Variable | Purpose |
 | --- | --- |
 | `HISN_ENV` | `local`, `test`, `staging` or `production` |
 | `HISN_DEMO_MODE` | Enables the labeled demo workspace; refused in production |
+| `HISN_DEMO_PASSWORD` | Optional password for the demo users; empty means demo entry only through the demo page |
+| `HISN_JOBS_RUN_INLINE` | Run jobs immediately after each request instead of in the worker |
+| `SQLITE_PATH` | Optional SQLite file location when `POSTGRES_DB` is empty |
+| `CREDENTIALS_ENCRYPTION_KEY` | 32-byte URL-safe base64 key that encrypts provider tokens |
+| `TELEGRAM_BOT_TOKEN` | Optional Telegram alerts |
 | `DJANGO_SECRET_KEY` | Required |
 | `DJANGO_DEBUG` | `true` only for local development |
 | `DJANGO_ALLOWED_HOSTS` | Comma-separated host names |
@@ -156,4 +199,8 @@ python manage.py test
 
 ## Limitations
 
-This is the starting skeleton. Integrations, billing, checks and reports are not implemented yet. See [docs/readiness.md](docs/readiness.md) for the external dependencies that still need confirmation.
+- Nothing has been proven against live Moyasar, Microsoft 365, Cloudflare, Telegram or DeepSeek yet. Those paths are built and tested with mocks, and stay unavailable until credentials are set. HISN never shows a fake success in their place.
+- PDF export needs the Pango libraries that ship in the Docker image. On Windows without them, the report page offers printing instead.
+- The responsive layout still needs a manual check at 360, 768 and 1440 px.
+
+Full status: [HisnPlatform/docs/readiness.md](HisnPlatform/docs/readiness.md).

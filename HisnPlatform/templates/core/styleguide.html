@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Style guide" %}{% endblock %}
+
+{% block content %}
+  <h1 class="h2 mb-2">{% translate "Style guide" %}</h1>
+  <p class="text-muted-hisn mb-5">{% translate "Tokens and components used across HISN. Switch language and theme from the top bar to check both." %}</p>
+
+  <h2 class="h4 mb-3">{% translate "Colors" %}</h2>
+  <ul class="list-unstyled d-flex flex-wrap gap-3 mb-5">
+    {% for name in swatches %}
+      <li class="text-center small sg-swatch">
+        <span class="d-block border rounded-3 mb-1" data-swatch="{{ name }}"></span>
+        <code dir="ltr">--hisn-{{ name }}</code>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <h2 class="h4 mb-3">{% translate "Type scale" %}</h2>
+  <div class="mb-5">
+    <p data-size="4xl" class="mb-1 fw-bold">{% translate "Find your security gaps." %}</p>
+    <p data-size="3xl" class="mb-1 fw-semibold">{% translate "Find your security gaps." %}</p>
+    <p data-size="2xl" class="mb-1 fw-semibold">{% translate "Find your security gaps." %}</p>
+    <p data-size="xl" class="mb-1">{% translate "Find your security gaps." %}</p>
+    <p data-size="lg" class="mb-1">{% translate "Find your security gaps." %}</p>
+    <p class="mb-1">{% translate "Find your security gaps." %}</p>
+    <p data-size="sm" class="mb-1">{% translate "Find your security gaps." %}</p>
+    <p data-size="xs" class="mb-0">{% translate "Find your security gaps." %}</p>
+  </div>
+
+  <h2 class="h4 mb-3">{% translate "Buttons" %}</h2>
+  <div class="d-flex flex-wrap gap-2 mb-5">
+    <button type="button" class="btn btn-primary">{% translate "Primary action" %}</button>
+    <button type="button" class="btn btn-outline-primary">{% translate "Secondary action" %}</button>
+    <button type="button" class="btn btn-outline-secondary">{% translate "Quiet action" %}</button>
+    <button type="button" class="btn btn-outline-danger">{% translate "Destructive action" %}</button>
+    <a href="#" class="btn btn-link">{% translate "Link" %} {% include "partials/_icon.html" with name="arrow" dir=True %}</a>
+  </div>
+
+  <h2 class="h4 mb-3">{% translate "Locked feature" %}</h2>
+  <div class="mb-5" data-narrow>{% include "partials/_locked.html" with feature="mail_flag" %}</div>
+
+  <h2 class="h4 mb-3">{% translate "Stat" %}</h2>
+  <div class="d-flex gap-5 mb-5">
+    {% translate "Open findings" as l1 %}{% translate "Fixed this month" as l2 %}
+    {% include "partials/_stat.html" with value=12 label=l1 %}
+    {% include "partials/_stat.html" with value=7 label=l2 %}
+  </div>
+
+  <h2 class="h4 mb-3">{% translate "Steps" %}</h2>
+  <div class="mb-5" data-narrow>
+    {% translate "Your account" as s1 %}{% translate "Your profile" as s2 %}{% translate "HISN review" as s3 %}
+    <ol class="steps" aria-label="{% translate 'Progress' %}">
+      <li class="is-done">{{ s1 }}</li><li aria-current="step">{{ s2 }}</li><li>{{ s3 }}</li>
+    </ol>
+  </div>
+
+  <h2 class="h4 mb-3">{% translate "Choice cards" %}</h2>
+  <div class="row g-3 mb-5">
+    {% translate "For my company" as c1 %}{% translate "Check your website and email, fix the gaps, and hire an expert when you need one." as t1 %}
+    {% translate "I'm a consultant" as c2 %}{% translate "Offer your cybersecurity services to companies on HISN after a short review." as t2 %}
+    <div class="col-md-6">{% include "partials/_choice_card.html" with href="#" choice="company" icon="building" title=c1 text=t1 %}</div>
+    <div class="col-md-6">{% include "partials/_choice_card.html" with href="#" choice="consultant" icon="user-check" title=c2 text=t2 %}</div>
+  </div>
+
+  <h2 class="h4 mb-3">{% translate "Loading placeholder" %}</h2>
+  <div class="is-waiting mb-5" data-narrow>{% include "partials/_skeleton.html" %}</div>
+
+  <h2 class="h4 mb-3">{% translate "Plans" %}</h2>
+  <div class="mb-5">{% include "partials/_pricing.html" %}</div>
+
+  <h2 class="h4 mb-3">{% translate "Icons" %}</h2>
+  <div class="d-flex flex-wrap gap-4 fs-3 mb-5">
+    {% for icon in icon_names %}<span title="{{ icon }}">{% include "partials/_icon.html" with name=icon %}</span>{% endfor %}
+  </div>
+{% endblock %}

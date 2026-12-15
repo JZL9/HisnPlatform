@@ -1,0 +1,10 @@
+{% load i18n %}
+<div id="explainBox" class="card border-info" aria-live="polite"><div class="card-body">
+  <h3 class="h6">
+    {% if result.source == "live" or result.source == "cache" %}{% translate "AI explanation" %} <span class="badge text-bg-info">{% translate "Generated, check before acting" %}</span>
+    {% else %}{% translate "Built-in guidance" %}{% endif %}
+  </h3>
+  {% if notice %}<p class="small text-body-secondary">{{ notice }}</p>{% endif %}
+  <p>{{ result.summary }}</p>
+  {% if result.steps %}<ol class="mb-0">{% for step in result.steps %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
+</div></div>

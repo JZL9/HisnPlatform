@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content %}
+  {% if request.staff_2fa_ok %}
+    <nav class="nav nav-pills flex-wrap gap-1 mb-4" aria-label="{% translate 'Staff console' %}">
+      <a class="nav-link{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}" href="{% url 'staff:dashboard' %}">{% translate "Dashboard" %}</a>
+      {% for code, label in staff_queues %}
+        <a class="nav-link{% if queue == code %} active{% endif %}" href="{% url 'staff:queue_list' code %}">{{ label }}</a>
+      {% endfor %}
+      {% if staff_is_admin %}
+        <a class="nav-link{% if request.resolver_match.url_name == 'admin_staff' %} active{% endif %}" href="{% url 'staff:admin_staff' %}">{% translate "Staff" %}</a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'admin_settings' %} active{% endif %}" href="{% url 'staff:admin_settings' %}">{% translate "Settings" %}</a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'admin_audit' %} active{% endif %}" href="{% url 'staff:admin_audit' %}">{% translate "Audit" %}</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+  {% block staff_content %}{% endblock %}
+{% endblock %}

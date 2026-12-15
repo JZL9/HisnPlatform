@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Connect Cloudflare" %}{% endblock %}
+
+{% block app_content %}
+  <div class="row"><div class="col-lg-8 col-xl-6">
+    <h1 class="h3">{% translate "Connect Cloudflare read-only" %}</h1>
+    <ol class="small">
+      <li>{% translate "In Cloudflare, open My Profile, API Tokens, Create Token, Custom token." %}</li>
+      <li>{% translate "Permissions: Zone, Zone Settings, Read and Zone, Zone, Read. Zone resources: only this domain." %}</li>
+      <li>{% translate "Copy the token once and paste it below. HISN encrypts it and never shows it again." %}</li>
+    </ol>
+    <form method="post" novalidate autocomplete="off">
+      {% csrf_token %}
+      {% include "partials/_form.html" %}
+      <button class="btn btn-primary" type="submit">{% translate "Verify and connect" %}</button>
+      <a class="btn btn-link" href="{% url 'integrations:index' %}">{% translate "Cancel" %}</a>
+    </form>
+  </div></div>
+{% endblock %}

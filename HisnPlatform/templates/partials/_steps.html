@@ -1,0 +1,6 @@
+{% load i18n %}
+<ol class="steps" aria-label="{% translate 'Progress' %}">
+  {% for step in steps %}
+    <li{% if forloop.counter == current %} aria-current="step"{% elif forloop.counter < current %} class="is-done"{% endif %}>{{ step }}</li>
+  {% endfor %}
+</ol>

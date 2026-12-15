@@ -1,0 +1,30 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Staff dashboard" %}{% endblock %}
+
+{% block staff_content %}
+  <h1 class="h3 mb-4">{% translate "Dashboard" %}</h1>
+  {% if queues %}
+    <div class="row g-3">
+      {% for q in queues %}
+        <div class="col-md-4">
+          <a class="card h-100 text-decoration-none" href="{% url 'staff:queue_list' q.code %}" data-queue="{{ q.code }}">
+            <div class="card-body">
+              <h2 class="h5">{{ q.label }}</h2>
+              <p class="fs-3 fw-semibold mb-1"><bdi>{{ q.total }}</bdi></p>
+              <p class="small mb-0 {% if q.breached %}text-danger{% else %}text-body-secondary{% endif %}">
+                {% blocktranslate with n=q.breached %}<bdi>{{ n }}</bdi> past due{% endblocktranslate %}
+                {% if q.oldest %} · {% translate "oldest" %} {{ q.oldest|timesince }}{% endif %}
+              </p>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% translate "You are not in any queue yet." as empty_title %}
+    {% translate "A Platform Admin can add you to a group." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% endif %}
+{% endblock %}

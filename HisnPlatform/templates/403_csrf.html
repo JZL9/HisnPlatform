@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Form expired" %}{% endblock %}
+
+{% block content %}
+  <div class="error-page" data-error="csrf">
+    <h1 class="h3">{% translate "This form expired" %}</h1>
+    <p class="text-body-secondary">{% translate "Go back, reload the page and send the form again. If it keeps happening, allow cookies for this site." %}</p>
+    <a class="btn btn-primary" href="{% url 'core:home' %}">{% translate "Go to the home page" %}</a>
+  </div>
+{% endblock %}

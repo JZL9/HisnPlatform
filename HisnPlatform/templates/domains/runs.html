@@ -1,0 +1,33 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Check history" %}{% endblock %}
+
+{% block app_content %}
+  <nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'domains:index' %}">{% translate "Domains" %}</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'domains:detail' domain.pk %}"><bdi dir="ltr">{{ domain.display_name }}</bdi></a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% translate "Check history" %}</li>
+  </ol></nav>
+  <h1 class="h3 mb-4">{% translate "Check history" %}</h1>
+  <div class="table-responsive">
+    <table class="table">
+      <caption class="visually-hidden">{% translate "Check history" %}</caption>
+      <thead><tr><th scope="col">{% translate "Started" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Score" %}</th><th scope="col">{% translate "Coverage" %}</th><th scope="col">{% translate "Source" %}</th></tr></thead>
+      <tbody>
+        {% for run in page %}
+          <tr>
+            <td><a href="{% url 'domains:run_detail' domain.pk run.pk %}">{{ run.created_at|date:"Y-m-d H:i" }}</a></td>
+            <td>{{ run.get_status_display }}{% if run.error_code %} <code class="small">{{ run.error_code }}</code>{% endif %}</td>
+            <td>{% if run.score is not None %}<bdi>{{ run.score }}%</bdi>{% else %}—{% endif %}</td>
+            <td>{% if run.coverage is not None %}<bdi>{{ run.coverage }}%</bdi>{% else %}—{% endif %}</td>
+            <td>{{ run.get_source_display }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-body-secondary">{% translate "No checks yet." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+{% endblock %}

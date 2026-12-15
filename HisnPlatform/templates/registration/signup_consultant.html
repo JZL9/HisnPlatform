@@ -1,0 +1,17 @@
+{% extends "auth_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Join as an expert" %}{% endblock %}
+
+{% block auth_content %}
+  <h1 class="h4 mb-2">{% translate "Join as an expert" %}</h1>
+  <p class="text-muted-hisn small mb-4">{% translate "Create your account first. You will complete your profile next, and the HISN team reviews it before companies can see you." %}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/_form.html" %}
+    <button type="submit" class="btn btn-primary w-100">{% translate "Create account" %}</button>
+  </form>
+  <p class="small mt-3 mb-0">
+    {% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+  </p>
+{% endblock %}

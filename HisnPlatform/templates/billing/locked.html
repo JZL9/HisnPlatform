@@ -1,0 +1,9 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Not in your plan" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3">{% translate "Not in your plan" %}</h1>
+  {% include "partials/_locked.html" %}
+{% endblock %}

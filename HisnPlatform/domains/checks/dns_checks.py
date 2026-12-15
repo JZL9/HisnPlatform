@@ -1,0 +1,127 @@
+import re
+
+import dns.exception
+import dns.flags
+import dns.resolver
+
+from . import failed, not_applicable, passed, unknown
+
+SELECTOR_PATTERN = re.compile(r"^[a-z0-9](?:[a-z0-9-_.]{0,61}[a-z0-9])?$")
+
+
+class DnsTemporary(Exception):
+    pass
+
+
+def txt_records(name):
+    resolver = dns.resolver.Resolver()
+    resolver.lifetime = 5
+    try:
+        answers = resolver.resolve(name, "TXT")
+    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+        return []
+    except (dns.resolver.NoNameservers, dns.exception.Timeout) as error:
+        raise DnsTemporary from error
+    return [b"".join(answer.strings).decode("utf-8", errors="replace") for answer in answers]
+
+
+def check_spf(domain_name):
+    try:
+        records = [r for r in txt_records(domain_name) if r.lower().startswith("v=spf1")]
+    except DnsTemporary:
+        return unknown("email.spf", "dns_temporary")
+    if not records:
+        return failed("email.spf", "medium", record=None)
+    if len(records) > 1:
+        return failed("email.spf", "medium", "multiple_spf", record=records[0][:255], count=len(records))
+    record = records[0][:255]
+    terms = record.lower().split()
+    if "+all" in terms or "all" in terms:
+        return failed("email.spf", "high", record=record, ending="+all")
+    if "-all" in terms or "~all" in terms:
+        return passed("email.spf", record=record)
+    return failed("email.spf", "low", record=record, ending="?all or none")
+
+
+def parse_tags(record):
+    tags = {}
+    for part in record.split(";"):
+        if "=" in part:
+            key, value = part.split("=", 1)
+            tags[key.strip().lower()] = value.strip()
+    return tags
+
+
+def check_dmarc(domain_name):
+    try:
+        records = [r for r in txt_records(f"_dmarc.{domain_name}") if r.lower().startswith("v=dmarc1")]
+    except DnsTemporary:
+        return unknown("email.dmarc", "dns_temporary")
+    if not records:
+        return failed("email.dmarc", "high", record=None)
+    record = records[0][:255]
+    policy = parse_tags(record).get("p", "").lower()
+    if policy in {"quarantine", "reject"}:
+        return passed("email.dmarc", record=record, policy=policy)
+    return failed("email.dmarc", "medium", record=record, policy=policy or "missing")
+
+
+def check_dkim(domain_name, selector):
+    if not selector:
+        return unknown("email.dkim", "no_selector")
+    selector = selector.strip().lower()
+    if not SELECTOR_PATTERN.match(selector):
+        return unknown("email.dkim", "no_selector")
+    try:
+        records = [r for r in txt_records(f"{selector}._domainkey.{domain_name}") if "p=" in r.lower()]
+    except DnsTemporary:
+        return unknown("email.dkim", "dns_temporary", selector=selector)
+    if not records:
+        return failed("email.dkim", "medium", selector=selector, key_found=False)
+    key = parse_tags(records[0]).get("p", "")
+    if not key:
+        return failed("email.dkim", "medium", selector=selector, key_found=False, revoked=True)
+    return passed("email.dkim", selector=selector, key_found=True, key_length_chars=len(key))
+
+
+def check_dnssec(domain_name):
+    resolver = dns.resolver.Resolver()
+    resolver.lifetime = 5
+    try:
+        resolver.resolve(domain_name, "DS")
+    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+        return failed("dns.dnssec", "low", ds_present=False)
+    except (dns.resolver.NoNameservers, dns.exception.Timeout):
+        return unknown("dns.dnssec", "dns_temporary")
+    resolver.use_edns(0, dns.flags.DO, 1232)
+    try:
+        answer = resolver.resolve(domain_name, "SOA")
+    except dns.exception.DNSException:
+        return unknown("dns.dnssec", "dnssec_unvalidated", ds_present=True)
+    if answer.response.flags & dns.flags.AD:
+        return passed("dns.dnssec", ds_present=True, validated=True)
+    return unknown("dns.dnssec", "dnssec_unvalidated", ds_present=True)
+
+
+def check_mx(domain_name):
+    resolver = dns.resolver.Resolver()
+    resolver.lifetime = 5
+    try:
+        answers = resolver.resolve(domain_name, "MX")
+    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+        return []
+    except dns.exception.DNSException:
+        return None
+    return sorted(answer.exchange.to_text().rstrip(".") for answer in answers)[:5]
+
+
+def email_results(domain_name, selector):
+    mx = check_mx(domain_name)
+    results = [check_spf(domain_name), check_dmarc(domain_name)]
+    dkim = check_dkim(domain_name, selector)
+    if mx == [] and dkim.result == "unknown" and dkim.reason == "no_selector":
+        dkim = not_applicable("email.dkim", "no_selector")
+    results.append(dkim)
+    for result in results:
+        result.observed.setdefault("mx", mx)
+    return results

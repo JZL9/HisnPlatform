@@ -48,5 +48,55 @@
         applyTheme(next);
       });
     });
+    document.querySelectorAll("[data-print]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        window.print();
+      });
+    });
+
+    // Show/hide password (one field, no confirm).
+    document.querySelectorAll("[data-password-toggle]").forEach(function (button) {
+      var input = document.getElementById(button.getAttribute("data-password-toggle"));
+      if (!input) {
+        return;
+      }
+      button.hidden = false;
+      button.addEventListener("click", function () {
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        button.setAttribute("aria-pressed", show ? "true" : "false");
+      });
+    });
+
+    // In-place reveal (compare table): no request, no modal.
+    document.querySelectorAll("[data-reveal]").forEach(function (button) {
+      var target = document.getElementById(button.getAttribute("data-reveal"));
+      if (!target) {
+        return;
+      }
+      button.addEventListener("click", function () {
+        var open = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", open ? "true" : "false");
+        target.hidden = !open;
+      });
+    });
+  });
+
+  // Skeleton only when a swap takes longer than 300 ms.
+  document.addEventListener("htmx:beforeRequest", function (event) {
+    var target = event.detail.target;
+    if (!target) {
+      return;
+    }
+    target._hisnTimer = window.setTimeout(function () {
+      target.classList.add("is-waiting");
+    }, 300);
+  });
+  document.addEventListener("htmx:afterRequest", function (event) {
+    var target = event.detail.target;
+    if (target) {
+      window.clearTimeout(target._hisnTimer);
+      target.classList.remove("is-waiting");
+    }
   });
 })();

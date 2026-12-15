@@ -1,0 +1,72 @@
+{% load i18n hisn %}
+{% with app=request.resolver_match.app_name url_name=request.resolver_match.url_name %}
+{% if workspace %}
+  <div class="mb-3">
+    {% if workspace_memberships|length > 1 %}
+      <form method="post" action="{% url 'organizations:switch' %}">
+        {% csrf_token %}
+        <label class="form-label small text-body-secondary" for="workspaceSwitch{{ nav_id|default:'' }}">{% translate "Workspace" %}</label>
+        <div class="input-group input-group-sm">
+          <select class="form-select" id="workspaceSwitch{{ nav_id|default:'' }}" name="organization">
+            {% for m in workspace_memberships %}
+              <option value="{{ m.organization_id }}"{% if m.organization_id == workspace.pk %} selected{% endif %}>{{ m.organization.name }}</option>
+            {% endfor %}
+          </select>
+          <button class="btn btn-outline-secondary" type="submit">{% translate "Switch" %}</button>
+        </div>
+      </form>
+    {% else %}
+      <p class="small text-body-secondary mb-0">{% translate "Workspace" %}</p>
+      <p class="fw-semibold mb-0">{{ workspace.name }}</p>
+    {% endif %}
+    {% if workspace.is_demo %}<span class="badge text-bg-warning mt-1">{% translate "Demo, sample data" %}</span>{% endif %}
+  </div>
+{% endif %}
+{% flag "mailguard" as mailguard_on %}{% flag "marketplace" as marketplace_on %}{% has_feature "mail_flag" as mail_ok %}
+{# Primary items: at most 6 (UX shell rule). Settings-type pages live in the group below. #}
+<ul class="nav nav-pills flex-column gap-1 app-nav" data-nav="primary">
+  <li class="nav-item"><a class="nav-link{% if app == 'core' and url_name == 'overview' %} active" aria-current="page{% endif %}" href="{% url 'core:overview' %}">{% translate "Overview" %}</a></li>
+  <li class="nav-item"><a class="nav-link{% if app == 'domains' %} active" aria-current="page{% endif %}" href="{% url 'domains:index' %}">{% translate "Domains" %}</a></li>
+  <li class="nav-item"><a class="nav-link{% if app == 'findings' %} active" aria-current="page{% endif %}" href="{% url 'findings:index' %}">{% translate "Findings" %}</a></li>
+  {% if mailguard_on %}
+    {% if mail_ok %}
+      <li class="nav-item"><a class="nav-link{% if app == 'reviews' %} active" aria-current="page{% endif %}" href="{% url 'reviews:index' %}">{% translate "Email protection" %}</a></li>
+    {% else %}
+      <li class="nav-item nav-locked d-flex align-items-center gap-2 px-3 py-2" data-locked-feature="mail_flag">
+        {% include "partials/_icon.html" with name="lock" %}<span class="flex-grow-1">{% translate "Email protection" %}</span>
+        <a class="small" href="{% url 'billing:index' %}">{% translate "Upgrade" %}</a>
+      </li>
+    {% endif %}
+  {% else %}
+    <li class="nav-item"><a class="nav-link{% if app == 'reviews' %} active" aria-current="page{% endif %}" href="{% url 'reviews:index' %}">{% translate "Message review" %}</a></li>
+  {% endif %}
+  {% if marketplace_on %}
+    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">{% translate "Experts" %} <span class="small">({% translate "coming soon" %})</span></span></li>
+  {% endif %}
+  <li class="nav-item"><a class="nav-link{% if app == 'reports' %} active" aria-current="page{% endif %}" href="{% url 'reports:index' %}">{% translate "Reports" %}</a></li>
+</ul>
+<h2 class="h6 text-muted-hisn mt-4 mb-2 px-3">{% translate "Settings" %}</h2>
+<ul class="nav flex-column gap-1 app-nav small" data-nav="settings">
+  <li class="nav-item"><a class="nav-link{% if app == 'integrations' %} active" aria-current="page{% endif %}" href="{% url 'integrations:index' %}">{% translate "Connected services" %}</a></li>
+  <li class="nav-item">
+    <a class="nav-link d-flex justify-content-between align-items-center{% if app == 'notifications' %} active" aria-current="page{% endif %}" href="{% url 'notifications:index' %}">
+      <span>{% translate "Notifications" %}</span>
+      {% if unread_alerts %}<span class="badge rounded-pill text-bg-danger"><bdi>{{ unread_alerts }}</bdi><span class="visually-hidden"> {% translate "unread" %}</span></span>{% endif %}
+    </a>
+  </li>
+  <li class="nav-item"><a class="nav-link{% if app == 'organizations' and url_name != 'settings' and url_name != 'audit' %} active" aria-current="page{% endif %}" href="{% url 'organizations:index' %}">{% translate "Team" %}</a></li>
+  <li class="nav-item"><a class="nav-link{% if app == 'billing' %} active" aria-current="page{% endif %}" href="{% url 'billing:index' %}">{% translate "Billing" %}</a></li>
+  {% if workspace_role == "owner" %}
+    <li class="nav-item"><a class="nav-link{% if app == 'organizations' and url_name == 'settings' %} active" aria-current="page{% endif %}" href="{% url 'organizations:settings' %}">{% translate "Workspace settings" %}</a></li>
+    <li class="nav-item"><a class="nav-link{% if app == 'organizations' and url_name == 'audit' %} active" aria-current="page{% endif %}" href="{% url 'organizations:audit' %}">{% translate "Activity log" %}</a></li>
+  {% endif %}
+  <li class="nav-item"><a class="nav-link{% if app == 'accounts' and url_name == 'profile' %} active" aria-current="page{% endif %}" href="{% url 'accounts:profile' %}">{% translate "My account" %}</a></li>
+</ul>
+<p class="small text-body-secondary mt-3 mb-0"><a href="{% url 'organizations:create' %}">{% translate "Create another workspace" %}</a></p>
+{% if workspace_plan %}
+  <div class="sidebar-plan" data-plan-badge>
+    <span class="text-muted-hisn">{% translate "Plan" %}:</span> <strong>{{ workspace_plan.name }}</strong>
+    {% if workspace_plan.code != "business" %}<a class="ms-1" href="{% url 'billing:index' %}">{% translate "Upgrade" %}</a>{% endif %}
+  </div>
+{% endif %}
+{% endwith %}

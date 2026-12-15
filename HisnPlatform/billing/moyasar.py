@@ -1,0 +1,81 @@
+import requests
+from django.conf import settings
+
+
+class MoyasarError(Exception):
+    def __init__(self, code, retryable=False):
+        super().__init__(code)
+        self.code = code
+        self.retryable = retryable
+
+
+PLAN_SETTINGS = {"essential": "MOYASAR_PLAN_ESSENTIAL_ID", "business": "MOYASAR_PLAN_BUSINESS_ID"}
+
+
+def provider_plan_id(plan_code):
+    return getattr(settings, PLAN_SETTINGS.get(plan_code, ""), "") if plan_code in PLAN_SETTINGS else ""
+
+
+def is_configured(plan_code=None):
+    key = settings.MOYASAR_SECRET_KEY
+    if not key or not key.startswith(("sk_test_", "sk_live_")):
+        return False
+    if settings.MOYASAR_ENVIRONMENT == "test" and not key.startswith("sk_test_"):
+        return False
+    if not settings.MOYASAR_WEBHOOK_SECRET:
+        return False
+    return bool(provider_plan_id(plan_code)) if plan_code else True
+
+
+def _request(method, path, json=None):
+    try:
+        response = requests.request(
+            method, f"{settings.MOYASAR_API_BASE}{path}", json=json,
+            auth=(settings.MOYASAR_SECRET_KEY, ""), timeout=15,
+            headers={"Accept": "application/json"},
+        )
+    except requests.RequestException as error:
+        raise MoyasarError("unreachable", retryable=True) from error
+    if response.status_code in (401, 403):
+        raise MoyasarError("auth_failed")
+    if response.status_code == 404:
+        raise MoyasarError("not_found")
+    if response.status_code == 429 or response.status_code >= 500:
+        raise MoyasarError("provider_error", retryable=True)
+    if response.status_code >= 400:
+        raise MoyasarError("rejected")
+    return response.json()
+
+
+def create_subscription(order, user, success_url, back_url, callback_url):
+    payload = {
+        "plan_id": provider_plan_id(order.plan_code),
+        "given_id": str(order.given_id),
+        "customer_name": (user.get_full_name() or user.get_username())[:100],
+        "customer_email": user.email,
+        "success_url": success_url,
+        "back_url": back_url,
+        "callback_url": callback_url,
+        "metadata": {"organization": str(order.organization_id), "order": str(order.given_id)},
+    }
+    return _request("POST", "/subscriptions", json=payload)
+
+
+def fetch_subscription(provider_id):
+    return _request("GET", f"/subscriptions/{provider_id}")
+
+
+def cancel_subscription(provider_id):
+    return _request("PUT", f"/subscriptions/{provider_id}/cancel", json={"at_period_end": True})
+
+
+def fetch_payment(provider_id):
+    return _request("GET", f"/payments/{provider_id}")
+
+
+def checkout_url_for(data):
+    for key in ("url", "checkout_url", "transaction_url"):
+        value = data.get(key)
+        if isinstance(value, str) and value.startswith("https://"):
+            return value
+    return f"https://checkout.moyasar.com/subscriptions/{data['id']}"

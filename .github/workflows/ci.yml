@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: HisnPlatform
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: hisn
+          POSTGRES_USER: hisn
+          POSTGRES_PASSWORD: hisn-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hisn -d hisn"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      HISN_ENV: test
+      DJANGO_SECRET_KEY: ci-only-not-a-real-secret-key-0123456789-abcdefghijklmnop
+      DJANGO_DEBUG: "false"
+      DJANGO_SECURE_SSL_REDIRECT: "false"
+      POSTGRES_DB: hisn
+      POSTGRES_USER: hisn
+      POSTGRES_PASSWORD: hisn-ci-only
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gettext
+      - run: pip install -r requirements-dev.txt
+      - run: python manage.py compilemessages --ignore=.venv
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+
+  image:
+    # Builds the production image and loads pages with production settings, so build-only problems
+    # (static file manifest, missing system libraries, start command) fail here instead of in production.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f HisnPlatform/Dockerfile -t hisn-ci .
+      - run: docker network create hisn-ci
+      - run: >
+          docker run -d --name db --network hisn-ci
+          -e POSTGRES_DB=hisn -e POSTGRES_USER=hisn -e POSTGRES_PASSWORD=hisn-ci-only
+          --health-cmd "pg_isready -U hisn -d hisn" --health-interval 2s postgres:17-alpine
+      - run: for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' db)" = healthy ] && exit 0; sleep 2; done; exit 1
+      - run: >
+          docker run -d --name web --network hisn-ci -p 8000:8000
+          -e HISN_ENV=production -e DJANGO_DEBUG=false -e DJANGO_SECURE_SSL_REDIRECT=false
+          -e DJANGO_SECRET_KEY=ci-only-not-a-real-secret-key-0123456789-abcdefghijklmnop
+          -e DJANGO_ALLOWED_HOSTS=localhost -e DJANGO_ADMIN_URL=ops-ci/
+          -e POSTGRES_DB=hisn -e POSTGRES_USER=hisn -e POSTGRES_PASSWORD=hisn-ci-only -e POSTGRES_HOST=db
+          hisn-ci
+      - run: for i in $(seq 1 45); do [ "$(docker inspect -f '{{.State.Health.Status}}' web)" = healthy ] && exit 0; [ "$(docker inspect -f '{{.State.Status}}' web)" = exited ] && break; sleep 2; done; docker logs web; exit 1
+      - name: Pages load in production mode
+        run: |
+          for path in / /pricing/ /accounts/signup/ /accounts/login/ /healthz/ /robots.txt; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:8000$path")
+            echo "$path $code"; [ "$code" = 200 ] || { docker logs web | tail -50; exit 1; }
+          done
+          curl -sf http://localhost:8000/ | grep -o '/static/css/hisn\.[0-9a-f]*\.css' || { echo "static files not hashed"; exit 1; }

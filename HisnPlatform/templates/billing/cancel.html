@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Cancel subscription" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3">{% translate "Cancel subscription" %}</h1>
+  <p>{% blocktranslate with name=plan.name %}Your {{ name }} plan stays active until the end of the paid period, then the workspace moves to Free. Nothing is deleted.{% endblocktranslate %}</p>
+  {% if subscription.current_period_end %}<p>{% translate "Paid until" %} {{ subscription.current_period_end|date:"Y-m-d" }}</p>{% endif %}
+  <form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">{% translate "Cancel at period end" %}</button> <a class="btn btn-link" href="{% url 'billing:index' %}">{% translate "Keep my plan" %}</a></form>
+{% endblock %}

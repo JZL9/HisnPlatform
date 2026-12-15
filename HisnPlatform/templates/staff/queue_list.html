@@ -1,0 +1,23 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+
+{% block title %}{{ queue_label }}{% endblock %}
+
+{% block staff_content %}
+  <h1 class="h3 mb-3">{{ queue_label }}</h1>
+  <form class="d-flex flex-wrap gap-2 mb-3" method="get" hx-get="{% url 'staff:queue_list' queue %}" hx-target="#queueRows" hx-trigger="change">
+    <label class="visually-hidden" for="statusFilter">{% translate "Status" %}</label>
+    <select class="form-select w-auto" id="statusFilter" name="status">
+      <option value="active"{% if status == "active" %} selected{% endif %}>{% translate "Active" %}</option>
+      <option value="open"{% if status == "open" %} selected{% endif %}>{% translate "Open" %}</option>
+      <option value="claimed"{% if status == "claimed" %} selected{% endif %}>{% translate "In progress" %}</option>
+      <option value="done"{% if status == "done" %} selected{% endif %}>{% translate "Done" %}</option>
+    </select>
+    <div class="form-check align-self-center">
+      <input class="form-check-input" type="checkbox" id="mineFilter" name="mine" value="1"{% if request.GET.mine %} checked{% endif %}>
+      <label class="form-check-label" for="mineFilter">{% translate "Only mine" %}</label>
+    </div>
+    <noscript><button class="btn btn-outline-secondary" type="submit">{% translate "Filter" %}</button></noscript>
+  </form>
+  <div id="queueRows">{% include "staff/_queue_rows.html" %}</div>
+{% endblock %}

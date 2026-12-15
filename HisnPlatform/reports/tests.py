@@ -1,18 +1,47 @@
-from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
+from core.testing import add_member, make_domain, make_workspace, use_workspace
+from domains.models import CheckRun
+from domains.runner import execute_run
+from reports.models import Report
+from reports.views import create_report
 
-class ReportsViewTests(TestCase):
-    def test_index_requires_login(self):
-        url = reverse("reports:index")
-        response = self.client.get(url)
-        self.assertRedirects(response, f"{reverse('accounts:login')}?next={url}")
 
-    def test_index_renders_for_signed_in_user(self):
-        user = get_user_model().objects.create_user(
-            username="owner", email="owner@example.com", password="unused-Pass-2026"
-        )
-        self.client.force_login(user)
-        response = self.client.get(reverse("reports:index"))
+class ReportTests(TestCase):
+    def setUp(self):
+        self.organization, self.owner = make_workspace("Demo Co", is_demo=True)
+        domain = make_domain(self.organization, "najd.example")
+        run = CheckRun.objects.create(organization=self.organization, domain=domain)
+        execute_run(run.pk)
+        self.report = create_report(self.organization, self.owner, language="ar")
+
+    def test_snapshot_is_frozen_at_creation(self):
+        self.assertTrue(self.report.snapshot["open_findings"])
+        self.organization.findings.update(status="resolved")
+        self.report.refresh_from_db()
+        self.assertTrue(self.report.snapshot["open_findings"])
+
+    def test_viewer_sees_summary_without_technical_evidence(self):
+        viewer = add_member(self.organization, "viewer", "viewer")
+        use_workspace(self.client, viewer, self.organization)
+        response = self.client.get(reverse("reports:detail", args=[self.report.pk]))
         self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "spf.protection.example")
+        use_workspace(self.client, self.owner, self.organization)
+        self.assertContains(self.client.get(reverse("reports:detail", args=[self.report.pk])), "spf.protection.example")
+
+    def test_pdf_download_or_clear_fallback(self):
+        use_workspace(self.client, self.owner, self.organization)
+        response = self.client.get(reverse("reports:pdf", args=[self.report.pk]))
+        if response.status_code == 200:
+            self.assertEqual(response["Content-Type"], "application/pdf")
+            self.assertTrue(response.content.startswith(b"%PDF"))
+        else:
+            self.assertRedirects(response, reverse("reports:detail", args=[self.report.pk]), fetch_redirect_response=False)
+
+    def test_viewer_cannot_create_reports(self):
+        viewer = add_member(self.organization, "viewer2", "viewer")
+        use_workspace(self.client, viewer, self.organization)
+        self.assertEqual(self.client.post(reverse("reports:create")).status_code, 403)
+        self.assertEqual(Report.objects.count(), 1)

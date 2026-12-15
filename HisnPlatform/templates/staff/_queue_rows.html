@@ -1,0 +1,23 @@
+{% load i18n %}
+{% if page.object_list %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead><tr><th scope="col">{% translate "Item" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Assignee" %}</th><th scope="col">{% translate "Due" %}</th></tr></thead>
+      <tbody>
+        {% for item in page.object_list %}
+          <tr data-item="{{ item.pk }}">
+            <td><a href="{% url 'staff:queue_item' item.queue item.pk %}">{{ item.title }}</a></td>
+            <td>{{ item.get_status_display }}</td>
+            <td>{{ item.assignee.staff_profile.display_name|default:"—" }}</td>
+            <td>{% if item.sla_breached %}<span class="badge text-bg-danger" data-sla-breached>{% translate "Past due" %}</span>{% elif item.due_at %}<bdi dir="ltr" class="text-nowrap">{{ item.due_at|date:"Y-m-d H:i" }}</bdi>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+{% else %}
+  {% translate "Nothing here." as empty_title %}
+  {% translate "New items appear here, oldest first." as empty_text %}
+  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+{% endif %}

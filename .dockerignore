@@ -1,0 +1,11 @@
+.git
+.venv
+**/.venv
+**/__pycache__
+**/*.pyc
+.env
+**/.env
+db.sqlite3
+**/db.sqlite3
+**/staticfiles
+**/media

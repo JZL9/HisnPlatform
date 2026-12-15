@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+{# Rendered without a request context: no user, no context processors, no database. Keep it self-contained. #}
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>خطأ في الخادم · حصن</title>
+  <link rel="icon" href="{% static 'img/hisn-mark.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'css/hisn.css' %}">
+</head>
+<body class="error-standalone">
+  <main class="error-page" data-error="500">
+    <h1>حدث خطأ من جهتنا</h1>
+    <p>لم يكتمل طلبك. سُجّل الخطأ وسنعمل على إصلاحه. أعد المحاولة بعد قليل.</p>
+    <p lang="en" dir="ltr">Something went wrong on our side. Your request did not complete and the error was logged. Try again in a moment.</p>
+    <p><a href="/">الصفحة الرئيسية · Home page</a></p>
+  </main>
+</body>
+</html>

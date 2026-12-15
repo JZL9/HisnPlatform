@@ -1,0 +1,24 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Staff audit log" %}{% endblock %}
+
+{% block staff_content %}
+  <h1 class="h3 mb-3">{% translate "Staff audit log" %}</h1>
+  <form method="get" class="d-flex gap-2 mb-3">
+    <label class="visually-hidden" for="actionFilter">{% translate "Action" %}</label>
+    <input class="form-control w-auto" id="actionFilter" name="action" value="{{ action }}" placeholder="{% translate 'Action, e.g. queue.' %}" dir="ltr">
+    <button class="btn btn-outline-secondary" type="submit">{% translate "Filter" %}</button>
+  </form>
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th scope="col">{% translate "When" %}</th><th scope="col">{% translate "Who" %}</th><th scope="col">{% translate "Action" %}</th><th scope="col">{% translate "Target" %}</th><th scope="col">{% translate "Reason" %}</th></tr></thead>
+      <tbody>
+        {% for e in page.object_list %}
+          <tr><td><bdi dir="ltr" class="text-nowrap">{{ e.created_at|date:"Y-m-d H:i" }}</bdi></td><td>{{ e.actor.email|default:"—" }}</td><td dir="ltr">{{ e.action }}</td><td dir="ltr">{{ e.target_type }}{% if e.target_id %}:{{ e.target_id }}{% endif %}</td><td>{{ e.reason }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include "partials/_pagination.html" %}
+{% endblock %}

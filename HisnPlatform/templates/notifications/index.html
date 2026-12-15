@@ -4,8 +4,33 @@
 {% block title %}{% translate "Notifications" %}{% endblock %}
 
 {% block app_content %}
-  <h1 class="h3 mb-4">{% translate "Notifications" %}</h1>
-  {% translate "You are all caught up" as empty_title %}
-  {% translate "Alerts about significant changes, downtime and recovery will appear here." as empty_text %}
-  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{% translate "Notifications" %}</h1>
+    <div class="d-flex gap-2">
+      <a class="btn btn-sm btn-outline-secondary" href="{% url 'notifications:preferences' %}">{% translate "Alert settings" %}</a>
+      <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Mark all as read" %}</button></form>
+    </div>
+  </div>
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link{% if show != 'unread' %} active" aria-current="page{% endif %}" href="?show=all">{% translate "All" %}</a></li>
+    <li class="nav-item"><a class="nav-link{% if show == 'unread' %} active" aria-current="page{% endif %}" href="?show=unread">{% translate "Unread" %}</a></li>
+  </ul>
+  {% if page.object_list %}
+    <ul class="list-group">
+      {% for n in page %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 {% if not n.read_at %}fw-semibold{% endif %}">
+          <form method="post" action="{% url 'notifications:open' n.pk %}" class="flex-grow-1">
+            {% csrf_token %}
+            <button class="btn btn-link p-0 text-start text-decoration-none {% if n.severity == 'high' or n.severity == 'critical' %}text-danger{% endif %}" type="submit">{% if not n.read_at %}<span class="visually-hidden">{% translate "Unread:" %} </span>{% endif %}{{ n.message }}</button>
+          </form>
+          <span class="small text-body-secondary fw-normal">{{ n.created_at|timesince }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include "partials/_pagination.html" with querystring="show="|add:show %}
+  {% else %}
+    {% translate "No notifications" as empty_title %}
+    {% translate "New issues, regressions, verified fixes and expiry reminders appear here." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% endif %}
 {% endblock %}

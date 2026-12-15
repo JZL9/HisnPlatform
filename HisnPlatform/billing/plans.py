@@ -13,6 +13,11 @@ class Plan:
     max_members: int
     monthly_message_reviews: int
     benefits: tuple
+    best_for: str = ""
+    highlights: tuple = ()
+    is_featured: bool = False
+    # Yearly price, once decided (D10). While every plan has None, the switch stays hidden.
+    yearly_amount_halalas: int | None = None
 
     @property
     def monthly_price_sar(self):
@@ -37,6 +42,13 @@ PLANS = (
             _("3 message reviews per month"),
             _("Sample integrations"),
         ),
+        best_for=_("Trying HISN on one domain"),
+        highlights=(
+            _("1 domain"),
+            _("Website scan with a plain report"),
+            _("Fix tracking and recheck"),
+            _("Hire a verified expert"),
+        ),
     ),
     Plan(
         code="essential",
@@ -52,6 +64,15 @@ PLANS = (
             _("Email alerts"),
             _("PDF reports"),
         ),
+        best_for=_("Small teams that want daily watch"),
+        highlights=(
+            _("3 domains, 3 members"),
+            _("Daily checks and email alerts"),
+            _("Email monitor and flag"),
+            _("Lookalike domain watch"),
+            _("Report-phish button"),
+        ),
+        is_featured=True,
     ),
     Plan(
         code="business",
@@ -67,9 +88,21 @@ PLANS = (
             _("Telegram alerts"),
             _("Scheduled reports"),
         ),
+        best_for=_("Companies that want full protection"),
+        highlights=(
+            _("10 domains, 10 members"),
+            _("Quarantine and block phishing"),
+            _("Phishing simulation and training"),
+            _("Breach alerts"),
+            _("Microsoft 365 and Telegram"),
+        ),
     ),
 )
 
 PLANS_BY_CODE = {plan.code: plan for plan in PLANS}
+
+
+def yearly_prices_exist():
+    return any(plan.yearly_amount_halalas for plan in PLANS)
 
 DEFAULT_PLAN_CODE = "free"

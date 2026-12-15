@@ -4,13 +4,16 @@
 {% block body %}
   <div class="container-fluid">
     <div class="row">
-      <nav class="col-lg-3 col-xl-2 d-none d-lg-block app-sidebar py-4" aria-label="{% translate 'Workspace' %}">
-        {% include "partials/_app_nav.html" %}
+      <nav class="col-lg-3 col-xl-2 d-none d-lg-block app-sidebar py-4" aria-label="{% if user.is_consultant %}{% translate 'Consultant' %}{% else %}{% translate 'Workspace' %}{% endif %}">
+        {% if user.is_consultant %}{% include "partials/_nav_consultant.html" %}{% else %}{% include "partials/_nav_company.html" %}{% endif %}
       </nav>
       <div class="col-lg-9 col-xl-10 py-4 px-lg-4">
         <button class="btn btn-outline-secondary btn-sm d-lg-none mb-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#appNavOffcanvas" aria-controls="appNavOffcanvas">
-          {% translate "Workspace menu" %}
+          {% translate "Menu" %}
         </button>
+        {% if workspace.is_demo %}
+          <div class="alert alert-warning py-2" role="note">{% translate "Demo workspace: all results are labeled sample data. No network checks, external messages, AI calls or charges happen here." %}</div>
+        {% endif %}
         {% include "partials/_messages.html" %}
         {% block app_content %}{% endblock %}
       </div>
@@ -22,7 +25,7 @@
       <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{% translate 'Close' %}"></button>
     </div>
     <div class="offcanvas-body">
-      {% include "partials/_app_nav.html" %}
+      {% if user.is_consultant %}{% include "partials/_nav_consultant.html" %}{% else %}{% include "partials/_nav_company.html" with nav_id="Mobile" %}{% endif %}
     </div>
   </div>
 {% endblock %}

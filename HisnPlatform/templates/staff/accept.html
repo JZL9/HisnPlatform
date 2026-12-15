@@ -1,0 +1,22 @@
+{% extends "auth_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Join the HISN team" %}{% endblock %}
+
+{% block auth_content %}
+  {% if invalid %}
+    <h1 class="h4">{% translate "This link does not work" %}</h1>
+    <p class="mb-0">{% translate "The invitation is invalid, used or expired. Ask a Platform Admin for a new one." %}</p>
+  {% elif signed_in %}
+    <h1 class="h4">{% translate "Sign out first" %}</h1>
+    <p class="mb-0">{% translate "You are signed in with another account. Sign out, then open the invitation link again." %}</p>
+  {% else %}
+    <h1 class="h4">{% translate "Join the HISN team" %}</h1>
+    <p class="text-body-secondary">{{ invitation.email }} · {{ invitation.group_label }}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/_form.html" %}
+      <button class="btn btn-primary w-100" type="submit">{% translate "Create account" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% load i18n %}
+<div class="plans" data-plans>
+  {% for plan in plans %}
+    <article class="plan{% if plan.is_featured %} is-featured{% endif %}" data-plan="{{ plan.code }}" aria-labelledby="plan-{{ plan.code }}">
+      {% if plan.is_featured %}<span class="badge-featured">{% translate "Most popular" %}</span>{% endif %}
+      <h3 class="h4 mb-0" id="plan-{{ plan.code }}">{{ plan.name }}</h3>
+      <p class="plan-price">
+        {% blocktranslate with price=plan.monthly_price_sar|floatformat:0 %}<bdi>{{ price }}</bdi> SAR / month{% endblocktranslate %}
+      </p>
+      <p class="plan-for">{{ plan.best_for }}</p>
+      <ul>
+        {% for item in plan.highlights %}<li>{% include "partials/_icon.html" with name="check" %}<span>{{ item }}</span></li>{% endfor %}
+      </ul>
+      {% if user.is_authenticated %}
+        <a class="btn btn-outline-primary w-100" href="{% url 'billing:index' %}">{% translate "See billing" %}</a>
+      {% elif plan.is_paid %}
+        <a class="btn {% if plan.is_featured %}btn-primary{% else %}btn-outline-primary{% endif %} w-100" href="{% url 'accounts:signup' %}?path=company&amp;plan={{ plan.code }}">{% blocktranslate with name=plan.name %}Choose {{ name }}{% endblocktranslate %}</a>
+      {% else %}
+        <a class="btn btn-outline-primary w-100" href="{% url 'accounts:signup' %}?path=company">{% translate "Start free" %}</a>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+
+<p class="mt-4 mb-2">
+  <button type="button" class="btn btn-link px-0" data-reveal="compareTable" aria-expanded="false" aria-controls="compareTable">{% translate "Compare all features" %}</button>
+</p>
+<div id="compareTable" class="table-responsive" hidden>
+  <table class="table compare-table align-middle">
+    <caption class="visually-hidden">{% translate "Plan comparison" %}</caption>
+    <thead>
+      <tr><th scope="col"><span class="visually-hidden">{% translate "Feature" %}</span></th>{% for plan in plans %}<th scope="col">{{ plan.name }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in compare_rows %}
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          {% for value in row.values %}
+            <td>{% if row.kind == "limit" %}<bdi>{{ value }}</bdi>{% elif value %}{% include "partials/_icon.html" with name="check" cls="text-success" %}<span class="visually-hidden">{% translate "Included" %}</span>{% else %}<span aria-hidden="true">–</span><span class="visually-hidden">{% translate "Not included" %}</span>{% endif %}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="expert-band d-flex flex-wrap align-items-center justify-content-between gap-2">
+  <span>{% translate "Are you a cybersecurity consultant?" %}</span>
+  <a class="fw-semibold" href="{% url 'accounts:signup' %}?path=consultant">{% translate "Join as an expert" %} {% include "partials/_icon.html" with name="arrow" dir=True %}</a>
+</div>

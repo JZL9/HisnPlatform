@@ -1,0 +1,31 @@
+{% load i18n hisn %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <caption class="visually-hidden">{% translate "Check results" %}</caption>
+    <thead><tr><th scope="col">{% translate "Control" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Details" %}</th></tr></thead>
+    <tbody>
+      {% for obs in observations %}
+        <tr>
+          <th scope="row" class="fw-normal">
+            {{ obs.control|control_title }}
+            <div class="small text-body-secondary">{{ obs.control|control_proves }}</div>
+          </th>
+          <td class="text-nowrap">{% result_badge obs.result %}{% if obs.result == "fail" %}<div class="mt-1">{% severity_badge obs.severity %}</div>{% endif %}</td>
+          <td class="small">
+            {% if obs.reason %}<p class="mb-1">{{ obs.reason|reason_text }}</p>{% endif %}
+            {% if not hide_evidence %}
+              {% with items=obs.observed|observed_items %}
+                {% if items %}
+                  <details><summary>{% translate "Evidence" %}</summary>
+                    <dl class="mb-0 mt-1">{% for key, value in items %}<dt class="small text-body-secondary"><code dir="ltr">{{ key }}</code></dt><dd class="text-break"><bdi dir="ltr">{{ value }}</bdi></dd>{% endfor %}</dl>
+                  </details>
+                {% endif %}
+              {% endwith %}
+            {% endif %}
+            <p class="mb-0 text-body-secondary"><time datetime="{{ obs.checked_at|date:'c' }}">{{ obs.checked_at|date:"Y-m-d H:i" }}</time>{% if obs.source == "fixture" %} · <span class="badge text-bg-light border">{% translate "Sample data" %}</span>{% endif %}</p>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

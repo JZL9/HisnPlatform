@@ -1,0 +1,18 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Review a message" %}{% endblock %}
+
+{% block app_content %}
+  <div class="row"><div class="col-lg-9 col-xl-7">
+    <h1 class="h3">{% translate "Review a message" %}</h1>
+    <p class="text-body-secondary">{% blocktranslate count n=remaining %}{{ n }} review left this month.{% plural %}{{ n }} reviews left this month.{% endblocktranslate %}</p>
+    <div class="alert alert-light border small" role="note">{% translate "HISN does not open links or attachments. The message is analysed in memory with fixed rules and is not saved. Only the result and the signals are kept." %}</div>
+    <form method="post" enctype="multipart/form-data" novalidate autocomplete="off">
+      {% csrf_token %}
+      {% include "partials/_form.html" %}
+      <button class="btn btn-primary" type="submit">{% translate "Analyse" %}</button>
+      <a class="btn btn-link" href="{% url 'reviews:index' %}">{% translate "Cancel" %}</a>
+    </form>
+  </div></div>
+{% endblock %}

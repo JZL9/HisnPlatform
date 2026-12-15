@@ -4,8 +4,79 @@
 {% block title %}{% translate "Team" %}{% endblock %}
 
 {% block app_content %}
-  <h1 class="h3 mb-4">{% translate "Team" %}</h1>
-  {% translate "Your team will appear here" as empty_title %}
-  {% translate "Invite colleagues and give each one a role once your company workspace is ready." as empty_text %}
-  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">{% translate "Team" %}</h1>
+    <span class="text-body-secondary">{% blocktranslate with used=seats_used limit=seat_limit %}{{ used }} of {{ limit }} seats used{% endblocktranslate %}</span>
+  </div>
+
+  <div class="table-responsive mb-4">
+    <table class="table align-middle">
+      <caption class="visually-hidden">{% translate "Members" %}</caption>
+      <thead><tr><th scope="col">{% translate "Member" %}</th><th scope="col">{% translate "Role" %}</th>{% if workspace_role == "owner" %}<th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for member in members %}
+          <tr>
+            <td>{{ member.user.get_username }}<br><span class="small text-body-secondary"><bdi dir="ltr">{{ member.user.email }}</bdi></span></td>
+            <td>
+              {% if workspace_role == "owner" %}
+                <form method="post" action="{% url 'organizations:change_role' member.pk %}" class="d-flex gap-2">
+                  {% csrf_token %}
+                  <label class="visually-hidden" for="role{{ member.pk }}">{% translate "Role" %}</label>
+                  <select class="form-select form-select-sm" name="role" id="role{{ member.pk }}">
+                    {% for value, label in roles %}<option value="{{ value }}"{% if value == member.role %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                  </select>
+                  <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Save" %}</button>
+                </form>
+              {% else %}{{ member.get_role_display }}{% endif %}
+            </td>
+            {% if workspace_role == "owner" %}
+              <td class="text-end">
+                {% if member.user != user %}
+                  <form method="post" action="{% url 'organizations:remove_member' member.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Remove" %}</button></form>
+                {% endif %}
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if form %}
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <section class="card"><div class="card-body">
+          <h2 class="h5">{% translate "Invite a colleague" %}</h2>
+          {% if can_invite %}
+            <form method="post" action="{% url 'organizations:invite' %}" novalidate>
+              {% csrf_token %}
+              {% include "partials/_form.html" %}
+              <button class="btn btn-primary" type="submit">{% translate "Send invitation" %}</button>
+            </form>
+          {% else %}
+            <p class="mb-0">{% translate "Your plan's seats are all used. Remove a member or upgrade to invite more people." %} <a href="{% url 'billing:index' %}">{% translate "See plans" %}</a></p>
+          {% endif %}
+        </div></section>
+      </div>
+      <div class="col-lg-6">
+        <h2 class="h5">{% translate "Pending invitations" %}</h2>
+        <ul class="list-group">
+          {% for invitation in invitations %}
+            <li class="list-group-item">
+              <div class="d-flex flex-wrap justify-content-between gap-2">
+                <span><bdi dir="ltr">{{ invitation.email }}</bdi> · {{ invitation.get_role_display }}{% if not invitation.is_open %} · <span class="text-body-secondary">{% translate "Expired" %}</span>{% endif %}</span>
+                <form method="post" action="{% url 'organizations:revoke_invitation' invitation.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Revoke" %}</button></form>
+              </div>
+              {% if invitation.is_open %}
+                <label class="form-label small text-body-secondary mt-2 mb-1" for="inviteLink{{ invitation.pk }}">{% translate "Invitation link" %}</label>
+                <input class="form-control form-control-sm" id="inviteLink{{ invitation.pk }}" dir="ltr" readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'organizations:accept' invitation.token %}">
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="list-group-item text-body-secondary">{% translate "No pending invitations." %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  {% endif %}
 {% endblock %}

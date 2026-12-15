@@ -1,0 +1,5004 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-14 19:16+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: accounts/apps.py:7
+msgid "Accounts"
+msgstr "الحسابات"
+
+#: accounts/forms.py:17
+msgid "Work email"
+msgstr "البريد الإلكتروني للعمل"
+
+#: accounts/forms.py:26
+msgid "An account with this email already exists."
+msgstr "يوجد حساب بهذا البريد الإلكتروني بالفعل."
+
+#: accounts/models.py:7 organizations/models.py:69
+msgid "email address"
+msgstr "البريد الإلكتروني"
+
+#: accounts/views.py:26
+msgid "Welcome to HISN. We sent a link to confirm your email."
+msgstr "مرحبًا بك في حصن. أرسلنا رابطًا لتأكيد بريدك الإلكتروني."
+
+#: accounts/views.py:29
+msgid ""
+"Your account is ready, but the confirmation email could not be sent. Resend "
+"it from Settings."
+msgstr "حسابك جاهز، لكن تعذر إرسال رسالة التأكيد. أعد إرسالها من الإعدادات."
+
+#: accounts/views.py:39
+msgid "Your email address is confirmed."
+msgstr "تم تأكيد بريدك الإلكتروني."
+
+#: accounts/views.py:41
+msgid "This confirmation link is invalid or has expired."
+msgstr "رابط التأكيد غير صالح أو منتهي الصلاحية."
+
+#: accounts/views.py:49
+msgid "Your email address is already confirmed."
+msgstr "بريدك الإلكتروني مؤكد بالفعل."
+
+#: accounts/views.py:53
+msgid "A new confirmation link was sent."
+msgstr "أرسلنا رابط تأكيد جديدًا."
+
+#: accounts/views.py:56
+msgid "The email could not be sent. Try again later."
+msgstr "تعذر إرسال البريد. حاول لاحقًا."
+
+#: accounts/views.py:66
+msgid "Your profile was saved."
+msgstr "تم حفظ ملفك الشخصي."
+
+#: billing/apps.py:7 templates/billing/index.html:4
+#: templates/billing/index.html:7 templates/partials/_app_nav.html:39
+msgid "Billing"
+msgstr "الفوترة"
+
+#: billing/forms.py:8
+msgid "I understand the plan renews every month until I cancel"
+msgstr "أفهم أن الباقة تتجدد شهريًا حتى ألغيها"
+
+#: billing/forms.py:9
+msgid "I accept the subscription terms shown above"
+msgstr "أوافق على شروط الاشتراك المعروضة أعلاه"
+
+#: billing/models.py:13
+msgid "Waiting for payment"
+msgstr "بانتظار الدفع"
+
+#: billing/models.py:14
+msgid "Trial"
+msgstr "تجريبي"
+
+#: billing/models.py:15
+msgid "Active"
+msgstr "نشط"
+
+#: billing/models.py:16
+msgid "Payment overdue"
+msgstr "الدفع متأخر"
+
+#: billing/models.py:17
+msgid "Paused"
+msgstr "متوقف مؤقتًا"
+
+#: billing/models.py:18
+msgid "Canceled"
+msgstr "ملغى"
+
+#: billing/models.py:19 templates/domains/detail.html:48
+#: templates/organizations/index.html:67
+msgid "Expired"
+msgstr "منتهي"
+
+#: billing/models.py:53 reviews/signals.py:55 templates/reviews/index.html:27
+msgid "Created"
+msgstr "تم الإنشاء"
+
+#: billing/models.py:54
+msgid "Sent to payment page"
+msgstr "أُرسل إلى صفحة الدفع"
+
+#: billing/models.py:55
+msgid "Completed"
+msgstr "مكتمل"
+
+#: billing/models.py:56
+msgid "Not completed"
+msgstr "لم يكتمل"
+
+#: billing/models.py:57 billing/models.py:95 domains/models.py:122
+#: notifications/models.py:41
+msgid "Failed"
+msgstr "فشل"
+
+#: billing/models.py:93
+msgid "Processed"
+msgstr "تمت المعالجة"
+
+#: billing/models.py:94
+msgid "Ignored"
+msgstr "تم التجاهل"
+
+#: billing/plans.py:29
+msgid "Free"
+msgstr "المجانية"
+
+#: billing/plans.py:35
+msgid "Manual domain review"
+msgstr "مراجعة يدوية للنطاق"
+
+#: billing/plans.py:36
+msgid "Plain-language guidance"
+msgstr "إرشادات بلغة بسيطة"
+
+#: billing/plans.py:37
+msgid "3 message reviews per month"
+msgstr "3 مراجعات رسائل شهريًا"
+
+#: billing/plans.py:38
+msgid "Sample integrations"
+msgstr "تكاملات ببيانات تجريبية"
+
+#: billing/plans.py:43
+msgid "Essential"
+msgstr "الأساسية"
+
+#: billing/plans.py:49
+msgid "Daily checks"
+msgstr "فحوصات يومية"
+
+#: billing/plans.py:50
+msgid "30 message reviews per month"
+msgstr "30 مراجعة رسائل شهريًا"
+
+#: billing/plans.py:51
+msgid "Live Cloudflare connection"
+msgstr "ربط مباشر مع Cloudflare"
+
+#: billing/plans.py:52
+msgid "Email alerts"
+msgstr "تنبيهات بالبريد الإلكتروني"
+
+#: billing/plans.py:53
+msgid "PDF reports"
+msgstr "تقارير PDF"
+
+#: billing/plans.py:58
+msgid "Business"
+msgstr "الأعمال"
+
+#: billing/plans.py:64
+msgid "Everything in Essential"
+msgstr "كل ما في الأساسية"
+
+#: billing/plans.py:65
+msgid "Microsoft 365 connection"
+msgstr "ربط Microsoft 365"
+
+#: billing/plans.py:66
+msgid "150 message reviews per month"
+msgstr "150 مراجعة رسائل شهريًا"
+
+#: billing/plans.py:67 notifications/models.py:65
+msgid "Telegram alerts"
+msgstr "تنبيهات تيليجرام"
+
+#: billing/plans.py:68
+msgid "Scheduled reports"
+msgstr "تقارير مجدولة"
+
+#: billing/views.py:58
+msgid ""
+"Demo workspaces use simulated billing events. No payment is ever taken."
+msgstr ""
+"مساحات العرض التجريبي تستخدم أحداث فوترة محاكاة. لا يُؤخذ أي دفع إطلاقًا."
+
+#: billing/views.py:62
+msgid ""
+"This workspace already has a subscription. Cancel it before choosing another"
+" plan."
+msgstr "لهذه المساحة اشتراك بالفعل. ألغه قبل اختيار باقة أخرى."
+
+#: billing/views.py:94
+msgid ""
+"The payment page could not be opened. Nothing was charged. Try again later."
+msgstr "تعذر فتح صفحة الدفع. لم يُخصم أي مبلغ. حاول لاحقًا."
+
+#: billing/views.py:112
+msgid ""
+"We could not match this payment to an order. Your plan changes only after "
+"Moyasar confirms it."
+msgstr ""
+"لم نتمكن من مطابقة هذا الدفع مع طلب. لا تتغير باقتك إلا بعد تأكيد ميسر."
+
+#: billing/views.py:117
+msgid ""
+"Moyasar has not confirmed the payment yet. This page updates once it does."
+msgstr "لم يؤكد ميسر الدفع بعد. ستتحدث هذه الصفحة عند التأكيد."
+
+#: billing/views.py:120
+msgid "Payment confirmed by Moyasar. Your plan is now active."
+msgstr "أكد ميسر الدفع. باقتك نشطة الآن."
+
+#: billing/views.py:122
+#, python-format
+msgid ""
+"Moyasar reports the subscription as: %(status)s. Your plan has not changed."
+msgstr "يفيد ميسر بأن حالة الاشتراك: %(status)s. لم تتغير باقتك."
+
+#: billing/views.py:142
+msgid "Subscription status refreshed from Moyasar."
+msgstr "تم تحديث حالة الاشتراك من ميسر."
+
+#: billing/views.py:144
+msgid "Moyasar could not be reached. Try again later."
+msgstr "تعذر الوصول إلى ميسر. حاول لاحقًا."
+
+#: billing/views.py:157
+msgid ""
+"The cancellation could not be sent to Moyasar. Nothing changed. Try again "
+"later."
+msgstr "تعذر إرسال الإلغاء إلى ميسر. لم يتغير شيء. حاول لاحقًا."
+
+#: billing/views.py:159
+msgid ""
+"Your plan stays active until the end of the paid period, then moves to Free."
+" Your data is kept."
+msgstr ""
+"تبقى باقتك نشطة حتى نهاية الفترة المدفوعة، ثم تنتقل إلى المجانية. بياناتك "
+"محفوظة."
+
+#: billing/views.py:174
+msgid "Simulated billing event applied. No money moved."
+msgstr "تم تطبيق حدث فوترة محاكى. لم تُحوَّل أي أموال."
+
+#: config/settings.py:144
+msgid "Arabic"
+msgstr "العربية"
+
+#: config/settings.py:145
+msgid "English"
+msgstr "الإنجليزية"
+
+#: core/apps.py:8
+msgid "Core"
+msgstr "الأساس"
+
+#: core/templatetags/hisn.py:9 domains/models.py:173
+msgid "Pass"
+msgstr "سليم"
+
+#: core/templatetags/hisn.py:10 domains/models.py:174
+msgid "Needs attention"
+msgstr "يحتاج معالجة"
+
+#: core/templatetags/hisn.py:11 domains/models.py:175
+msgid "Unknown"
+msgstr "غير معروف"
+
+#: core/templatetags/hisn.py:12 domains/models.py:176
+msgid "Not applicable"
+msgstr "لا ينطبق"
+
+#: core/views.py:54 core/views.py:58
+msgid "The demo data has not been loaded on this server."
+msgstr "لم تُحمَّل بيانات العرض التجريبي على هذا الخادم."
+
+#: core/views.py:62
+#, python-format
+msgid ""
+"You are in the demo workspace as %(role)s. Everything here is sample data."
+msgstr "أنت في مساحة العرض التجريبي بدور %(role)s. كل ما هنا بيانات تجريبية."
+
+#: domains/apps.py:7 templates/core/overview.html:88
+#: templates/domains/detail.html:9 templates/domains/index.html:4
+#: templates/domains/index.html:8 templates/domains/runs.html:8
+#: templates/partials/_app_nav.html:27 templates/reports/_body.html:14
+msgid "Domains"
+msgstr "النطاقات"
+
+#: domains/controls.py:22
+msgid "SPF policy for sending mail"
+msgstr "سياسة SPF لإرسال البريد"
+
+#: domains/controls.py:23
+msgid ""
+"Shows which servers the domain says may send its email. It cannot prove "
+"every sender is listed."
+msgstr ""
+"يبيّن الخوادم التي يصرّح النطاق بأنها ترسل بريده. لا يثبت أن كل المرسلين "
+"مدرجون."
+
+#: domains/controls.py:24
+msgid ""
+"Without a strict SPF record, criminals can more easily send email that looks"
+" like it came from your company."
+msgstr "بدون سجل SPF صارم، يسهل على المحتالين إرسال بريد يبدو وكأنه من شركتك."
+
+#: domains/controls.py:25
+msgid ""
+"Publish one TXT record at the domain root that starts with v=spf1, lists "
+"your mail providers, and ends with -all or ~all."
+msgstr ""
+"انشر سجل TXT واحدًا في جذر النطاق يبدأ بـ v=spf1 ويذكر مزودي بريدك وينتهي بـ"
+" -all أو ~all."
+
+#: domains/controls.py:29
+msgid "DMARC policy"
+msgstr "سياسة DMARC"
+
+#: domains/controls.py:30
+msgid ""
+"Shows the published DMARC policy. It cannot show how receiving servers apply"
+" it."
+msgstr "يبيّن سياسة DMARC المنشورة. لا يبيّن كيف تطبقها الخوادم المستقبِلة."
+
+#: domains/controls.py:31
+msgid ""
+"Without DMARC, receivers do not know to reject fake email using your domain,"
+" and you get no reports about it."
+msgstr ""
+"بدون DMARC لا تعرف الجهات المستقبِلة أن ترفض البريد المزيف باسم نطاقك، ولا "
+"تصلك تقارير عنه."
+
+#: domains/controls.py:32
+msgid ""
+"Publish a TXT record at _dmarc.<domain> such as v=DMARC1; p=quarantine; "
+"rua=mailto:<reports address>, then move to p=reject once reports look clean."
+msgstr ""
+"انشر سجل TXT في _dmarc.<domain> مثل v=DMARC1; p=quarantine; "
+"rua=mailto:<عنوان التقارير>، ثم انتقل إلى p=reject عندما تبدو التقارير "
+"سليمة."
+
+#: domains/controls.py:36
+msgid "DKIM public key"
+msgstr "مفتاح DKIM العام"
+
+#: domains/controls.py:37
+msgid ""
+"Shows whether a public key is published for the selector you gave. A "
+"published key alone does not prove mail is being signed."
+msgstr ""
+"يبيّن هل نُشر مفتاح عام للمحدِّد الذي أدخلته. نشر المفتاح وحده لا يثبت أن "
+"البريد يُوقَّع."
+
+#: domains/controls.py:38
+msgid ""
+"DKIM lets receivers confirm your messages were not altered and really came "
+"from your mail service."
+msgstr ""
+"يتيح DKIM للجهات المستقبِلة التأكد من أن رسائلك لم تُعدَّل وأنها صادرة فعلًا"
+" من خدمة بريدك."
+
+#: domains/controls.py:39
+msgid ""
+"Turn on DKIM signing in your mail service and publish the TXT record it "
+"gives you at <selector>._domainkey.<domain>."
+msgstr ""
+"فعّل توقيع DKIM في خدمة بريدك وانشر سجل TXT الذي تعطيك إياه في "
+"<selector>._domainkey.<domain>."
+
+#: domains/controls.py:43
+msgid "DNSSEC signing"
+msgstr "توقيع DNSSEC"
+
+#: domains/controls.py:44
+msgid ""
+"Shows whether a DS record exists at the parent zone and whether the resolver"
+" reported validation."
+msgstr "يبيّن هل يوجد سجل DS في المنطقة الأم وهل أفاد المحلِّل بالتحقق."
+
+#: domains/controls.py:45
+msgid ""
+"DNSSEC makes it harder to redirect visitors or email by forging DNS answers."
+msgstr "يصعّب DNSSEC تحويل الزوار أو البريد عبر تزوير ردود DNS."
+
+#: domains/controls.py:46
+msgid ""
+"Enable DNSSEC at your DNS host, then add the DS record it gives you at your "
+"domain registrar."
+msgstr ""
+"فعّل DNSSEC لدى مزود DNS، ثم أضف سجل DS الذي يعطيك إياه لدى مسجّل النطاق."
+
+#: domains/controls.py:50
+msgid "Website reachable over HTTPS"
+msgstr "الموقع متاح عبر HTTPS"
+
+#: domains/controls.py:51
+msgid ""
+"Shows whether the root address answered over HTTPS from our checker at the "
+"time of the check."
+msgstr "يبيّن هل استجاب العنوان الرئيسي عبر HTTPS لأداة الفحص وقت الفحص."
+
+#: domains/controls.py:52
+msgid "Visitors and customers cannot reach a secure version of your site."
+msgstr "لا يستطيع الزوار والعملاء الوصول إلى نسخة آمنة من موقعك."
+
+#: domains/controls.py:53
+msgid ""
+"Make sure your web host serves the site on port 443 with a valid "
+"certificate."
+msgstr "تأكد أن مستضيف الموقع يقدّمه على المنفذ 443 بشهادة صالحة."
+
+#: domains/controls.py:57
+msgid "HTTP redirects to HTTPS"
+msgstr "تحويل HTTP إلى HTTPS"
+
+#: domains/controls.py:58
+msgid ""
+"Shows where plain HTTP sends visitors. Only the first response is read; "
+"redirects are not followed."
+msgstr ""
+"يبيّن أين يرسل HTTP العادي الزوار. نقرأ أول رد فقط ولا نتبع التحويلات."
+
+#: domains/controls.py:59
+msgid ""
+"Visitors who type the address without https may stay on an unencrypted "
+"connection."
+msgstr "قد يبقى الزوار الذين يكتبون العنوان بدون https على اتصال غير مشفر."
+
+#: domains/controls.py:60
+msgid ""
+"Configure a permanent (301) redirect from http:// to https:// on the same "
+"host."
+msgstr "اضبط تحويلًا دائمًا (301) من http:// إلى https:// على نفس المضيف."
+
+#: domains/controls.py:64
+msgid "Certificate trusted and matches the name"
+msgstr "الشهادة موثوقة ومطابقة للاسم"
+
+#: domains/controls.py:65
+msgid ""
+"Shows whether a standard browser trust store accepted the certificate for "
+"this exact name."
+msgstr ""
+"يبيّن هل قبل مخزن الثقة المعتاد في المتصفحات الشهادة لهذا الاسم تحديدًا."
+
+#: domains/controls.py:66
+msgid ""
+"Browsers show a security warning and customers may leave or be intercepted."
+msgstr "تعرض المتصفحات تحذيرًا أمنيًا وقد يغادر العملاء أو يتعرضون للاعتراض."
+
+#: domains/controls.py:67
+msgid ""
+"Install a certificate from a trusted authority that covers this exact host "
+"name, including the full chain."
+msgstr ""
+"ثبّت شهادة من جهة موثوقة تغطي اسم المضيف هذا تحديدًا، مع السلسلة الكاملة."
+
+#: domains/controls.py:71
+msgid "Certificate expiry"
+msgstr "انتهاء الشهادة"
+
+#: domains/controls.py:72
+msgid "Shows the expiry date of the certificate that was served."
+msgstr "يبيّن تاريخ انتهاء الشهادة التي قدّمها الموقع."
+
+#: domains/controls.py:73
+msgid ""
+"When the certificate expires, the site shows a blocking security warning."
+msgstr "عند انتهاء الشهادة يعرض الموقع تحذيرًا أمنيًا يمنع الدخول."
+
+#: domains/controls.py:74
+msgid ""
+"Renew the certificate before it expires, ideally with automatic renewal."
+msgstr "جدّد الشهادة قبل انتهائها، ويفضّل التجديد التلقائي."
+
+#: domains/controls.py:78
+msgid "HSTS header"
+msgstr "ترويسة HSTS"
+
+#: domains/controls.py:79
+msgid "Shows whether the HTTPS response told browsers to always use HTTPS."
+msgstr "يبيّن هل أخبر رد HTTPS المتصفحات باستخدام HTTPS دائمًا."
+
+#: domains/controls.py:80
+msgid ""
+"Without HSTS, a visitor on a hostile network can be downgraded to plain "
+"HTTP."
+msgstr "بدون HSTS يمكن إنزال زائر على شبكة معادية إلى HTTP العادي."
+
+#: domains/controls.py:81
+msgid ""
+"Send Strict-Transport-Security: max-age=31536000 on HTTPS responses once "
+"HTTPS works everywhere."
+msgstr ""
+"أرسل Strict-Transport-Security: max-age=31536000 في ردود HTTPS بعد أن يعمل "
+"HTTPS في كل مكان."
+
+#: domains/controls.py:85
+msgid "Browser security headers"
+msgstr "ترويسات أمان المتصفح"
+
+#: domains/controls.py:86
+msgid ""
+"Shows which common protective headers were present on the home page "
+"response."
+msgstr ""
+"يبيّن أي الترويسات الحمائية الشائعة كانت موجودة في رد الصفحة الرئيسية."
+
+#: domains/controls.py:87
+msgid "Missing headers make some browser attacks against your site easier."
+msgstr "غياب الترويسات يسهّل بعض هجمات المتصفح على موقعك."
+
+#: domains/controls.py:88
+msgid ""
+"Add X-Content-Type-Options: nosniff, a frame protection header, a Referrer-"
+"Policy and a Content-Security-Policy."
+msgstr ""
+"أضف X-Content-Type-Options: nosniff وترويسة حماية الإطارات وReferrer-Policy "
+"وContent-Security-Policy."
+
+#: domains/controls.py:92
+msgid "Domain registration expiry"
+msgstr "انتهاء تسجيل النطاق"
+
+#: domains/controls.py:93
+msgid ""
+"Shows the expiry date published by the registry when reliable data is "
+"available."
+msgstr "يبيّن تاريخ الانتهاء الذي ينشره السجل عند توفر بيانات موثوقة."
+
+#: domains/controls.py:94
+msgid ""
+"If the domain registration lapses, your website and email stop working and "
+"the name could be taken."
+msgstr "إذا انتهى تسجيل النطاق يتوقف موقعك وبريدك وقد يُستولى على الاسم."
+
+#: domains/controls.py:95
+msgid "Renew the domain with your registrar and turn on automatic renewal."
+msgstr "جدّد النطاق لدى المسجّل وفعّل التجديد التلقائي."
+
+#: domains/controls.py:99
+msgid "Cloudflare encryption mode"
+msgstr "وضع التشفير في Cloudflare"
+
+#: domains/controls.py:100
+msgid "Shows the SSL/TLS encryption mode configured for the zone."
+msgstr "يبيّن وضع تشفير SSL/TLS المضبوط للمنطقة."
+
+#: domains/controls.py:101
+msgid ""
+"Off or Flexible means traffic between Cloudflare and your server is not "
+"properly encrypted."
+msgstr ""
+"الوضع Off أو Flexible يعني أن الاتصال بين Cloudflare وخادمك غير مشفر بشكل "
+"سليم."
+
+#: domains/controls.py:102
+msgid ""
+"In Cloudflare, go to SSL/TLS and choose Full (strict) after installing a "
+"valid certificate on your server."
+msgstr ""
+"في Cloudflare اذهب إلى SSL/TLS واختر Full (strict) بعد تثبيت شهادة صالحة على"
+" خادمك."
+
+#: domains/controls.py:106
+msgid "Cloudflare Always Use HTTPS"
+msgstr "خيار Always Use HTTPS في Cloudflare"
+
+#: domains/controls.py:107
+msgid "Shows whether Cloudflare redirects all plain HTTP requests to HTTPS."
+msgstr "يبيّن هل يحوّل Cloudflare كل طلبات HTTP العادية إلى HTTPS."
+
+#: domains/controls.py:108
+msgid "Visitors may load pages over an unencrypted connection."
+msgstr "قد يفتح الزوار الصفحات عبر اتصال غير مشفر."
+
+#: domains/controls.py:109
+msgid ""
+"In Cloudflare, go to SSL/TLS, Edge Certificates and turn on Always Use "
+"HTTPS."
+msgstr ""
+"في Cloudflare اذهب إلى SSL/TLS ثم Edge Certificates وفعّل Always Use HTTPS."
+
+#: domains/controls.py:113
+msgid "Cloudflare minimum TLS version"
+msgstr "أدنى إصدار TLS في Cloudflare"
+
+#: domains/controls.py:114
+msgid "Shows the oldest TLS version Cloudflare accepts for the zone."
+msgstr "يبيّن أقدم إصدار TLS يقبله Cloudflare للمنطقة."
+
+#: domains/controls.py:115
+msgid "Old TLS versions have known weaknesses."
+msgstr "إصدارات TLS القديمة فيها نقاط ضعف معروفة."
+
+#: domains/controls.py:116
+msgid ""
+"In Cloudflare, go to SSL/TLS, Edge Certificates and set Minimum TLS Version "
+"to 1.2."
+msgstr ""
+"في Cloudflare اذهب إلى SSL/TLS ثم Edge Certificates واضبط Minimum TLS "
+"Version على 1.2."
+
+#: domains/controls.py:120
+msgid "Microsoft Secure Score control"
+msgstr "ضابط في Microsoft Secure Score"
+
+#: domains/controls.py:121
+msgid ""
+"Shows a control score reported by Microsoft Secure Score compared with its "
+"maximum."
+msgstr ""
+"يبيّن درجة ضابط كما تفيد بها Microsoft Secure Score مقارنة بحدها الأعلى."
+
+#: domains/controls.py:122
+msgid ""
+"Microsoft reports that this setting could better protect your accounts or "
+"data."
+msgstr ""
+"تفيد مايكروسوفت بأن هذا الإعداد يمكن أن يحمي حساباتك أو بياناتك بشكل أفضل."
+
+#: domains/controls.py:123
+msgid ""
+"Open the control in the Microsoft Defender portal and follow its recommended"
+" action."
+msgstr "افتح الضابط في بوابة Microsoft Defender واتبع الإجراء الموصى به."
+
+#: domains/controls.py:127
+msgid "Imported assessment finding"
+msgstr "ملاحظة تقييم مستوردة"
+
+#: domains/controls.py:128
+msgid "Imported from an assessment you supplied. HISN did not verify it."
+msgstr "مستوردة من تقييم قدّمته. لم يتحقق منها حصن."
+
+#: domains/controls.py:129
+msgid "See the imported description."
+msgstr "راجع الوصف المستورد."
+
+#: domains/controls.py:130
+msgid "See the imported remediation."
+msgstr "راجع طريقة المعالجة المستوردة."
+
+#: domains/controls.py:140
+msgid "Critical"
+msgstr "حرجة"
+
+#: domains/controls.py:141
+msgid "High"
+msgstr "عالية"
+
+#: domains/controls.py:142
+msgid "Medium"
+msgstr "متوسطة"
+
+#: domains/controls.py:143
+msgid "Low"
+msgstr "منخفضة"
+
+#: domains/controls.py:144
+msgid "Info"
+msgstr "معلومة"
+
+#: domains/controls.py:148
+msgid "No DKIM selector was given, so the key could not be looked up."
+msgstr "لم يُدخل محدِّد DKIM، لذلك تعذر البحث عن المفتاح."
+
+#: domains/controls.py:149
+msgid "DNS did not answer in time. This does not mean the record is missing."
+msgstr "لم يرد DNS في الوقت المحدد. هذا لا يعني أن السجل غير موجود."
+
+#: domains/controls.py:150
+msgid ""
+"The registry for this domain does not publish reliable expiry data we can "
+"read."
+msgstr "سجل هذا النطاق لا ينشر بيانات انتهاء موثوقة يمكننا قراءتها."
+
+#: domains/controls.py:151
+msgid "A DS record exists, but our resolver did not confirm validation."
+msgstr "يوجد سجل DS، لكن المحلِّل لم يؤكد التحقق."
+
+#: domains/controls.py:152
+msgid "The site did not answer over HTTPS."
+msgstr "لم يستجب الموقع عبر HTTPS."
+
+#: domains/controls.py:153
+msgid ""
+"The domain points to a private or reserved address, so it was not contacted."
+msgstr "النطاق يشير إلى عنوان خاص أو محجوز، لذلك لم نتصل به."
+
+#: domains/controls.py:154
+msgid "No certificate was available because HTTPS did not answer."
+msgstr "لا توجد شهادة لأن HTTPS لم يستجب."
+
+#: domains/controls.py:155
+msgid ""
+"The provider did not return this setting. The token may lack permission or "
+"the plan may not include it."
+msgstr ""
+"لم يُرجع المزود هذا الإعداد. قد لا يملك الرمز الصلاحية أو قد لا تشمله "
+"الباقة."
+
+#: domains/controls.py:156
+msgid "More than one SPF record was found; receivers treat this as an error."
+msgstr "وُجد أكثر من سجل SPF، والجهات المستقبِلة تعدّ ذلك خطأ."
+
+#: domains/controls.py:157 integrations/views.py:30
+msgid "The provider returned an error."
+msgstr "أرجع المزود خطأ."
+
+#: domains/forms.py:21 domains/forms.py:23
+msgid "Enter a valid domain such as example.com."
+msgstr "أدخل نطاقًا صالحًا مثل example.com."
+
+#: domains/forms.py:32 templates/reports/_body.html:15
+msgid "Domain"
+msgstr "النطاق"
+
+#: domains/forms.py:33
+msgid "Label (optional)"
+msgstr "وصف (اختياري)"
+
+#: domains/forms.py:34
+msgid "DKIM selector (optional)"
+msgstr "محدِّد DKIM (اختياري)"
+
+#: domains/forms.py:37
+msgid ""
+"For example: example.com or an Arabic domain name. Only the name itself is "
+"checked."
+msgstr "مثال: example.com أو اسم نطاق عربي. يُفحص الاسم نفسه فقط."
+
+#: domains/forms.py:38
+msgid "A name that helps you recognize it, like 'Online store'."
+msgstr "اسم يساعدك على تمييزه، مثل «المتجر الإلكتروني»."
+
+#: domains/forms.py:39
+msgid ""
+"Your mail service shows this, for example selector1 or google. Without it "
+"the DKIM result stays unknown."
+msgstr ""
+"تعرضه خدمة بريدك، مثل selector1 أو google. بدونه تبقى نتيجة DKIM غير معروفة."
+
+#: domains/forms.py:46
+msgid "You have already added this domain."
+msgstr "أضفت هذا النطاق من قبل."
+
+#: domains/forms.py:52
+msgid "Use letters, digits, dots, dashes or underscores only."
+msgstr "استخدم الحروف والأرقام والنقاط والشرطات فقط."
+
+#: domains/forms.py:58
+msgid "Sanitized findings (JSON)"
+msgstr "ملاحظات منقّحة (JSON)"
+
+#: domains/forms.py:61
+msgid ""
+"A list like [{\"title\": \"...\", \"severity\": \"high\", \"description\": "
+"\"...\", \"remediation\": \"...\"}]. Remove personal data first."
+msgstr ""
+"قائمة مثل [{\"title\": \"...\", \"severity\": \"high\", \"description\": "
+"\"...\", \"remediation\": \"...\"}]. احذف البيانات الشخصية أولًا."
+
+#: domains/forms.py:63
+msgid ""
+"I am authorized to share this assessment and it contains no personal data"
+msgstr "أنا مخوّل بمشاركة هذا التقييم ولا يحتوي على بيانات شخصية"
+
+#: domains/models.py:21 templates/core/overview.html:99
+#: templates/domains/index.html:35
+msgid "Pending verification"
+msgstr "بانتظار التحقق"
+
+#: domains/models.py:22 templates/domains/index.html:31
+msgid "Verified"
+msgstr "تم التحقق"
+
+#: domains/models.py:23
+msgid "Verification lapsed"
+msgstr "انتهى التحقق"
+
+#: domains/models.py:53
+msgid "DKIM selector"
+msgstr "محدِّد DKIM"
+
+#: domains/models.py:118
+msgid "Queued"
+msgstr "في الانتظار"
+
+#: domains/models.py:119
+msgid "Running"
+msgstr "قيد التشغيل"
+
+#: domains/models.py:120
+msgid "Partial"
+msgstr "جزئي"
+
+#: domains/models.py:121
+msgid "Complete"
+msgstr "مكتمل"
+
+#: domains/models.py:125
+msgid "Live check"
+msgstr "فحص مباشر"
+
+#: domains/models.py:126 integrations/models.py:17
+#: templates/core/overview.html:110 templates/domains/_observations.html:25
+#: templates/integrations/detail.html:15 templates/integrations/index.html:23
+msgid "Sample data"
+msgstr "بيانات تجريبية"
+
+#: domains/views.py:21
+msgid "Prove ownership of this domain before running checks."
+msgstr "أثبت ملكية هذا النطاق قبل تشغيل الفحوصات."
+
+#: domains/views.py:22
+msgid "A check ran a moment ago. Please wait two minutes before rechecking."
+msgstr "جرى فحص قبل لحظات. انتظر دقيقتين قبل إعادة الفحص."
+
+#: domains/views.py:56
+#, python-format
+msgid ""
+"Your plan allows %(count)s monitored domains. Pause one or upgrade first."
+msgstr ""
+"تسمح باقتك بـ %(count)s نطاقات مراقبة. أوقف أحدها أو رقِّ الباقة أولًا."
+
+#: domains/views.py:67
+#, python-format
+msgid "%(name)s was added. Prove ownership to start scanning."
+msgstr "أُضيف %(name)s. أثبت الملكية لبدء الفحص."
+
+#: domains/views.py:72 templates/core/overview.html:57
+#: templates/domains/index.html:10
+msgid "Add a domain"
+msgstr "إضافة نطاق"
+
+#: domains/views.py:120
+msgid "The domain name changed, so you need to prove ownership again."
+msgstr "تغيّر اسم النطاق، لذلك عليك إثبات الملكية من جديد."
+
+#: domains/views.py:124
+#, python-format
+msgid "%(name)s was updated."
+msgstr "تم تحديث %(name)s."
+
+#: domains/views.py:128
+msgid "Edit domain"
+msgstr "تعديل النطاق"
+
+#: domains/views.py:139
+#, python-format
+msgid "%(name)s was deleted."
+msgstr "تم حذف %(name)s."
+
+#: domains/views.py:150 domains/views.py:188
+msgid "This domain is already verified."
+msgstr "هذا النطاق موثّق بالفعل."
+
+#: domains/views.py:154
+msgid ""
+"This challenge has expired. Generate a new one and update your TXT record."
+msgstr "انتهت صلاحية هذا التحدي. أنشئ قيمة جديدة وحدّث سجل TXT."
+
+#: domains/views.py:158
+msgid "Demo domains are pre-verified sample data."
+msgstr "نطاقات العرض التجريبي بيانات تجريبية موثّقة مسبقًا."
+
+#: domains/views.py:166
+msgid ""
+"We could not reach the DNS servers right now. Please try again in a few "
+"minutes."
+msgstr "تعذر الوصول إلى خوادم DNS حاليًا. حاول مجددًا بعد دقائق."
+
+#: domains/views.py:174
+#, python-format
+msgid "Ownership verified. You can now scan %(name)s."
+msgstr "تم التحقق من الملكية. يمكنك الآن فحص %(name)s."
+
+#: domains/views.py:178
+msgid ""
+"We did not find the TXT record yet. DNS changes can take up to an hour, then"
+" try again."
+msgstr "لم نجد سجل TXT بعد. قد تستغرق تغييرات DNS حتى ساعة، ثم حاول مجددًا."
+
+#: domains/views.py:193
+msgid ""
+"A new challenge was created. Replace the old TXT value with the new one."
+msgstr "أُنشئ تحدٍّ جديد. استبدل قيمة TXT القديمة بالجديدة."
+
+#: domains/views.py:208
+msgid "Check queued. Results appear here when it finishes."
+msgstr "الفحص في الانتظار. تظهر النتائج هنا عند انتهائه."
+
+#: domains/views.py:210
+msgid "A check is already running for this domain."
+msgstr "يوجد فحص قيد التشغيل لهذا النطاق."
+
+#: domains/views.py:250
+#, python-format
+msgid "Monitoring paused for %(name)s. Its history is kept."
+msgstr "أُوقفت مراقبة %(name)s مؤقتًا. سجله محفوظ."
+
+#: domains/views.py:253
+#, python-format
+msgid "Monitoring resumed for %(name)s."
+msgstr "استُؤنفت مراقبة %(name)s."
+
+#: domains/views.py:255
+msgid ""
+"Your plan's monitored domain limit is reached. Pause another domain first."
+msgstr "بلغت حد النطاقات المراقبة في باقتك. أوقف نطاقًا آخر أولًا."
+
+#: domains/views.py:267
+msgid "Sample data can only be changed in the demo workspace."
+msgstr "لا يمكن تغيير البيانات التجريبية إلا في مساحة العرض التجريبي."
+
+#: domains/views.py:271
+msgid "Unknown sample state."
+msgstr "حالة تجريبية غير معروفة."
+
+#: domains/views.py:276
+msgid "Demo sample data switched. Run a recheck to see the new evidence."
+msgstr "تم تبديل البيانات التجريبية. أعد الفحص لرؤية الدليل الجديد."
+
+#: domains/views.py:288
+msgid "The data must be a JSON list of findings, each with a title."
+msgstr "يجب أن تكون البيانات قائمة JSON من الملاحظات، لكل منها عنوان."
+
+#: domains/views.py:291
+#, python-format
+msgid "%(count)s imported findings were added and labeled as imported."
+msgstr "أُضيفت %(count)s ملاحظات مستوردة ووُسمت بأنها مستوردة."
+
+#: findings/apps.py:7 templates/findings/detail.html:8
+#: templates/findings/index.html:4 templates/findings/index.html:8
+#: templates/findings/index.html:24 templates/partials/_app_nav.html:28
+msgid "Findings"
+msgstr "الملاحظات"
+
+#: findings/forms.py:14
+msgid "All open"
+msgstr "كل المفتوحة"
+
+#: findings/forms.py:15 templates/notifications/index.html:15
+#: templates/reviews/index.html:16
+msgid "All"
+msgstr "الكل"
+
+#: findings/forms.py:16
+msgid "Open, unassigned"
+msgstr "مفتوحة وغير مسندة"
+
+#: findings/forms.py:17 findings/models.py:12 findings/models.py:106
+#: reviews/models.py:13 reviews/signals.py:56
+msgid "Assigned"
+msgstr "مسندة"
+
+#: findings/forms.py:18 findings/models.py:13
+msgid "Awaiting verification"
+msgstr "بانتظار التحقق"
+
+#: findings/forms.py:19 findings/models.py:14
+msgid "Resolved"
+msgstr "تمت المعالجة"
+
+#: findings/forms.py:20 findings/models.py:15
+msgid "Accepted risk"
+msgstr "مخاطرة مقبولة"
+
+#: findings/forms.py:25
+msgid "Search"
+msgstr "بحث"
+
+#: findings/forms.py:26 templates/billing/index.html:63
+#: templates/domains/runs.html:16 templates/findings/index.html:26
+#: templates/reviews/index.html:14 templates/reviews/index.html:27
+msgid "Status"
+msgstr "الحالة"
+
+#: findings/forms.py:27 templates/findings/index.html:26
+msgid "Severity"
+msgstr "الخطورة"
+
+#: findings/forms.py:28
+msgid "Any severity"
+msgstr "أي خطورة"
+
+#: findings/forms.py:29 templates/domains/runs.html:16
+msgid "Source"
+msgstr "المصدر"
+
+#: findings/forms.py:30
+msgid "Any source"
+msgstr "أي مصدر"
+
+#: findings/forms.py:31
+msgid "Assignee"
+msgstr "المسؤول"
+
+#: findings/forms.py:32
+msgid "Anyone"
+msgstr "أي شخص"
+
+#: findings/forms.py:32
+msgid "Assigned to me"
+msgstr "مسندة إليّ"
+
+#: findings/forms.py:32
+msgid "Unassigned"
+msgstr "غير مسندة"
+
+#: findings/forms.py:36
+msgid "Responsible person"
+msgstr "الشخص المسؤول"
+
+#: findings/forms.py:37
+msgid "Due date"
+msgstr "تاريخ الاستحقاق"
+
+#: findings/forms.py:48
+msgid "The due date cannot be in the past."
+msgstr "لا يمكن أن يكون تاريخ الاستحقاق في الماضي."
+
+#: findings/forms.py:53 reviews/forms.py:85
+msgid "Note"
+msgstr "ملاحظة"
+
+#: findings/forms.py:54
+msgid "Do not paste passwords, keys or personal data."
+msgstr "لا تلصق كلمات مرور أو مفاتيح أو بيانات شخصية."
+
+#: findings/forms.py:58
+msgid "Why is this risk accepted?"
+msgstr "لماذا قُبلت هذه المخاطرة؟"
+
+#: findings/forms.py:59
+msgid "Review again on"
+msgstr "المراجعة مجددًا في"
+
+#: findings/forms.py:65
+msgid "Choose a date within the next 180 days."
+msgstr "اختر تاريخًا خلال الأيام الـ 180 القادمة."
+
+#: findings/models.py:11 reviews/models.py:12
+msgid "Open"
+msgstr "مفتوحة"
+
+#: findings/models.py:18
+msgid "Domain check"
+msgstr "فحص النطاق"
+
+#: findings/models.py:19
+msgid "Connected service"
+msgstr "خدمة مربوطة"
+
+#: findings/models.py:20
+msgid "Imported"
+msgstr "مستوردة"
+
+#: findings/models.py:105
+msgid "Detected"
+msgstr "تم الاكتشاف"
+
+#: findings/models.py:107
+msgid "Marked as fixed"
+msgstr "عُلّمت كمعالجة"
+
+#: findings/models.py:108
+msgid "Recheck requested"
+msgstr "طُلبت إعادة الفحص"
+
+#: findings/models.py:109
+msgid "Verified fixed by recheck"
+msgstr "تم التحقق من المعالجة بإعادة الفحص"
+
+#: findings/models.py:110
+msgid "Recheck still failing"
+msgstr "ما زالت إعادة الفحص تفشل"
+
+#: findings/models.py:111
+msgid "Recheck inconclusive"
+msgstr "إعادة الفحص غير حاسمة"
+
+#: findings/models.py:112
+msgid "Reopened after regression"
+msgstr "أُعيد فتحها بعد تراجع"
+
+#: findings/models.py:113
+msgid "Risk accepted"
+msgstr "تم قبول المخاطرة"
+
+#: findings/models.py:114
+msgid "Risk acceptance ended"
+msgstr "انتهى قبول المخاطرة"
+
+#: findings/models.py:115
+msgid "Closed manually"
+msgstr "أُغلقت يدويًا"
+
+#: findings/models.py:116
+msgid "Comment"
+msgstr "تعليق"
+
+#: findings/models.py:135
+msgid "reason"
+msgstr "السبب"
+
+#: findings/models.py:136
+msgid "expires on"
+msgstr "ينتهي في"
+
+#: findings/views.py:134
+#, python-format
+msgid "Assigned to %(name)s."
+msgstr "أُسندت إلى %(name)s."
+
+#: findings/views.py:146
+msgid "Imported findings are closed manually with a note."
+msgstr "الملاحظات المستوردة تُغلق يدويًا مع ملاحظة."
+
+#: findings/views.py:149
+msgid "This finding is not waiting for a fix."
+msgstr "هذه الملاحظة لا تنتظر معالجة."
+
+#: findings/views.py:152
+msgid "Marked as fixed. It closes only after a recheck confirms the change."
+msgstr "عُلّمت كمعالجة. لا تُغلق إلا بعد أن تؤكد إعادة الفحص التغيير."
+
+#: findings/views.py:166
+#, python-format
+msgid "The recheck could not start: %(reason)s"
+msgstr "تعذر بدء إعادة الفحص: %(reason)s"
+
+#: findings/views.py:167
+msgid "the domain is not verified"
+msgstr "النطاق غير موثّق"
+
+#: findings/views.py:167
+msgid "please wait two minutes"
+msgstr "يرجى الانتظار دقيقتين"
+
+#: findings/views.py:169
+msgid "Recheck queued."
+msgstr "إعادة الفحص في الانتظار."
+
+#: findings/views.py:169
+msgid "A check is already running."
+msgstr "يوجد فحص قيد التشغيل."
+
+#: findings/views.py:174
+msgid "Reconnect the service before rechecking."
+msgstr "أعد ربط الخدمة قبل إعادة الفحص."
+
+#: findings/views.py:179
+msgid "A fresh sync was queued."
+msgstr "أُضيفت مزامنة جديدة إلى الانتظار."
+
+#: findings/views.py:181
+msgid "This finding cannot be rechecked automatically."
+msgstr "لا يمكن إعادة فحص هذه الملاحظة تلقائيًا."
+
+#: findings/views.py:192
+msgid "Note added."
+msgstr "أُضيفت الملاحظة."
+
+#: findings/views.py:194
+msgid "Write a note of up to 500 characters."
+msgstr "اكتب ملاحظة لا تتجاوز 500 حرف."
+
+#: findings/views.py:204
+msgid "Only open findings can be accepted as a risk."
+msgstr "لا يمكن قبول المخاطرة إلا للملاحظات المفتوحة."
+
+#: findings/views.py:209
+#, python-format
+msgid "Risk accepted until %(date)s. It reopens automatically after that."
+msgstr "قُبلت المخاطرة حتى %(date)s. ستُعاد فتحها تلقائيًا بعد ذلك."
+
+#: findings/views.py:225
+msgid "Explain how the fix was confirmed."
+msgstr "وضّح كيف تأكدت من المعالجة."
+
+#: findings/views.py:228
+msgid "Imported finding closed with your note."
+msgstr "أُغلقت الملاحظة المستوردة مع ملاحظتك."
+
+#: findings/views.py:233
+msgid "AI explanations are not configured on this server."
+msgstr "شروحات الذكاء الاصطناعي غير مهيأة على هذا الخادم."
+
+#: findings/views.py:234
+msgid ""
+"Demo workspaces never call the AI service. This is the built-in guidance."
+msgstr ""
+"مساحات العرض التجريبي لا تستدعي خدمة الذكاء الاصطناعي أبدًا. هذه هي "
+"الإرشادات المدمجة."
+
+#: findings/views.py:235
+msgid "An owner has not turned on AI explanations for this workspace."
+msgstr "لم يفعّل المالك شروحات الذكاء الاصطناعي لهذه المساحة."
+
+#: findings/views.py:236
+msgid "Viewers cannot request AI explanations."
+msgstr "لا يمكن للمشاهدين طلب شروحات الذكاء الاصطناعي."
+
+#: findings/views.py:237
+msgid "The AI budget for this pilot is used up."
+msgstr "نفدت ميزانية الذكاء الاصطناعي لهذه التجربة."
+
+#: findings/views.py:238
+msgid "You reached today's limit for AI explanations."
+msgstr "بلغت حدك اليومي لشروحات الذكاء الاصطناعي."
+
+#: findings/views.py:239
+msgid "The AI service did not answer in time."
+msgstr "لم تستجب خدمة الذكاء الاصطناعي في الوقت المحدد."
+
+#: findings/views.py:240
+msgid "The AI service could not be reached."
+msgstr "تعذر الوصول إلى خدمة الذكاء الاصطناعي."
+
+#: findings/views.py:241
+msgid "The AI service returned an error."
+msgstr "أرجعت خدمة الذكاء الاصطناعي خطأ."
+
+#: findings/views.py:242
+msgid "The AI answer could not be read."
+msgstr "تعذرت قراءة إجابة الذكاء الاصطناعي."
+
+#: integrations/apps.py:7 templates/core/overview.html:107
+#: templates/integrations/detail.html:8 templates/integrations/index.html:4
+#: templates/integrations/index.html:7 templates/partials/_app_nav.html:29
+msgid "Connected services"
+msgstr "الخدمات المربوطة"
+
+#: integrations/forms.py:11
+msgid "Verified domain"
+msgstr "نطاق موثّق"
+
+#: integrations/forms.py:12
+msgid "Zone ID"
+msgstr "معرّف المنطقة (Zone ID)"
+
+#: integrations/forms.py:13
+msgid "Found on the zone overview page in Cloudflare."
+msgstr "تجده في صفحة نظرة عامة على المنطقة في Cloudflare."
+
+#: integrations/forms.py:15
+msgid "Read-only API token"
+msgstr "رمز API للقراءة فقط"
+
+#: integrations/forms.py:16
+msgid ""
+"Create a token limited to this zone with Zone Settings Read and Zone Read "
+"only."
+msgstr ""
+"أنشئ رمزًا مقصورًا على هذه المنطقة بصلاحيتي Zone Settings Read وZone Read "
+"فقط."
+
+#: integrations/forms.py:28
+msgid "A zone ID is 32 letters and digits."
+msgstr "معرّف المنطقة 32 حرفًا ورقمًا."
+
+#: integrations/models.py:12
+msgid "Microsoft 365"
+msgstr "Microsoft 365"
+
+#: integrations/models.py:13
+msgid "Cloudflare"
+msgstr "Cloudflare"
+
+#: integrations/models.py:16
+msgid "Live"
+msgstr "مباشر"
+
+#: integrations/models.py:20
+msgid "Waiting for consent"
+msgstr "بانتظار الموافقة"
+
+#: integrations/models.py:21
+msgid "Connected"
+msgstr "مربوط"
+
+#: integrations/models.py:22
+msgid "Consent denied"
+msgstr "رُفضت الموافقة"
+
+#: integrations/models.py:23
+msgid "Unavailable"
+msgstr "غير متاح"
+
+#: integrations/models.py:24
+msgid "Disconnected"
+msgstr "مفصول"
+
+#: integrations/views.py:25
+msgid ""
+"The provider rejected the stored credentials. They may have been revoked."
+msgstr "رفض المزود بيانات الاعتماد المحفوظة. ربما أُلغيت."
+
+#: integrations/views.py:26
+msgid "The token is not active."
+msgstr "الرمز غير نشط."
+
+#: integrations/views.py:27
+msgid "The token or consent does not include the read permission HISN needs."
+msgstr "الرمز أو الموافقة لا يتضمن صلاحية القراءة التي يحتاجها حصن."
+
+#: integrations/views.py:28
+msgid "The provider asked us to slow down. HISN will retry automatically."
+msgstr "طلب المزود التمهل. سيعيد حصن المحاولة تلقائيًا."
+
+#: integrations/views.py:29
+msgid "The provider could not be reached. HISN will retry automatically."
+msgstr "تعذر الوصول إلى المزود. سيعيد حصن المحاولة تلقائيًا."
+
+#: integrations/views.py:31
+msgid "Stored credentials are unavailable. Reconnect the service."
+msgstr "بيانات الاعتماد المحفوظة غير متاحة. أعد ربط الخدمة."
+
+#: integrations/views.py:32
+msgid ""
+"Microsoft returned no Secure Score for this tenant. The subscription may not"
+" support it."
+msgstr ""
+"لم تُرجع مايكروسوفت درجة Secure Score لهذا المستأجر. قد لا يدعمها الاشتراك."
+
+#: integrations/views.py:33
+msgid ""
+"Consent was denied. An administrator of the Microsoft 365 tenant must "
+"approve read access."
+msgstr ""
+"رُفضت الموافقة. يجب أن يوافق مسؤول مستأجر Microsoft 365 على صلاحية القراءة."
+
+#: integrations/views.py:34
+msgid ""
+"Personal Microsoft accounts are not supported. Sign in with a work or school"
+" account."
+msgstr ""
+"حسابات مايكروسوفت الشخصية غير مدعومة. سجّل الدخول بحساب عمل أو جهة تعليمية."
+
+#: integrations/views.py:35
+msgid "The sign-in response did not match this request. Start again."
+msgstr "رد تسجيل الدخول لا يطابق هذا الطلب. ابدأ من جديد."
+
+#: integrations/views.py:36
+msgid "Microsoft sign-in did not complete."
+msgstr "لم يكتمل تسجيل الدخول إلى مايكروسوفت."
+
+#: integrations/views.py:37
+msgid "The sign-in response was not issued for HISN."
+msgstr "رد تسجيل الدخول لم يصدر لحصن."
+
+#: integrations/views.py:38
+msgid "The sign-in response came from an unexpected issuer."
+msgstr "جاء رد تسجيل الدخول من جهة إصدار غير متوقعة."
+
+#: integrations/views.py:39
+msgid "This Cloudflare zone does not match the verified domain you chose."
+msgstr "منطقة Cloudflare هذه لا تطابق النطاق الموثّق الذي اخترته."
+
+#: integrations/views.py:40
+msgid "The zone ID is not valid."
+msgstr "معرّف المنطقة غير صالح."
+
+#: integrations/views.py:80 integrations/views.py:110
+#: integrations/views.py:148 integrations/views.py:181
+msgid "This service already has a connection. Disconnect it first."
+msgstr "لهذه الخدمة ربط قائم. افصله أولًا."
+
+#: integrations/views.py:88
+msgid "sample tenant"
+msgstr "مستأجر تجريبي"
+
+#: integrations/views.py:95
+msgid "Sample connection created. Results are clearly labeled as sample data."
+msgstr "أُنشئ ربط تجريبي. النتائج موسومة بوضوح كبيانات تجريبية."
+
+#: integrations/views.py:104
+msgid "Live Cloudflare is available on the Essential plan and above."
+msgstr "ربط Cloudflare المباشر متاح في الباقة الأساسية وما فوقها."
+
+#: integrations/views.py:107
+msgid "Secure credential storage is not configured on this server yet."
+msgstr "التخزين الآمن لبيانات الاعتماد غير مهيأ على هذا الخادم بعد."
+
+#: integrations/views.py:133
+msgid "Cloudflare connected read-only. The first sync is queued."
+msgstr "رُبط Cloudflare للقراءة فقط. أول مزامنة في الانتظار."
+
+#: integrations/views.py:142
+msgid "Live Microsoft 365 is available on the Business plan."
+msgstr "ربط Microsoft 365 المباشر متاح في باقة الأعمال."
+
+#: integrations/views.py:145
+msgid "The Microsoft app registration is not configured on this server yet."
+msgstr "تسجيل تطبيق مايكروسوفت غير مهيأ على هذا الخادم بعد."
+
+#: integrations/views.py:185
+msgid "Microsoft 365 connected read-only. The first sync is queued."
+msgstr "رُبط Microsoft 365 للقراءة فقط. أول مزامنة في الانتظار."
+
+#: integrations/views.py:211
+msgid "This connection was disconnected."
+msgstr "تم فصل هذا الربط."
+
+#: integrations/views.py:215
+msgid "Sample data synced."
+msgstr "تمت مزامنة البيانات التجريبية."
+
+#: integrations/views.py:218
+msgid "Sync queued."
+msgstr "المزامنة في الانتظار."
+
+#: integrations/views.py:230
+msgid "Permissions look correct. HISN can read the supported settings."
+msgstr "الصلاحيات سليمة. يستطيع حصن قراءة الإعدادات المدعومة."
+
+#: integrations/views.py:240
+msgid "Disconnected. Stored credentials were deleted and syncing stopped."
+msgstr "تم الفصل. حُذفت بيانات الاعتماد المحفوظة وتوقفت المزامنة."
+
+#: integrations/views.py:251
+msgid "Sample data can only be changed on sample connections."
+msgstr "لا يمكن تغيير البيانات التجريبية إلا في الروابط التجريبية."
+
+#: integrations/views.py:260
+msgid "The sample connection now looks stale. Sync to recover it."
+msgstr "يبدو الربط التجريبي الآن قديمًا. زامن لاستعادته."
+
+#: integrations/views.py:264
+msgid "Sample settings changed. Sync to verify the change."
+msgstr "تغيرت الإعدادات التجريبية. زامن للتحقق من التغيير."
+
+#: notifications/apps.py:7 templates/notifications/index.html:4
+#: templates/notifications/index.html:8 templates/partials/_app_nav.html:34
+msgid "Notifications"
+msgstr "الإشعارات"
+
+#: notifications/forms.py:19
+msgid "Choose between 1 and 90 days."
+msgstr "اختر بين 1 و90 يومًا."
+
+#: notifications/forms.py:24
+msgid "Your Telegram chat ID"
+msgstr "معرّف محادثتك في تيليجرام"
+
+#: notifications/forms.py:25
+msgid "Start a chat with the HISN bot first, then enter your numeric chat ID."
+msgstr "ابدأ محادثة مع بوت حصن أولًا، ثم أدخل معرّف المحادثة الرقمي."
+
+#: notifications/forms.py:30
+msgid "A chat ID contains digits only."
+msgstr "معرّف المحادثة أرقام فقط."
+
+#: notifications/forms.py:35
+msgid "Code sent by the bot"
+msgstr "الرمز الذي أرسله البوت"
+
+#: notifications/messages.py:13
+#, python-format
+msgid "New issue on %(asset)s: %(title)s"
+msgstr "مشكلة جديدة في %(asset)s: %(title)s"
+
+#: notifications/messages.py:14
+#, python-format
+msgid "%(asset)s is not answering over HTTPS"
+msgstr "%(asset)s لا يستجيب عبر HTTPS"
+
+#: notifications/messages.py:15
+#, python-format
+msgid "%(asset)s is answering over HTTPS again"
+msgstr "%(asset)s يستجيب عبر HTTPS من جديد"
+
+#: notifications/messages.py:16
+#, python-format
+msgid "An issue came back on %(asset)s: %(title)s"
+msgstr "عادت مشكلة في %(asset)s: %(title)s"
+
+#: notifications/messages.py:17
+#, python-format
+msgid "Verified fixed on %(asset)s: %(title)s"
+msgstr "تم التحقق من المعالجة في %(asset)s: %(title)s"
+
+#: notifications/messages.py:18
+#, python-format
+msgid "You were assigned: %(title)s on %(asset)s"
+msgstr "أُسندت إليك: %(title)s في %(asset)s"
+
+#: notifications/messages.py:19
+#, python-format
+msgid "%(title)s on %(asset)s: %(days_left)s days left"
+msgstr "%(title)s في %(asset)s: متبقٍ %(days_left)s يومًا"
+
+#: notifications/messages.py:20
+#, python-format
+msgid "A message review was assigned to you: %(reference)s"
+msgstr "أُسندت إليك مراجعة رسالة: %(reference)s"
+
+#: notifications/messages.py:21
+#, python-format
+msgid "A message review was escalated: %(reference)s"
+msgstr "صُعّدت مراجعة رسالة: %(reference)s"
+
+#: notifications/messages.py:22
+#, python-format
+msgid "The %(asset)s connection needs attention"
+msgstr "ربط %(asset)s يحتاج انتباهًا"
+
+#: notifications/messages.py:23
+#, python-format
+msgid "Ownership of %(asset)s could not be confirmed. Checks are paused."
+msgstr "تعذر تأكيد ملكية %(asset)s. الفحوصات متوقفة."
+
+#: notifications/messages.py:24
+msgid "A scheduled report is ready"
+msgstr "تقرير مجدول جاهز"
+
+#: notifications/messages.py:25
+msgid "Billing update for your workspace"
+msgstr "تحديث فوترة لمساحتك"
+
+#: notifications/messages.py:26
+msgid "This is a test alert from HISN"
+msgstr "هذا تنبيه تجريبي من حصن"
+
+#: notifications/messages.py:28 notifications/messages.py:32
+msgid "You have a new alert"
+msgstr "لديك تنبيه جديد"
+
+#: notifications/models.py:35 reviews/models.py:8
+#: templates/accounts/profile.html:14
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: notifications/models.py:36 templates/notifications/preferences.html:21
+msgid "Telegram"
+msgstr "تيليجرام"
+
+#: notifications/models.py:39
+msgid "Pending"
+msgstr "معلّق"
+
+#: notifications/models.py:40
+msgid "Sent"
+msgstr "أُرسل"
+
+#: notifications/models.py:42
+msgid "Skipped"
+msgstr "تم التخطي"
+
+#: notifications/models.py:63
+msgid "email alerts"
+msgstr "تنبيهات البريد الإلكتروني"
+
+#: notifications/models.py:64
+msgid "remind me this many days before expiry"
+msgstr "ذكّرني قبل الانتهاء بهذا العدد من الأيام"
+
+#: notifications/models.py:66
+msgid "Telegram chat ID"
+msgstr "معرّف محادثة تيليجرام"
+
+#: notifications/views.py:52
+msgid "All alerts marked as read."
+msgstr "عُلّمت كل التنبيهات كمقروءة."
+
+#: notifications/views.py:63
+msgid "Alert settings saved."
+msgstr "تم حفظ إعدادات التنبيهات."
+
+#: notifications/views.py:80 templates/notifications/preferences.html:31
+msgid "Demo workspaces cannot send external messages."
+msgstr "مساحات العرض التجريبي لا ترسل رسائل خارجية."
+
+#: notifications/views.py:82 templates/notifications/preferences.html:29
+msgid "Telegram is not configured on this server."
+msgstr "تيليجرام غير مهيأ على هذا الخادم."
+
+#: notifications/views.py:84 templates/notifications/preferences.html:27
+msgid "Telegram alerts are available on the Business plan."
+msgstr "تنبيهات تيليجرام متاحة في باقة الأعمال."
+
+#: notifications/views.py:104
+msgid "The bot could not message that chat. Start a chat with the bot first."
+msgstr "تعذر على البوت مراسلة هذه المحادثة. ابدأ محادثة مع البوت أولًا."
+
+#: notifications/views.py:111
+msgid ""
+"A code was sent to your Telegram chat. Enter it below within 15 minutes."
+msgstr "أُرسل رمز إلى محادثتك في تيليجرام. أدخله أدناه خلال 15 دقيقة."
+
+#: notifications/views.py:126
+msgid "The code is wrong or expired."
+msgstr "الرمز خاطئ أو منتهي الصلاحية."
+
+#: notifications/views.py:133
+msgid ""
+"Telegram alerts are on. Messages contain no customer details, only a link to"
+" HISN."
+msgstr ""
+"تنبيهات تيليجرام مفعّلة. الرسائل لا تحتوي على بيانات العملاء، فقط رابط إلى "
+"حصن."
+
+#: notifications/views.py:146
+msgid "Telegram alerts turned off."
+msgstr "أُوقفت تنبيهات تيليجرام."
+
+#: notifications/views.py:156
+msgid "A test alert was already sent this minute."
+msgstr "أُرسل تنبيه تجريبي في هذه الدقيقة بالفعل."
+
+#: notifications/views.py:158
+msgid ""
+"Test alert created in HISN. External delivery is skipped in demo workspaces."
+msgstr ""
+"أُنشئ تنبيه تجريبي في حصن. يُتخطى الإرسال الخارجي في مساحات العرض التجريبي."
+
+#: notifications/views.py:160
+msgid "Test alert created and queued on your enabled channels."
+msgstr "أُنشئ تنبيه تجريبي وأُضيف إلى قنواتك المفعّلة."
+
+#: organizations/apps.py:7
+msgid "Organizations"
+msgstr "المنشآت"
+
+#: organizations/forms.py:21
+msgid ""
+"When on, owners and analysts may ask DeepSeek for a short explanation. Only "
+"the generic control name, severity and reason are sent, never domain names "
+"or customer data."
+msgstr ""
+"عند التفعيل يمكن للمالكين والمحللين طلب شرح مختصر من DeepSeek. يُرسل فقط اسم"
+" الضابط العام وخطورته وسببه، دون أسماء نطاقات أو بيانات عملاء."
+
+#: organizations/forms.py:39
+msgid "This person is already a member."
+msgstr "هذا الشخص عضو بالفعل."
+
+#: organizations/forms.py:43
+msgid "An invitation is already open for this email."
+msgstr "توجد دعوة مفتوحة لهذا البريد بالفعل."
+
+#: organizations/forms.py:52
+msgid "Type the company name to confirm"
+msgstr "اكتب اسم الشركة للتأكيد"
+
+#: organizations/forms.py:61
+msgid "The name does not match."
+msgstr "الاسم غير مطابق."
+
+#: organizations/models.py:12
+msgid "company name"
+msgstr "اسم الشركة"
+
+#: organizations/models.py:15
+msgid "allow optional DeepSeek explanations"
+msgstr "السماح بشروحات DeepSeek الاختيارية"
+
+#: organizations/models.py:29 templates/core/demo.html:13
+msgid "Owner"
+msgstr "مالك"
+
+#: organizations/models.py:30 reviews/forms.py:73 templates/core/demo.html:20
+msgid "Analyst"
+msgstr "محلل"
+
+#: organizations/models.py:31 templates/core/demo.html:27
+msgid "Viewer"
+msgstr "مشاهد"
+
+#: organizations/views.py:36
+msgid "Your workspace is ready on the Free plan. Add your first domain next."
+msgstr "مساحتك جاهزة على الباقة المجانية. أضف نطاقك الأول."
+
+#: organizations/views.py:48
+msgid "You are not a member of that workspace."
+msgstr "لست عضوًا في تلك المساحة."
+
+#: organizations/views.py:51
+#, python-format
+msgid "Switched to %(name)s."
+msgstr "انتقلت إلى %(name)s."
+
+#: organizations/views.py:78
+msgid "Verify your email address before inviting colleagues."
+msgstr "أكّد بريدك الإلكتروني قبل دعوة زملائك."
+
+#: organizations/views.py:82 organizations/views.py:91
+msgid "Your plan's member limit is reached. Remove a member or upgrade first."
+msgstr "بلغت حد الأعضاء في باقتك. أزل عضوًا أو رقِّ الباقة أولًا."
+
+#: organizations/views.py:106
+#, python-format
+msgid "Invitation sent to %(email)s."
+msgstr "أُرسلت الدعوة إلى %(email)s."
+
+#: organizations/views.py:109
+msgid ""
+"The invitation was created but the email could not be sent. Share the link "
+"from this page."
+msgstr "أُنشئت الدعوة لكن تعذر إرسال البريد. شارك الرابط من هذه الصفحة."
+
+#: organizations/views.py:120
+msgid "Invitation revoked."
+msgstr "أُلغيت الدعوة."
+
+#: organizations/views.py:128
+msgid "This invitation is invalid or has expired."
+msgstr "هذه الدعوة غير صالحة أو منتهية."
+
+#: organizations/views.py:131
+msgid "This invitation was sent to a different email address."
+msgstr "أُرسلت هذه الدعوة إلى بريد إلكتروني مختلف."
+
+#: organizations/views.py:142
+#, python-format
+msgid "You joined %(name)s."
+msgstr "انضممت إلى %(name)s."
+
+#: organizations/views.py:153
+msgid "Choose a valid role."
+msgstr "اختر دورًا صالحًا."
+
+#: organizations/views.py:157 organizations/views.py:171
+msgid "A workspace needs at least one owner."
+msgstr "تحتاج المساحة إلى مالك واحد على الأقل."
+
+#: organizations/views.py:162
+msgid "Role updated."
+msgstr "تم تحديث الدور."
+
+#: organizations/views.py:177
+#, python-format
+msgid "%(name)s was removed from the workspace."
+msgstr "أُزيل %(name)s من المساحة."
+
+#: organizations/views.py:194
+msgid "Workspace settings saved."
+msgstr "تم حفظ إعدادات المساحة."
+
+#: organizations/views.py:208
+msgid "The demo workspace is reset with the demo command instead."
+msgstr "تُعاد تهيئة مساحة العرض التجريبي بأمر العرض التجريبي بدلًا من ذلك."
+
+#: organizations/views.py:214
+msgid "Cancel the paid subscription before deleting the workspace."
+msgstr "ألغِ الاشتراك المدفوع قبل حذف المساحة."
+
+#: organizations/views.py:220
+#, python-format
+msgid "%(name)s and all of its data were deleted."
+msgstr "حُذفت %(name)s وكل بياناتها."
+
+#: reports/apps.py:7 templates/partials/_app_nav.html:31
+#: templates/reports/detail.html:8 templates/reports/index.html:4
+#: templates/reports/index.html:8
+msgid "Reports"
+msgstr "التقارير"
+
+#: reports/models.py:8
+msgid "On request"
+msgstr "عند الطلب"
+
+#: reports/models.py:9
+msgid "Scheduled"
+msgstr "مجدول"
+
+#: reports/views.py:24
+msgid ""
+"HISN only reads public configuration and read-only provider settings. It "
+"does not test for vulnerabilities."
+msgstr ""
+"يقرأ حصن الإعدادات العامة وإعدادات المزودين للقراءة فقط. لا يختبر الثغرات."
+
+#: reports/views.py:25
+msgid "Each result reflects the moment it was checked."
+msgstr "كل نتيجة تعكس لحظة فحصها."
+
+#: reports/views.py:26
+msgid "The configuration score is not proof of safety or a certification."
+msgstr "درجة الإعدادات ليست دليلًا على الأمان ولا شهادة."
+
+#: reports/views.py:27
+msgid "A published DKIM key does not prove that mail is being signed."
+msgstr "نشر مفتاح DKIM لا يثبت أن البريد يُوقَّع."
+
+#: reports/views.py:28
+msgid "Provider scores are reported by the provider and shown separately."
+msgstr "درجات المزودين يفيد بها المزود وتُعرض منفصلة."
+
+#: reports/views.py:56
+msgid "Report created from the current evidence."
+msgstr "أُنشئ التقرير من الأدلة الحالية."
+
+#: reports/views.py:114
+msgid ""
+"PDF export is not available on this server. Use your browser's print to PDF "
+"on the report page."
+msgstr ""
+"تصدير PDF غير متاح على هذا الخادم. استخدم الطباعة إلى PDF من المتصفح في صفحة"
+" التقرير."
+
+#: reviews/apps.py:7 templates/partials/_app_nav.html:30
+#: templates/reviews/detail.html:8 templates/reviews/index.html:4
+#: templates/reviews/index.html:8
+msgid "Message review"
+msgstr "مراجعة الرسائل"
+
+#: reviews/forms.py:27
+msgid "What are you checking?"
+msgstr "ماذا تفحص؟"
+
+#: reviews/forms.py:29
+msgid "Paste the message or payment instructions"
+msgstr "الصق الرسالة أو تعليمات الدفع"
+
+#: reviews/forms.py:31
+msgid ""
+"Include the From and Reply-To lines if you have them. Remove personal "
+"information first. The text is analysed in memory and not stored."
+msgstr ""
+"أدرج سطري From وReply-To إن توفرا. احذف المعلومات الشخصية أولًا. يُحلَّل "
+"النص في الذاكرة ولا يُحفظ."
+
+#: reviews/forms.py:34
+msgid "Or upload a saved email (.eml, up to 256 KB)"
+msgstr "أو ارفع بريدًا محفوظًا (.eml حتى 256 كيلوبايت)"
+
+#: reviews/forms.py:37
+msgid "Known supplier domain (optional)"
+msgstr "نطاق المورد المعروف (اختياري)"
+
+#: reviews/forms.py:38
+msgid "For example supplier.com.sa"
+msgstr "مثال: supplier.com.sa"
+
+#: reviews/forms.py:39
+msgid "Last 4 digits of the account you expect (optional)"
+msgstr "آخر 4 أرقام من الحساب المتوقع (اختياري)"
+
+#: reviews/forms.py:41
+msgid "I removed personal information that is not needed for the review"
+msgstr "حذفت المعلومات الشخصية غير اللازمة للمراجعة"
+
+#: reviews/forms.py:46
+msgid "Enter a domain such as supplier.com."
+msgstr "أدخل نطاقًا مثل supplier.com."
+
+#: reviews/forms.py:52
+msgid "Enter exactly four digits."
+msgstr "أدخل أربعة أرقام بالضبط."
+
+#: reviews/forms.py:60
+msgid "The file is larger than 256 KB."
+msgstr "الملف أكبر من 256 كيلوبايت."
+
+#: reviews/forms.py:62
+msgid "Only .eml files are accepted."
+msgstr "يُقبل فقط ملفات .eml."
+
+#: reviews/forms.py:68
+msgid "Paste the message text or upload an .eml file."
+msgstr "الصق نص الرسالة أو ارفع ملف .eml."
+
+#: reviews/forms.py:83
+msgid "How was it checked independently?"
+msgstr "كيف تم التحقق بشكل مستقل؟"
+
+#: reviews/forms.py:84 templates/domains/_observations.html:5
+#: templates/integrations/detail.html:59 templates/reports/_body.html:66
+#: templates/reviews/index.html:27
+msgid "Result"
+msgstr "النتيجة"
+
+#: reviews/forms.py:86
+msgid "Email addresses, IBANs and phone numbers are removed automatically."
+msgstr "تُحذف عناوين البريد وأرقام الآيبان والهواتف تلقائيًا."
+
+#: reviews/forms.py:93 templates/app_base.html:25
+#: templates/partials/_messages.html:7 templates/reviews/detail.html:70
+msgid "Close"
+msgstr "إغلاق"
+
+#: reviews/forms.py:93
+msgid "Escalate"
+msgstr "تصعيد"
+
+#: reviews/forms.py:94
+msgid "Reason"
+msgstr "السبب"
+
+#: reviews/models.py:9
+msgid "Invoice or payment instruction"
+msgstr "فاتورة أو تعليمات دفع"
+
+#: reviews/models.py:14
+msgid "Being verified"
+msgstr "قيد التحقق"
+
+#: reviews/models.py:15 reviews/signals.py:58
+msgid "Closed"
+msgstr "مغلقة"
+
+#: reviews/models.py:16 reviews/signals.py:59
+msgid "Escalated"
+msgstr "مصعّدة"
+
+#: reviews/models.py:19
+msgid "Confirmed legitimate through a known contact"
+msgstr "تأكدت سلامتها عبر جهة اتصال معروفة"
+
+#: reviews/models.py:20
+msgid "Confirmed fraudulent"
+msgstr "تأكد أنها احتيالية"
+
+#: reviews/models.py:21
+msgid "Could not be confirmed"
+msgstr "تعذر التأكد"
+
+#: reviews/models.py:24
+msgid "Called a phone number we already had on file"
+msgstr "اتصلنا برقم هاتف مسجّل لدينا مسبقًا"
+
+#: reviews/models.py:25
+msgid "Emailed a known contact in a new message"
+msgstr "راسلنا جهة اتصال معروفة في رسالة جديدة"
+
+#: reviews/models.py:26
+msgid "Confirmed in person"
+msgstr "تأكدنا حضوريًا"
+
+#: reviews/models.py:27
+msgid "Checked the supplier's official portal"
+msgstr "تحققنا من البوابة الرسمية للمورد"
+
+#: reviews/signals.py:5
+msgid "Payment change request"
+msgstr "طلب تغيير الدفع"
+
+#: reviews/signals.py:6
+msgid ""
+"The message asks to pay to new or changed bank details. This is the most "
+"common invoice fraud pattern."
+msgstr ""
+"تطلب الرسالة الدفع إلى بيانات بنكية جديدة أو معدّلة. هذا أكثر أنماط احتيال "
+"الفواتير شيوعًا."
+
+#: reviews/signals.py:9
+msgid "Sender differs from the known supplier"
+msgstr "المرسل يختلف عن المورد المعروف"
+
+#: reviews/signals.py:10
+msgid "The sender's domain is not the supplier domain you gave."
+msgstr "نطاق المرسل ليس نطاق المورد الذي أدخلته."
+
+#: reviews/signals.py:13
+msgid "Lookalike of the supplier domain"
+msgstr "نطاق يشبه نطاق المورد"
+
+#: reviews/signals.py:14
+msgid ""
+"The sender's domain looks very similar to the supplier domain but is "
+"different."
+msgstr "نطاق المرسل يشبه نطاق المورد كثيرًا لكنه مختلف."
+
+#: reviews/signals.py:17
+msgid "Account number differs from what you expect"
+msgstr "رقم الحساب يختلف عما تتوقعه"
+
+#: reviews/signals.py:18
+msgid "No account number in the message ends with the digits you expected."
+msgstr "لا يوجد في الرسالة رقم حساب ينتهي بالأرقام التي توقعتها."
+
+#: reviews/signals.py:21
+msgid "Replies go somewhere else"
+msgstr "الردود تذهب إلى مكان آخر"
+
+#: reviews/signals.py:22
+msgid "The Reply-To address uses a different domain from the sender."
+msgstr "عنوان Reply-To يستخدم نطاقًا مختلفًا عن المرسل."
+
+#: reviews/signals.py:25
+msgid "Display name hides another address"
+msgstr "اسم العرض يخفي عنوانًا آخر"
+
+#: reviews/signals.py:26
+msgid ""
+"The visible sender name contains an email address from a different domain."
+msgstr "اسم المرسل الظاهر يحتوي على بريد من نطاق مختلف."
+
+#: reviews/signals.py:29
+msgid "Link text does not match its destination"
+msgstr "نص الرابط لا يطابق وجهته"
+
+#: reviews/signals.py:30
+msgid ""
+"A link shows one address but points to a different domain. HISN did not open"
+" it."
+msgstr "رابط يعرض عنوانًا لكنه يشير إلى نطاق مختلف. لم يفتحه حصن."
+
+#: reviews/signals.py:33
+msgid "Pressure to act quickly"
+msgstr "ضغط للتصرف بسرعة"
+
+#: reviews/signals.py:34
+msgid "The message pushes for immediate action, which discourages checking."
+msgstr "تدفع الرسالة إلى التصرف فورًا، مما يثني عن التحقق."
+
+#: reviews/signals.py:37
+msgid "Request for secrecy"
+msgstr "طلب السرية"
+
+#: reviews/signals.py:38
+msgid "The message asks you not to tell or call anyone."
+msgstr "تطلب الرسالة منك عدم إخبار أحد أو الاتصال بأحد."
+
+#: reviews/signals.py:41
+msgid "Free email service"
+msgstr "خدمة بريد مجانية"
+
+#: reviews/signals.py:42
+msgid ""
+"The sender uses a free email service, which is unusual for company invoices."
+msgstr "يستخدم المرسل خدمة بريد مجانية، وهذا غير معتاد في فواتير الشركات."
+
+#: reviews/signals.py:47
+msgid "No sender headers were included, so the sender could not be compared."
+msgstr "لم تُدرج ترويسات المرسل، لذلك تعذرت مقارنته."
+
+#: reviews/signals.py:48
+msgid "Pasted headers can be edited by anyone and were not verified."
+msgstr "الترويسات الملصقة يمكن لأي أحد تعديلها ولم يُتحقق منها."
+
+#: reviews/signals.py:49
+msgid ""
+"No known supplier domain was given, so the sender could not be compared with"
+" it."
+msgstr "لم يُدخل نطاق مورد معروف، لذلك تعذرت مقارنة المرسل به."
+
+#: reviews/signals.py:50
+msgid "No account number was found to compare with the expected digits."
+msgstr "لم يوجد رقم حساب لمقارنته بالأرقام المتوقعة."
+
+#: reviews/signals.py:51
+msgid "The sender address could not be read."
+msgstr "تعذرت قراءة عنوان المرسل."
+
+#: reviews/signals.py:57
+msgid "Independent check recorded"
+msgstr "سُجّل تحقق مستقل"
+
+#: reviews/signals.py:63
+msgid "Suspicious"
+msgstr "مشبوهة"
+
+#: reviews/signals.py:64
+msgid "Inconclusive"
+msgstr "غير حاسمة"
+
+#: reviews/signals.py:65
+msgid "No warning signs found by the rules"
+msgstr "لم تجد القواعد علامات تحذير"
+
+#: reviews/views.py:22
+msgid "The message is larger than 256 KB."
+msgstr "الرسالة أكبر من 256 كيلوبايت."
+
+#: reviews/views.py:23
+msgid "The email has too many nested parts to analyse safely."
+msgstr "يحتوي البريد على أجزاء متداخلة كثيرة يتعذر تحليلها بأمان."
+
+#: reviews/views.py:24
+msgid "The email has too many parts to analyse safely."
+msgstr "يحتوي البريد على أجزاء كثيرة يتعذر تحليلها بأمان."
+
+#: reviews/views.py:25
+msgid "The message took too long to analyse. Paste only the relevant part."
+msgstr "استغرق تحليل الرسالة وقتًا طويلًا. الصق الجزء المهم فقط."
+
+#: reviews/views.py:26
+msgid "The message is empty."
+msgstr "الرسالة فارغة."
+
+#: reviews/views.py:27
+msgid "The file could not be read as an email."
+msgstr "تعذرت قراءة الملف كبريد إلكتروني."
+
+#: reviews/views.py:71
+msgid "This month's message reviews for your plan are used up."
+msgstr "استُنفدت مراجعات الرسائل لهذا الشهر في باقتك."
+
+#: reviews/views.py:84
+#, python-format
+msgid "Review %(ref)s created. The original text was not stored."
+msgstr "أُنشئت المراجعة %(ref)s. لم يُحفظ النص الأصلي."
+
+#: reviews/views.py:119
+msgid "Choose an analyst for an open review."
+msgstr "اختر محللًا لمراجعة مفتوحة."
+
+#: reviews/views.py:128
+msgid "Assigned."
+msgstr "تم الإسناد."
+
+#: reviews/views.py:138
+msgid "Choose how it was checked and the result."
+msgstr "اختر طريقة التحقق والنتيجة."
+
+#: reviews/views.py:146
+msgid "Independent verification recorded."
+msgstr "سُجّل التحقق المستقل."
+
+#: reviews/views.py:156
+msgid "Give a reason for closing or escalating."
+msgstr "اذكر سبب الإغلاق أو التصعيد."
+
+#: reviews/views.py:160
+msgid ""
+"Record an independent verification before closing a payment change request."
+msgstr "سجّل تحققًا مستقلًا قبل إغلاق طلب تغيير الدفع."
+
+#: reviews/views.py:170
+msgid "Review closed."
+msgstr "أُغلقت المراجعة."
+
+#: reviews/views.py:170
+msgid "Review escalated to the owners."
+msgstr "صُعّدت المراجعة إلى المالكين."
+
+#: templates/accounts/profile.html:4 templates/accounts/profile.html:7
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: templates/accounts/profile.html:12
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+#: templates/accounts/profile.html:15
+msgid "Confirmed"
+msgstr "مؤكد"
+
+#: templates/accounts/profile.html:15
+msgid "Not confirmed"
+msgstr "غير مؤكد"
+
+#: templates/accounts/profile.html:18
+msgid "Send the confirmation link again"
+msgstr "أعد إرسال رابط التأكيد"
+
+#: templates/accounts/profile.html:23 templates/domains/form.html:14
+#: templates/notifications/preferences.html:15
+#: templates/organizations/index.html:28
+#: templates/organizations/settings.html:14 templates/reviews/detail.html:62
+msgid "Save"
+msgstr "حفظ"
+
+#: templates/accounts/profile.html:31
+msgid "Security"
+msgstr "الأمان"
+
+#: templates/accounts/profile.html:32
+#: templates/registration/password_change_form.html:4
+#: templates/registration/password_change_form.html:7
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+#: templates/accounts/profile.html:33 templates/notifications/index.html:10
+#: templates/notifications/preferences.html:4
+#: templates/notifications/preferences.html:7
+msgid "Alert settings"
+msgstr "إعدادات التنبيهات"
+
+#: templates/app_base.html:7 templates/app_base.html:24
+#: templates/partials/_app_nav.html:8 templates/partials/_app_nav.html:19
+msgid "Workspace"
+msgstr "مساحة العمل"
+
+#: templates/app_base.html:12
+msgid "Workspace menu"
+msgstr "قائمة مساحة العمل"
+
+#: templates/app_base.html:15
+msgid ""
+"Demo workspace: all results are labeled sample data. No network checks, "
+"external messages, AI calls or charges happen here."
+msgstr ""
+"مساحة عرض تجريبي: كل النتائج موسومة كبيانات تجريبية. لا فحوصات شبكة ولا "
+"رسائل خارجية ولا استدعاءات ذكاء اصطناعي ولا خصومات هنا."
+
+#: templates/base.html:7
+msgid "Security follow-up for small businesses"
+msgstr "متابعة أمنية للمنشآت الصغيرة"
+
+#: templates/base.html:7
+msgid "HISN"
+msgstr "حصن"
+
+#: templates/base.html:22
+msgid "Skip to content"
+msgstr "انتقل إلى المحتوى"
+
+#: templates/billing/cancel.html:4 templates/billing/cancel.html:7
+#: templates/billing/index.html:26
+msgid "Cancel subscription"
+msgstr "إلغاء الاشتراك"
+
+#: templates/billing/cancel.html:8
+#, python-format
+msgid ""
+"Your %(name)s plan stays active until the end of the paid period, then the "
+"workspace moves to Free. Nothing is deleted."
+msgstr ""
+"تبقى باقة %(name)s نشطة حتى نهاية الفترة المدفوعة، ثم تنتقل المساحة إلى "
+"المجانية. لا يُحذف شيء."
+
+#: templates/billing/cancel.html:9
+msgid "Paid until"
+msgstr "مدفوع حتى"
+
+#: templates/billing/cancel.html:10
+msgid "Cancel at period end"
+msgstr "الإلغاء عند نهاية الفترة"
+
+#: templates/billing/cancel.html:10
+msgid "Keep my plan"
+msgstr "أبقِ باقتي"
+
+#: templates/billing/checkout.html:4
+msgid "Confirm subscription"
+msgstr "تأكيد الاشتراك"
+
+#: templates/billing/checkout.html:8
+#, python-format
+msgid "Subscribe to %(name)s"
+msgstr "الاشتراك في %(name)s"
+
+#: templates/billing/checkout.html:9
+msgid "Test mode: use Moyasar test cards only. No real money moves."
+msgstr ""
+"وضع الاختبار: استخدم بطاقات ميسر الاختبارية فقط. لا تُحوَّل أموال حقيقية."
+
+#: templates/billing/checkout.html:11
+msgid "Merchant"
+msgstr "التاجر"
+
+#: templates/billing/checkout.html:12
+msgid "Price"
+msgstr "السعر"
+
+#: templates/billing/checkout.html:12
+#, python-format
+msgid "<bdi>%(price)s</bdi> SAR every month"
+msgstr "<bdi>%(price)s</bdi> ريال كل شهر"
+
+#: templates/billing/checkout.html:13
+msgid "Renewal"
+msgstr "التجديد"
+
+#: templates/billing/checkout.html:13
+msgid "Renews automatically each month until you cancel."
+msgstr "يتجدد تلقائيًا كل شهر حتى تلغيه."
+
+#: templates/billing/checkout.html:14
+msgid "Cancellation"
+msgstr "الإلغاء"
+
+#: templates/billing/checkout.html:14
+msgid ""
+"Cancel any time in Billing. You keep the plan until the end of the paid "
+"month, then move to Free. Your data is kept."
+msgstr ""
+"ألغِ في أي وقت من صفحة الفوترة. تحتفظ بالباقة حتى نهاية الشهر المدفوع ثم "
+"تنتقل إلى المجانية. بياناتك محفوظة."
+
+#: templates/billing/checkout.html:15
+msgid "Tax"
+msgstr "الضريبة"
+
+#: templates/billing/checkout.html:16
+msgid "Terms version"
+msgstr "إصدار الشروط"
+
+#: templates/billing/checkout.html:16
+msgid "Read the terms"
+msgstr "اقرأ الشروط"
+
+#: templates/billing/checkout.html:22
+msgid "Continue to Moyasar to pay"
+msgstr "المتابعة إلى ميسر للدفع"
+
+#: templates/billing/checkout.html:23 templates/domains/confirm_delete.html:16
+#: templates/domains/form.html:15
+#: templates/integrations/cloudflare_connect.html:18
+#: templates/integrations/microsoft_connect.html:11
+#: templates/integrations/revoke.html:10
+#: templates/organizations/delete.html:13 templates/reviews/create.html:15
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: templates/billing/checkout.html:25
+msgid "You will enter card details on Moyasar's page, not in HISN."
+msgstr "ستُدخل بيانات البطاقة في صفحة ميسر، لا في حصن."
+
+#: templates/billing/checkout.html:27
+msgid ""
+"Online payment is not configured on this server yet. No subscription can be "
+"started."
+msgstr "الدفع الإلكتروني غير مهيأ على هذا الخادم بعد. لا يمكن بدء اشتراك."
+
+#: templates/billing/index.html:11
+msgid "Current plan"
+msgstr "الباقة الحالية"
+
+#: templates/billing/index.html:13
+#, python-format
+msgid ""
+"%(d)s/%(dl)s domains · %(m)s/%(ml)s seats · %(r)s/%(rl)s reviews this month"
+msgstr ""
+"%(d)s/%(dl)s نطاقات · %(m)s/%(ml)s مقاعد · %(r)s/%(rl)s مراجعات هذا الشهر"
+
+#: templates/billing/index.html:18
+msgid "Subscription"
+msgstr "الاشتراك"
+
+#: templates/billing/index.html:20 templates/billing/index.html:64
+msgid "Simulated"
+msgstr "محاكى"
+
+#: templates/billing/index.html:20
+msgid "Test mode"
+msgstr "وضع الاختبار"
+
+#: templates/billing/index.html:21
+msgid "Ends on"
+msgstr "ينتهي في"
+
+#: templates/billing/index.html:21
+msgid "Renews on"
+msgstr "يتجدد في"
+
+#: templates/billing/index.html:22
+msgid ""
+"The last payment failed. Paid features are paused until Moyasar confirms a "
+"payment."
+msgstr "فشل آخر دفع. الميزات المدفوعة متوقفة حتى يؤكد ميسر الدفع."
+
+#: templates/billing/index.html:25
+msgid "Refresh status"
+msgstr "تحديث الحالة"
+
+#: templates/billing/index.html:30
+msgid "No paid subscription."
+msgstr "لا يوجد اشتراك مدفوع."
+
+#: templates/billing/index.html:36
+msgid ""
+"Payments are handled on Moyasar's hosted page. HISN never sees or stores "
+"card details. Your plan changes only after HISN confirms the payment with "
+"Moyasar directly."
+msgstr ""
+"يتم الدفع في صفحة ميسر المستضافة. لا يرى حصن بيانات البطاقة ولا يحفظها. لا "
+"تتغير باقتك إلا بعد أن يؤكد حصن الدفع مباشرة مع ميسر."
+
+#: templates/billing/index.html:46
+msgid "Simulate billing events (demo only)"
+msgstr "محاكاة أحداث الفوترة (العرض التجريبي فقط)"
+
+#: templates/billing/index.html:47
+msgid ""
+"These events never contact Moyasar and never move money. They show how HISN "
+"reacts."
+msgstr "هذه الأحداث لا تتصل بميسر ولا تحوّل أموالًا. تُظهر كيف يتصرف حصن."
+
+#: templates/billing/index.html:51
+msgid "Payment succeeds"
+msgstr "نجاح الدفع"
+
+#: templates/billing/index.html:52
+msgid "Renewal fails"
+msgstr "فشل التجديد"
+
+#: templates/billing/index.html:53
+msgid "Retry succeeds"
+msgstr "نجاح إعادة المحاولة"
+
+#: templates/billing/index.html:54
+msgid "Subscription canceled"
+msgstr "إلغاء الاشتراك"
+
+#: templates/billing/index.html:60 templates/billing/index.html:62
+msgid "Payments"
+msgstr "المدفوعات"
+
+#: templates/billing/index.html:63
+msgid "Date"
+msgstr "التاريخ"
+
+#: templates/billing/index.html:63
+msgid "Amount"
+msgstr "المبلغ"
+
+#: templates/core/demo.html:4 templates/partials/_navbar.html:19
+msgid "Demo"
+msgstr "العرض التجريبي"
+
+#: templates/core/demo.html:7
+msgid "Guided demo"
+msgstr "عرض تجريبي موجّه"
+
+#: templates/core/demo.html:8
+msgid ""
+"The demo uses a fictitious company, reserved example domains and labeled "
+"sample data. It makes no network checks, sends nothing and charges nothing."
+msgstr ""
+"يستخدم العرض التجريبي شركة وهمية ونطاقات أمثلة محجوزة وبيانات تجريبية "
+"موسومة. لا يجري فحوصات شبكة ولا يرسل شيئًا ولا يخصم شيئًا."
+
+#: templates/core/demo.html:14
+msgid ""
+"Add domains, connect services, invite the team, manage billing simulations "
+"and accept risks."
+msgstr ""
+"أضف نطاقات، اربط خدمات، ادعُ الفريق، جرّب محاكاة الفوترة واقبل المخاطر."
+
+#: templates/core/demo.html:15
+msgid "Enter as owner"
+msgstr "الدخول كمالك"
+
+#: templates/core/demo.html:21
+msgid "Work on assigned issues, run rechecks and review suspicious messages."
+msgstr "اعمل على المشكلات المسندة، أعد الفحص وراجع الرسائل المشبوهة."
+
+#: templates/core/demo.html:22
+msgid "Enter as analyst"
+msgstr "الدخول كمحلل"
+
+#: templates/core/demo.html:28
+msgid "Read the dashboard and reports. Technical evidence is hidden."
+msgstr "اطّلع على لوحة المتابعة والتقارير. الأدلة التقنية مخفية."
+
+#: templates/core/demo.html:29
+msgid "Enter as viewer"
+msgstr "الدخول كمشاهد"
+
+#: templates/core/demo.html:33
+msgid "Suggested path"
+msgstr "المسار المقترح"
+
+#: templates/core/demo.html:35
+msgid "Open the domain najd-trading.example and read the first findings."
+msgstr "افتح النطاق najd-trading.example واقرأ الملاحظات الأولى."
+
+#: templates/core/demo.html:36
+msgid ""
+"Assign the DMARC issue, mark it fixed, switch the sample to the corrected "
+"state and run a recheck."
+msgstr ""
+"أسند مشكلة DMARC، علّمها كمعالجة، بدّل البيانات التجريبية إلى الحالة المصححة"
+" ثم أعد الفحص."
+
+#: templates/core/demo.html:37
+msgid ""
+"Open the Cloudflare sample connection and verify a setting change the same "
+"way."
+msgstr "افتح ربط Cloudflare التجريبي وتحقق من تغيير إعداد بالطريقة نفسها."
+
+#: templates/core/demo.html:38
+msgid "Review the suspicious invoice email and record an independent check."
+msgstr "راجع بريد الفاتورة المشبوه وسجّل تحققًا مستقلًا."
+
+#: templates/core/demo.html:39
+msgid "Create a report and compare before and after."
+msgstr "أنشئ تقريرًا وقارن قبل وبعد."
+
+#: templates/core/demo.html:42
+msgid "The demo is not available on this server"
+msgstr "العرض التجريبي غير متاح على هذا الخادم"
+
+#: templates/core/demo.html:43
+msgid "An administrator needs to load the demo data first."
+msgstr "يحتاج المسؤول إلى تحميل بيانات العرض التجريبي أولًا."
+
+#: templates/core/home.html:10
+msgid "Know where the risk is, and follow its fix until you are sure."
+msgstr "اعرف أين الخطر، وتابع إصلاحه حتى تتأكد."
+
+#: templates/core/home.html:11
+msgid ""
+"HISN checks your domain, email and connected services, explains what needs "
+"attention in plain language, and tracks every fix until it is verified."
+msgstr ""
+"يفحص حصن نطاقك وبريدك والخدمات المربوطة، ويشرح ما يحتاج انتباهًا بلغة بسيطة،"
+" ويتابع كل إصلاح حتى يتم التحقق منه."
+
+#: templates/core/home.html:13 templates/partials/_navbar.html:44
+#: templates/partials/_plan_card.html:17 templates/registration/signup.html:4
+#: templates/registration/signup.html:7
+msgid "Start free"
+msgstr "ابدأ مجانًا"
+
+#: templates/core/home.html:14
+msgid "Try the demo"
+msgstr "جرّب العرض التجريبي"
+
+#: templates/core/home.html:19
+msgid "What needs attention?"
+msgstr "ما الذي يحتاج انتباهًا؟"
+
+#: templates/core/home.html:20
+msgid "Who is fixing it?"
+msgstr "من يصلحه؟"
+
+#: templates/core/home.html:21
+msgid "How do we know it was fixed?"
+msgstr "كيف نعرف أنه أُصلح؟"
+
+#: templates/core/how_it_works.html:4 templates/core/how_it_works.html:7
+#: templates/partials/_footer.html:6 templates/partials/_navbar.html:17
+msgid "How it works"
+msgstr "كيف يعمل"
+
+#: templates/core/how_it_works.html:12
+msgid "Prove and check"
+msgstr "أثبت وافحص"
+
+#: templates/core/how_it_works.html:13
+msgid ""
+"Verify your domain with a DNS record, then run read-only checks on web and "
+"email configuration."
+msgstr ""
+"وثّق نطاقك بسجل DNS، ثم شغّل فحوصات للقراءة فقط على إعدادات الموقع والبريد."
+
+#: templates/core/how_it_works.html:20
+msgid "Assign and fix"
+msgstr "أسند وأصلح"
+
+#: templates/core/how_it_works.html:21
+msgid ""
+"Each finding explains the business impact and the exact change. Assign it to"
+" the person who will make it."
+msgstr ""
+"كل ملاحظة تشرح الأثر على العمل والتغيير المطلوب بالضبط. أسندها إلى من "
+"سينفذه."
+
+#: templates/core/how_it_works.html:28
+msgid "Recheck and report"
+msgstr "أعد الفحص وقدّم التقرير"
+
+#: templates/core/how_it_works.html:29
+msgid ""
+"Recheck after the fix. Issues close only on verified evidence, and the "
+"report shows before and after."
+msgstr ""
+"أعد الفحص بعد الإصلاح. لا تُغلق المشكلات إلا بدليل موثّق، ويعرض التقرير قبل "
+"وبعد."
+
+#: templates/core/overview.html:4 templates/partials/_app_nav.html:26
+#: templates/partials/_navbar.html:15
+msgid "Overview"
+msgstr "نظرة عامة"
+
+#: templates/core/overview.html:9
+#, python-format
+msgid "Plan: %(plan)s"
+msgstr "الباقة: %(plan)s"
+
+#: templates/core/overview.html:14
+msgid "Confirm your email address to invite colleagues and receive alerts."
+msgstr "أكّد بريدك الإلكتروني لدعوة الزملاء واستلام التنبيهات."
+
+#: templates/core/overview.html:15
+msgid "Send the link again"
+msgstr "أعد إرسال الرابط"
+
+#: templates/core/overview.html:22 templates/domains/detail.html:91
+msgid "Open issues"
+msgstr "المشكلات المفتوحة"
+
+#: templates/core/overview.html:25
+#, python-format
+msgid "%(n)s urgent"
+msgid_plural "%(n)s urgent"
+msgstr[0] "لا توجد مشكلات عاجلة"
+msgstr[1] "مشكلة عاجلة واحدة"
+msgstr[2] "مشكلتان عاجلتان"
+msgstr[3] "%(n)s مشكلات عاجلة"
+msgstr[4] "%(n)s مشكلة عاجلة"
+msgstr[5] "%(n)s مشكلة عاجلة"
+
+#: templates/core/overview.html:25
+msgid "No urgent issues"
+msgstr "لا توجد مشكلات عاجلة"
+
+#: templates/core/overview.html:31
+msgid "Overdue issues"
+msgstr "المشكلات المتأخرة"
+
+#: templates/core/overview.html:33
+#, python-format
+msgid "%(n)s assigned to you"
+msgid_plural "%(n)s assigned to you"
+msgstr[0] "لا شيء مسند إليك"
+msgstr[1] "واحدة مسندة إليك"
+msgstr[2] "اثنتان مسندتان إليك"
+msgstr[3] "%(n)s مسندة إليك"
+msgstr[4] "%(n)s مسندة إليك"
+msgstr[5] "%(n)s مسندة إليك"
+
+#: templates/core/overview.html:38
+msgid "Waiting for a recheck"
+msgstr "بانتظار إعادة الفحص"
+
+#: templates/core/overview.html:40
+msgid "Fixes close only after a recheck confirms them."
+msgstr "لا تُغلق الإصلاحات إلا بعد أن تؤكدها إعادة الفحص."
+
+#: templates/core/overview.html:45 templates/reviews/index.html:26
+msgid "Message reviews"
+msgstr "مراجعات الرسائل"
+
+#: templates/core/overview.html:47
+#, python-format
+msgid "%(n)s review left this month"
+msgid_plural "%(n)s reviews left this month"
+msgstr[0] "لا مراجعات متبقية هذا الشهر"
+msgstr[1] "مراجعة واحدة متبقية هذا الشهر"
+msgstr[2] "مراجعتان متبقيتان هذا الشهر"
+msgstr[3] "%(n)s مراجعات متبقية هذا الشهر"
+msgstr[4] "%(n)s مراجعة متبقية هذا الشهر"
+msgstr[5] "%(n)s مراجعة متبقية هذا الشهر"
+
+#: templates/core/overview.html:55
+msgid "Next action: add your company domain"
+msgstr "الإجراء التالي: أضف نطاق شركتك"
+
+#: templates/core/overview.html:56
+msgid ""
+"HISN checks a domain only after you prove you control it with a DNS TXT "
+"record."
+msgstr "لا يفحص حصن نطاقًا إلا بعد أن تثبت تحكمك فيه بسجل DNS من نوع TXT."
+
+#: templates/core/overview.html:65
+msgid "Fix these first"
+msgstr "ابدأ بإصلاح هذه"
+
+#: templates/core/overview.html:72 templates/findings/index.html:39
+#: templates/reports/_body.html:31
+msgid "Overdue"
+msgstr "متأخرة"
+
+#: templates/core/overview.html:78
+msgid "All findings"
+msgstr "كل الملاحظات"
+
+#: templates/core/overview.html:80
+msgid "No open issues"
+msgstr "لا توجد مشكلات مفتوحة"
+
+#: templates/core/overview.html:81
+msgid ""
+"Open issues from checks and connected services appear here, most urgent "
+"first."
+msgstr ""
+"تظهر هنا المشكلات المفتوحة من الفحوصات والخدمات المربوطة، الأكثر إلحاحًا "
+"أولًا."
+
+#: templates/core/overview.html:93
+#, python-format
+msgid "Score %(score)s%% · coverage %(coverage)s%%"
+msgstr "الدرجة %(score)s%% · التغطية %(coverage)s%%"
+
+#: templates/core/overview.html:95
+msgid "Score withheld: not enough evidence"
+msgstr "الدرجة محجوبة: الأدلة غير كافية"
+
+#: templates/core/overview.html:97 templates/domains/detail.html:110
+msgid "No checks yet"
+msgstr "لا فحوصات بعد"
+
+#: templates/core/overview.html:103
+msgid "No domains yet."
+msgstr "لا نطاقات بعد."
+
+#: templates/core/overview.html:111 templates/integrations/detail.html:16
+#: templates/integrations/index.html:24
+msgid "Stale"
+msgstr "قديمة"
+
+#: templates/core/overview.html:114
+msgid "Connect Microsoft 365 or Cloudflare read-only"
+msgstr "اربط Microsoft 365 أو Cloudflare للقراءة فقط"
+
+#: templates/core/overview.html:118
+msgid "Recent changes"
+msgstr "آخر التغييرات"
+
+#: templates/core/overview.html:123
+msgid ""
+"Relevant changes from checks and connected services will be listed here."
+msgstr "ستظهر هنا التغييرات المهمة من الفحوصات والخدمات المربوطة."
+
+#: templates/core/pricing.html:4 templates/core/pricing.html:7
+#: templates/partials/_footer.html:7 templates/partials/_navbar.html:18
+msgid "Pricing"
+msgstr "الأسعار"
+
+#: templates/core/pricing.html:8
+msgid "Monthly prices in Saudi riyals. Limits are shown before any checkout."
+msgstr "أسعار شهرية بالريال السعودي. تظهر الحدود قبل أي دفع."
+
+#: templates/core/privacy.html:4 templates/core/privacy.html:7
+#: templates/partials/_footer.html:8
+msgid "Privacy"
+msgstr "الخصوصية"
+
+#: templates/core/privacy.html:8
+msgid ""
+"Draft. This policy needs a qualified review before HISN accepts real "
+"customer data."
+msgstr ""
+"مسودة. تحتاج هذه السياسة إلى مراجعة مختص قبل أن يقبل حصن بيانات عملاء "
+"حقيقية."
+
+#: templates/core/privacy.html:9
+msgid ""
+"HISN reads public configuration of domains you have verified and, if you "
+"connect them, read-only settings from Microsoft 365 and Cloudflare. It never"
+" changes your systems."
+msgstr ""
+"يقرأ حصن الإعدادات العامة للنطاقات التي وثّقتها، وإذا ربطتها، الإعدادات "
+"للقراءة فقط من Microsoft 365 وCloudflare. لا يغيّر أنظمتك أبدًا."
+
+#: templates/core/privacy.html:10
+msgid ""
+"Messages you paste for review are processed in memory and discarded. Only "
+"redacted warning signs and the case history are kept."
+msgstr ""
+"الرسائل التي تلصقها للمراجعة تُعالج في الذاكرة ثم تُتلف. يُحفظ فقط علامات "
+"التحذير المنقّحة وسجل الحالة."
+
+#: templates/core/terms.html:4 templates/core/terms.html:7
+#: templates/partials/_footer.html:9
+msgid "Terms"
+msgstr "الشروط"
+
+#: templates/core/terms.html:8
+msgid ""
+"Draft. These terms need a qualified review before HISN accepts payments."
+msgstr "مسودة. تحتاج هذه الشروط إلى مراجعة مختص قبل أن يقبل حصن المدفوعات."
+
+#: templates/core/terms.html:9
+msgid ""
+"HISN monitors and advises. It does not block traffic or email, and a score "
+"is not proof of safety or certification."
+msgstr ""
+"حصن يراقب وينصح. لا يحجب حركة المرور ولا البريد، والدرجة ليست دليلًا على "
+"الأمان ولا شهادة."
+
+#: templates/domains/_observations.html:4
+msgid "Check results"
+msgstr "نتائج الفحص"
+
+#: templates/domains/_observations.html:5 templates/reports/_body.html:66
+msgid "Control"
+msgstr "الضابط"
+
+#: templates/domains/_observations.html:5 templates/reports/_body.html:66
+msgid "Details"
+msgstr "التفاصيل"
+
+#: templates/domains/_observations.html:19 templates/findings/detail.html:55
+msgid "Evidence"
+msgstr "الدليل"
+
+#: templates/domains/_run_status.html:6
+msgid "Check queued. This page updates by itself."
+msgstr "الفحص في الانتظار. تتحدث هذه الصفحة تلقائيًا."
+
+#: templates/domains/_run_status.html:6
+msgid "Check running. This page updates by itself."
+msgstr "الفحص قيد التشغيل. تتحدث هذه الصفحة تلقائيًا."
+
+#: templates/domains/_run_status.html:7
+msgid "Refresh"
+msgstr "تحديث"
+
+#: templates/domains/_run_status.html:9
+#, python-format
+msgid "Check finished: %(status)s."
+msgstr "انتهى الفحص: %(status)s."
+
+#: templates/domains/_run_status.html:10
+msgid "Show results"
+msgstr "عرض النتائج"
+
+#: templates/domains/_score.html:4
+msgid "Score withheld"
+msgstr "الدرجة محجوبة"
+
+#: templates/domains/_score.html:5
+#, python-format
+msgid ""
+"Only %(c)s%% of the weighted controls could be assessed. A score needs at "
+"least 60%%."
+msgstr ""
+"أمكن تقييم %(c)s%% فقط من الضوابط الموزونة. تحتاج الدرجة إلى 60%% على الأقل."
+
+#: templates/domains/_score.html:8
+#, python-format
+msgid "configuration score · coverage %(c)s%%"
+msgstr "درجة الإعدادات · التغطية %(c)s%%"
+
+#: templates/domains/_score.html:11
+#, python-format
+msgid ""
+"Score method %(v)s. The score covers public configuration only. It is not a "
+"certification and does not prove the business is safe."
+msgstr ""
+"طريقة الاحتساب %(v)s. تغطي الدرجة الإعدادات العامة فقط. ليست شهادة ولا تثبت "
+"أن المنشأة آمنة."
+
+#: templates/domains/confirm_delete.html:4
+#: templates/domains/confirm_delete.html:9
+msgid "Delete domain"
+msgstr "حذف النطاق"
+
+#: templates/domains/confirm_delete.html:11
+#, python-format
+msgid ""
+"Delete <strong>%(name)s</strong>? Its scan history will be deleted too. This"
+" cannot be undone."
+msgstr ""
+"حذف <strong>%(name)s</strong>؟ سيُحذف سجل فحوصاته أيضًا. لا يمكن التراجع."
+
+#: templates/domains/confirm_delete.html:15
+msgid "Yes, delete it"
+msgstr "نعم، احذفه"
+
+#: templates/domains/detail.html:21 templates/findings/detail.html:126
+msgid "Recheck now"
+msgstr "أعد الفحص الآن"
+
+#: templates/domains/detail.html:21
+msgid "Run first check"
+msgstr "شغّل أول فحص"
+
+#: templates/domains/detail.html:24
+msgid "Pause monitoring"
+msgstr "إيقاف المراقبة مؤقتًا"
+
+#: templates/domains/detail.html:24
+msgid "Resume monitoring"
+msgstr "استئناف المراقبة"
+
+#: templates/domains/detail.html:25
+msgid "Edit"
+msgstr "تعديل"
+
+#: templates/domains/detail.html:26
+msgid "Delete"
+msgstr "حذف"
+
+#: templates/domains/detail.html:34
+msgid ""
+"HISN could no longer find your verification TXT record, so checks are "
+"paused. Add the record again and verify to resume."
+msgstr ""
+"لم يعد حصن يجد سجل TXT الخاص بالتحقق، لذلك توقفت الفحوصات. أضف السجل مجددًا "
+"ووثّقه للاستئناف."
+
+#: templates/domains/detail.html:38
+#, python-format
+msgid "Ownership verified on %(date)s. HISN re-confirms it weekly."
+msgstr "تم التحقق من الملكية في %(date)s. يعيد حصن التأكد أسبوعيًا."
+
+#: templates/domains/detail.html:42
+msgid "Prove you own this domain"
+msgstr "أثبت أنك تملك هذا النطاق"
+
+#: templates/domains/detail.html:43
+msgid ""
+"Add this TXT record in your DNS provider. It can take a few minutes to "
+"appear. No check runs before ownership is proven."
+msgstr ""
+"أضف سجل TXT هذا لدى مزود DNS. قد يستغرق ظهوره دقائق. لا يُشغَّل أي فحص قبل "
+"إثبات الملكية."
+
+#: templates/domains/detail.html:45 templates/reviews/index.html:27
+msgid "Type"
+msgstr "النوع"
+
+#: templates/domains/detail.html:46
+msgid "Name / Host"
+msgstr "الاسم / المضيف"
+
+#: templates/domains/detail.html:47 templates/integrations/detail.html:59
+msgid "Value"
+msgstr "القيمة"
+
+#: templates/domains/detail.html:48
+msgid "Valid until"
+msgstr "صالح حتى"
+
+#: templates/domains/detail.html:52
+msgid "Check the TXT record"
+msgstr "تحقق من سجل TXT"
+
+#: templates/domains/detail.html:55
+msgid "Create a new value"
+msgstr "أنشئ قيمة جديدة"
+
+#: templates/domains/detail.html:64
+msgid "Demo sample state"
+msgstr "حالة البيانات التجريبية"
+
+#: templates/domains/detail.html:65
+msgid ""
+"Switch the sample data to show what happens after a fix, then run a recheck."
+msgstr "بدّل البيانات التجريبية لترى ما يحدث بعد الإصلاح، ثم أعد الفحص."
+
+#: templates/domains/detail.html:68 templates/integrations/detail.html:39
+msgid "Before the fix"
+msgstr "قبل الإصلاح"
+
+#: templates/domains/detail.html:69
+msgid "After the DMARC fix"
+msgstr "بعد إصلاح DMARC"
+
+#: templates/domains/detail.html:76
+msgid "Configuration score"
+msgstr "درجة الإعدادات"
+
+#: templates/domains/detail.html:79
+#, python-format
+msgid "Last check %(when)s · %(source)s"
+msgstr "آخر فحص %(when)s · %(source)s"
+
+#: templates/domains/detail.html:80
+msgid "Some sections could not be checked"
+msgstr "تعذر فحص بعض الأقسام"
+
+#: templates/domains/detail.html:81
+#, python-format
+msgid "HTTPS answered in %(p)s%% of the last %(n)s checks"
+msgstr "استجاب HTTPS في %(p)s%% من آخر %(n)s فحوصات"
+
+#: templates/domains/detail.html:87
+msgid "Latest results"
+msgstr "أحدث النتائج"
+
+#: templates/domains/detail.html:96
+msgid "No open issues for this domain."
+msgstr "لا مشكلات مفتوحة لهذا النطاق."
+
+#: templates/domains/detail.html:99
+msgid "Recent checks"
+msgstr "الفحوصات الأخيرة"
+
+#: templates/domains/detail.html:105
+msgid "All checks"
+msgstr "كل الفحوصات"
+
+#: templates/domains/detail.html:106 templates/domains/import.html:11
+msgid "Import findings from another tool"
+msgstr "استيراد ملاحظات من أداة أخرى"
+
+#: templates/domains/detail.html:111
+msgid ""
+"Run the first check to see email, DNS and website results for this domain."
+msgstr "شغّل أول فحص لترى نتائج البريد وDNS والموقع لهذا النطاق."
+
+#: templates/domains/import.html:4 templates/domains/import.html:9
+msgid "Import findings"
+msgstr "استيراد الملاحظات"
+
+#: templates/domains/import.html:12
+msgid ""
+"Paste a JSON list of findings, up to 50 items. Imported findings are labeled"
+" as imported and are closed manually, because HISN cannot recheck them."
+msgstr ""
+"الصق قائمة JSON من الملاحظات، حتى 50 عنصرًا. تُوسم الملاحظات المستوردة بأنها"
+" مستوردة وتُغلق يدويًا، لأن حصن لا يستطيع إعادة فحصها."
+
+#: templates/domains/import.html:17
+msgid "Import"
+msgstr "استيراد"
+
+#: templates/domains/index.html:11
+msgid "Upgrade to add more"
+msgstr "رقِّ الباقة لإضافة المزيد"
+
+#: templates/domains/index.html:14
+#, python-format
+msgid "%(used)s of %(limit)s monitored domains used"
+msgstr "مستخدم %(used)s من %(limit)s نطاقات مراقبة"
+
+#: templates/domains/index.html:24
+#, python-format
+msgid "Checked %(when)s ago"
+msgstr "فُحص قبل %(when)s"
+
+#: templates/domains/index.html:24
+msgid "Not checked yet"
+msgstr "لم يُفحص بعد"
+
+#: templates/domains/index.html:25
+msgid "Monitoring paused"
+msgstr "المراقبة متوقفة"
+
+#: templates/domains/index.html:29
+#, python-format
+msgid "Score %(score)s%%"
+msgstr "الدرجة %(score)s%%"
+
+#: templates/domains/index.html:33
+msgid "Ownership lapsed"
+msgstr "انتهت الملكية"
+
+#: templates/domains/index.html:42
+msgid "No domains yet"
+msgstr "لا نطاقات بعد"
+
+#: templates/domains/index.html:43
+msgid ""
+"Add your company domain and prove ownership with a DNS TXT record before any"
+" check runs."
+msgstr "أضف نطاق شركتك وأثبت ملكيته بسجل DNS من نوع TXT قبل تشغيل أي فحص."
+
+#: templates/domains/run_detail.html:4
+msgid "Check result"
+msgstr "نتيجة الفحص"
+
+#: templates/domains/run_detail.html:9 templates/domains/runs.html:4
+#: templates/domains/runs.html:10 templates/domains/runs.html:12
+#: templates/domains/runs.html:15
+msgid "Check history"
+msgstr "سجل الفحوصات"
+
+#: templates/domains/run_detail.html:12
+#, python-format
+msgid "Check from %(when)s"
+msgstr "فحص بتاريخ %(when)s"
+
+#: templates/domains/run_detail.html:19
+msgid "This check produced no results."
+msgstr "لم ينتج هذا الفحص أي نتائج."
+
+#: templates/domains/run_detail.html:21 templates/findings/detail.html:82
+#: templates/reports/_body.html:60
+msgid "Technical evidence is visible to owners and analysts."
+msgstr "الأدلة التقنية متاحة للمالكين والمحللين."
+
+#: templates/domains/runs.html:16
+msgid "Started"
+msgstr "بدأ"
+
+#: templates/domains/runs.html:16 templates/reports/_body.html:15
+msgid "Score"
+msgstr "الدرجة"
+
+#: templates/domains/runs.html:16 templates/reports/_body.html:15
+msgid "Coverage"
+msgstr "التغطية"
+
+#: templates/domains/runs.html:27
+msgid "No checks yet."
+msgstr "لا فحوصات بعد."
+
+#: templates/emails/alert.txt:3
+msgid "Open HISN to see the details:"
+msgstr "افتح حصن لرؤية التفاصيل:"
+
+#: templates/emails/alert.txt:6
+msgid "You can change alert settings in HISN at any time."
+msgstr "يمكنك تغيير إعدادات التنبيهات في حصن في أي وقت."
+
+#: templates/emails/alert_subject.txt:1
+#, python-format
+msgid "HISN alert for %(organization)s"
+msgstr "تنبيه من حصن لـ %(organization)s"
+
+#: templates/emails/invitation.txt:1
+#, python-format
+msgid "%(inviter)s invited you to join %(organization)s on HISN."
+msgstr "دعاك %(inviter)s للانضمام إلى %(organization)s في حصن."
+
+#: templates/emails/invitation.txt:3
+msgid ""
+"Open this link to accept. It expires in 7 days and works only for this email"
+" address:"
+msgstr "افتح هذا الرابط للقبول. ينتهي خلال 7 أيام ويعمل فقط لهذا البريد:"
+
+#: templates/emails/invitation.txt:6
+msgid "If you did not expect this, ignore this email."
+msgstr "إذا لم تكن تتوقع هذا، تجاهل هذه الرسالة."
+
+#: templates/emails/invitation_subject.txt:1
+#, python-format
+msgid "You are invited to %(organization)s on HISN"
+msgstr "دعوة للانضمام إلى %(organization)s في حصن"
+
+#: templates/emails/verify_email.txt:1
+#, python-format
+msgid "Hello %(username)s,"
+msgstr "مرحبًا %(username)s،"
+
+#: templates/emails/verify_email.txt:3
+msgid "Confirm your email address by opening this link. It expires in 3 days:"
+msgstr "أكّد بريدك الإلكتروني بفتح هذا الرابط. ينتهي خلال 3 أيام:"
+
+#: templates/emails/verify_email.txt:6
+msgid "If you did not create a HISN account, ignore this email."
+msgstr "إذا لم تنشئ حسابًا في حصن، تجاهل هذه الرسالة."
+
+#: templates/emails/verify_email_subject.txt:1
+msgid "Confirm your email address for HISN"
+msgstr "أكّد بريدك الإلكتروني في حصن"
+
+#: templates/findings/_explain.html:4
+msgid "AI explanation"
+msgstr "شرح بالذكاء الاصطناعي"
+
+#: templates/findings/_explain.html:4
+msgid "Generated, check before acting"
+msgstr "مولَّد آليًا، تحقق قبل التنفيذ"
+
+#: templates/findings/_explain.html:5
+msgid "Built-in guidance"
+msgstr "إرشادات مدمجة"
+
+#: templates/findings/detail.html:26
+msgid "Marked as fixed. It closes only when a recheck confirms the change."
+msgstr "عُلّمت كمعالجة. لا تُغلق إلا عندما تؤكد إعادة الفحص التغيير."
+
+#: templates/findings/detail.html:28
+#, python-format
+msgid "Verified fixed by a recheck on %(when)s."
+msgstr "تم التحقق من المعالجة بإعادة فحص في %(when)s."
+
+#: templates/findings/detail.html:30
+#, python-format
+msgid "Risk accepted until %(until)s: %(reason)s"
+msgstr "قُبلت المخاطرة حتى %(until)s: %(reason)s"
+
+#: templates/findings/detail.html:36
+msgid "Why it matters"
+msgstr "لماذا يهم"
+
+#: templates/findings/detail.html:38
+msgid "How to fix it"
+msgstr "كيف تصلحه"
+
+#: templates/findings/detail.html:41
+msgid "Open the provider's admin page"
+msgstr "افتح صفحة الإدارة لدى المزود"
+
+#: templates/findings/detail.html:43
+msgid ""
+"HISN only reads settings. You make the change in your own provider, then "
+"recheck here."
+msgstr ""
+"حصن يقرأ الإعدادات فقط. أنت تجري التغيير لدى المزود ثم تعيد الفحص هنا."
+
+#: templates/findings/detail.html:47
+msgid "Explain in simpler words (AI)"
+msgstr "اشرح بكلمات أبسط (ذكاء اصطناعي)"
+
+#: templates/findings/detail.html:47
+msgid "Explain in simpler words"
+msgstr "اشرح بكلمات أبسط"
+
+#: templates/findings/detail.html:59
+msgid "When first found"
+msgstr "عند اكتشافها أول مرة"
+
+#: templates/findings/detail.html:64
+msgid "Imported without technical evidence."
+msgstr "مستوردة دون دليل تقني."
+
+#: templates/findings/detail.html:70
+msgid "Latest check"
+msgstr "آخر فحص"
+
+#: templates/findings/detail.html:86 templates/reviews/detail.html:41
+msgid "History"
+msgstr "السجل"
+
+#: templates/findings/detail.html:101 templates/findings/index.html:27
+msgid "Responsible"
+msgstr "المسؤول"
+
+#: templates/findings/detail.html:102
+msgid "Nobody yet"
+msgstr "لا أحد بعد"
+
+#: templates/findings/detail.html:102 templates/reports/_body.html:32
+msgid "due"
+msgstr "تستحق في"
+
+#: templates/findings/detail.html:107 templates/reviews/detail.html:57
+#: templates/reviews/detail.html:58
+msgid "Assign"
+msgstr "إسناد"
+
+#: templates/findings/detail.html:114
+msgid "Next step"
+msgstr "الخطوة التالية"
+
+#: templates/findings/detail.html:119
+msgid "Close with this note"
+msgstr "أغلق مع هذه الملاحظة"
+
+#: templates/findings/detail.html:124
+msgid "I fixed it"
+msgstr "أصلحتها"
+
+#: templates/findings/detail.html:132
+msgid "Add a note"
+msgstr "أضف ملاحظة"
+
+#: templates/findings/detail.html:136
+msgid "Add note"
+msgstr "إضافة ملاحظة"
+
+#: templates/findings/detail.html:143
+msgid "Accept this risk for now"
+msgstr "اقبل هذه المخاطرة مؤقتًا"
+
+#: templates/findings/detail.html:144
+msgid ""
+"The issue stays visible and reopens automatically on the date you choose."
+msgstr "تبقى المشكلة ظاهرة وتُعاد فتحها تلقائيًا في التاريخ الذي تختاره."
+
+#: templates/findings/detail.html:148
+msgid "Accept risk"
+msgstr "قبول المخاطرة"
+
+#: templates/findings/index.html:9
+msgid "Export CSV"
+msgstr "تصدير CSV"
+
+#: templates/findings/index.html:18 templates/reviews/index.html:20
+msgid "Filter"
+msgstr "تصفية"
+
+#: templates/findings/index.html:26
+msgid "Issue"
+msgstr "المشكلة"
+
+#: templates/findings/index.html:27
+msgid "Due"
+msgstr "الاستحقاق"
+
+#: templates/findings/index.html:47
+msgid "No findings match"
+msgstr "لا توجد ملاحظات مطابقة"
+
+#: templates/findings/index.html:48
+msgid ""
+"Change the filters, or run a check on a verified domain to find issues."
+msgstr "غيّر عوامل التصفية، أو شغّل فحصًا على نطاق موثّق لاكتشاف المشكلات."
+
+#: templates/integrations/cloudflare_connect.html:4
+msgid "Connect Cloudflare"
+msgstr "ربط Cloudflare"
+
+#: templates/integrations/cloudflare_connect.html:8
+msgid "Connect Cloudflare read-only"
+msgstr "ربط Cloudflare للقراءة فقط"
+
+#: templates/integrations/cloudflare_connect.html:10
+msgid ""
+"In Cloudflare, open My Profile, API Tokens, Create Token, Custom token."
+msgstr ""
+"في Cloudflare افتح My Profile ثم API Tokens ثم Create Token ثم Custom token."
+
+#: templates/integrations/cloudflare_connect.html:11
+msgid ""
+"Permissions: Zone, Zone Settings, Read and Zone, Zone, Read. Zone resources:"
+" only this domain."
+msgstr ""
+"الصلاحيات: Zone، Zone Settings، Read و Zone، Zone، Read. موارد المنطقة: هذا "
+"النطاق فقط."
+
+#: templates/integrations/cloudflare_connect.html:12
+msgid ""
+"Copy the token once and paste it below. HISN encrypts it and never shows it "
+"again."
+msgstr "انسخ الرمز مرة واحدة والصقه أدناه. يشفّره حصن ولا يعرضه مرة أخرى."
+
+#: templates/integrations/cloudflare_connect.html:17
+msgid "Verify and connect"
+msgstr "تحقق واربط"
+
+#: templates/integrations/detail.html:15
+msgid "Live, read-only"
+msgstr "مباشر، للقراءة فقط"
+
+#: templates/integrations/detail.html:17
+#, python-format
+msgid "Last successful sync %(when)s"
+msgstr "آخر مزامنة ناجحة %(when)s"
+
+#: templates/integrations/detail.html:22
+msgid "Sync now"
+msgstr "زامن الآن"
+
+#: templates/integrations/detail.html:25
+msgid "Check permissions"
+msgstr "تحقق من الصلاحيات"
+
+#: templates/integrations/detail.html:26 templates/integrations/revoke.html:4
+#: templates/integrations/revoke.html:10
+msgid "Disconnect"
+msgstr "فصل"
+
+#: templates/integrations/detail.html:32
+msgid ""
+"These results are more than 48 hours old. They are shown, but marked stale "
+"until a sync succeeds."
+msgstr ""
+"عمر هذه النتائج أكثر من 48 ساعة. تُعرض لكنها موسومة بأنها قديمة حتى تنجح "
+"مزامنة."
+
+#: templates/integrations/detail.html:36
+msgid "Sample state"
+msgstr "الحالة التجريبية"
+
+#: templates/integrations/detail.html:40
+msgid "After the fix"
+msgstr "بعد الإصلاح"
+
+#: templates/integrations/detail.html:41
+msgid "Make it stale"
+msgstr "اجعلها قديمة"
+
+#: templates/integrations/detail.html:48
+msgid "Microsoft Secure Score (reported by Microsoft)"
+msgstr "Microsoft Secure Score (كما تفيد مايكروسوفت)"
+
+#: templates/integrations/detail.html:50
+msgid "Shown separately and not mixed into the HISN configuration score."
+msgstr "تُعرض منفصلة ولا تُدمج في درجة إعدادات حصن."
+
+#: templates/integrations/detail.html:55 templates/integrations/detail.html:58
+msgid "Latest settings"
+msgstr "أحدث الإعدادات"
+
+#: templates/integrations/detail.html:59
+msgid "Setting"
+msgstr "الإعداد"
+
+#: templates/integrations/detail.html:77
+msgid "Issues from this service"
+msgstr "مشكلات من هذه الخدمة"
+
+#: templates/integrations/detail.html:82
+msgid "No issues yet."
+msgstr "لا مشكلات بعد."
+
+#: templates/integrations/index.html:8
+msgid ""
+"HISN connects with read-only permissions. It never changes settings in your "
+"services. You can disconnect at any time, and stored credentials are deleted"
+" immediately."
+msgstr ""
+"يتصل حصن بصلاحيات قراءة فقط. لا يغيّر إعدادات خدماتك أبدًا. يمكنك الفصل في "
+"أي وقت، وتُحذف بيانات الاعتماد فورًا."
+
+#: templates/integrations/index.html:15
+msgid ""
+"Reads Microsoft Secure Score and its recommended controls. Needs the "
+"SecurityEvents.Read.All permission, approved by a tenant administrator."
+msgstr ""
+"يقرأ Microsoft Secure Score والضوابط الموصى بها. يحتاج صلاحية "
+"SecurityEvents.Read.All بموافقة مسؤول المستأجر."
+
+#: templates/integrations/index.html:17
+msgid ""
+"Reads SSL mode, Always Use HTTPS and minimum TLS version for one zone, with "
+"a token limited to Zone Settings Read."
+msgstr ""
+"يقرأ وضع SSL وAlways Use HTTPS وأدنى إصدار TLS لمنطقة واحدة، برمز مقصور على "
+"Zone Settings Read."
+
+#: templates/integrations/index.html:30 templates/integrations/index.html:32
+msgid "Connect read-only"
+msgstr "اربط للقراءة فقط"
+
+#: templates/integrations/index.html:35
+msgid "Upgrade for a live connection"
+msgstr "رقِّ الباقة لربط مباشر"
+
+#: templates/integrations/index.html:37
+msgid "A live connection is not configured on this server yet."
+msgstr "الربط المباشر غير مهيأ على هذا الخادم بعد."
+
+#: templates/integrations/index.html:39
+msgid "Try with sample data"
+msgstr "جرّب ببيانات تجريبية"
+
+#: templates/integrations/index.html:42
+msgid "Not connected. An owner can connect it."
+msgstr "غير مربوط. يستطيع المالك ربطه."
+
+#: templates/integrations/microsoft_connect.html:4
+msgid "Connect Microsoft 365"
+msgstr "ربط Microsoft 365"
+
+#: templates/integrations/microsoft_connect.html:8
+msgid "Connect Microsoft 365 read-only"
+msgstr "ربط Microsoft 365 للقراءة فقط"
+
+#: templates/integrations/microsoft_connect.html:9
+msgid ""
+"You will sign in with Microsoft. HISN asks for one permission: "
+"SecurityEvents.Read.All, to read Secure Score. A tenant administrator may "
+"need to approve it."
+msgstr ""
+"ستسجّل الدخول عبر مايكروسوفت. يطلب حصن صلاحية واحدة: SecurityEvents.Read.All"
+" لقراءة Secure Score. قد يلزم موافقة مسؤول المستأجر."
+
+#: templates/integrations/microsoft_connect.html:10
+msgid ""
+"HISN cannot change anything in your tenant. Personal Microsoft accounts are "
+"not supported."
+msgstr ""
+"لا يستطيع حصن تغيير أي شيء في مستأجرك. حسابات مايكروسوفت الشخصية غير مدعومة."
+
+#: templates/integrations/microsoft_connect.html:11
+msgid "Continue to Microsoft"
+msgstr "المتابعة إلى مايكروسوفت"
+
+#: templates/integrations/revoke.html:7
+#, python-format
+msgid "Disconnect %(name)s?"
+msgstr "فصل %(name)s؟"
+
+#: templates/integrations/revoke.html:8
+msgid ""
+"Stored credentials are deleted now and scheduled syncs stop. Past results "
+"and findings stay for your history."
+msgstr ""
+"تُحذف بيانات الاعتماد الآن وتتوقف المزامنات المجدولة. تبقى النتائج "
+"والملاحظات السابقة في سجلك."
+
+#: templates/integrations/revoke.html:9
+msgid ""
+"To remove HISN's consent completely, also remove the app under Enterprise "
+"applications in Microsoft Entra."
+msgstr ""
+"لإزالة موافقة حصن بالكامل، احذف التطبيق أيضًا من Enterprise applications في "
+"Microsoft Entra."
+
+#: templates/notifications/index.html:11
+msgid "Mark all as read"
+msgstr "تعليم الكل كمقروء"
+
+#: templates/notifications/index.html:16
+msgid "Unread"
+msgstr "غير مقروءة"
+
+#: templates/notifications/index.html:24
+msgid "Unread:"
+msgstr "غير مقروء:"
+
+#: templates/notifications/index.html:32
+msgid "No notifications"
+msgstr "لا إشعارات"
+
+#: templates/notifications/index.html:33
+msgid ""
+"New issues, regressions, verified fixes and expiry reminders appear here."
+msgstr ""
+"تظهر هنا المشكلات الجديدة والتراجعات والإصلاحات الموثقة وتذكيرات الانتهاء."
+
+#: templates/notifications/preferences.html:12
+msgid "Channels"
+msgstr "القنوات"
+
+#: templates/notifications/preferences.html:13
+msgid "Email alerts are not included in this plan."
+msgstr "تنبيهات البريد غير مشمولة في هذه الباقة."
+
+#: templates/notifications/preferences.html:17
+msgid "Send a test alert"
+msgstr "أرسل تنبيهًا تجريبيًا"
+
+#: templates/notifications/preferences.html:22
+msgid ""
+"Telegram messages only say that there is a new alert, with a link to HISN. "
+"They never include domain names, findings or customer data."
+msgstr ""
+"رسائل تيليجرام تقول فقط إن هناك تنبيهًا جديدًا مع رابط إلى حصن. لا تتضمن "
+"أسماء نطاقات أو ملاحظات أو بيانات عملاء."
+
+#: templates/notifications/preferences.html:24
+msgid "Telegram alerts are on."
+msgstr "تنبيهات تيليجرام مفعّلة."
+
+#: templates/notifications/preferences.html:25
+msgid "Turn off Telegram"
+msgstr "إيقاف تيليجرام"
+
+#: templates/notifications/preferences.html:33
+msgid "Send me a code"
+msgstr "أرسل لي رمزًا"
+
+#: templates/notifications/preferences.html:35
+msgid "Confirm"
+msgstr "تأكيد"
+
+#: templates/notifications/preferences.html:39
+msgid "Recent deliveries"
+msgstr "آخر عمليات الإرسال"
+
+#: templates/notifications/preferences.html:41
+msgid "Nothing sent yet."
+msgstr "لم يُرسل شيء بعد."
+
+#: templates/organizations/accept.html:4
+msgid "Join workspace"
+msgstr "الانضمام إلى مساحة"
+
+#: templates/organizations/accept.html:8
+#, python-format
+msgid "Join %(name)s"
+msgstr "الانضمام إلى %(name)s"
+
+#: templates/organizations/accept.html:9
+#, python-format
+msgid "You were invited with the role: %(role)s."
+msgstr "دُعيت بالدور: %(role)s."
+
+#: templates/organizations/accept.html:10
+msgid "Accept invitation"
+msgstr "قبول الدعوة"
+
+#: templates/organizations/audit.html:4 templates/organizations/audit.html:7
+#: templates/organizations/audit.html:10 templates/partials/_app_nav.html:42
+msgid "Activity log"
+msgstr "سجل النشاط"
+
+#: templates/organizations/audit.html:11
+msgid "When"
+msgstr "متى"
+
+#: templates/organizations/audit.html:11
+msgid "Who"
+msgstr "من"
+
+#: templates/organizations/audit.html:11
+msgid "Action"
+msgstr "الإجراء"
+
+#: templates/organizations/audit.html:11
+msgid "Target"
+msgstr "الهدف"
+
+#: templates/organizations/audit.html:16
+msgid "No activity yet."
+msgstr "لا نشاط بعد."
+
+#: templates/organizations/create.html:4
+msgid "Create a workspace"
+msgstr "إنشاء مساحة عمل"
+
+#: templates/organizations/create.html:9
+msgid "Create your company workspace"
+msgstr "أنشئ مساحة عمل لشركتك"
+
+#: templates/organizations/create.html:10
+msgid ""
+"A workspace holds your domains, findings, team and reports. You will be its "
+"owner."
+msgstr "تضم المساحة نطاقاتك وملاحظاتك وفريقك وتقاريرك. ستكون مالكها."
+
+#: templates/organizations/create.html:14
+msgid "Create workspace"
+msgstr "إنشاء المساحة"
+
+#: templates/organizations/delete.html:4 templates/organizations/delete.html:7
+#: templates/organizations/settings.html:19
+#: templates/organizations/settings.html:21
+msgid "Delete workspace"
+msgstr "حذف المساحة"
+
+#: templates/organizations/delete.html:8
+#, python-format
+msgid ""
+"This permanently deletes <strong>%(name)s</strong> and everything in it. It "
+"cannot be undone."
+msgstr "سيُحذف <strong>%(name)s</strong> وكل ما فيه نهائيًا. لا يمكن التراجع."
+
+#: templates/organizations/delete.html:12
+msgid "Delete permanently"
+msgstr "حذف نهائي"
+
+#: templates/organizations/index.html:4 templates/organizations/index.html:8
+#: templates/partials/_app_nav.html:38
+msgid "Team"
+msgstr "الفريق"
+
+#: templates/organizations/index.html:9
+#, python-format
+msgid "%(used)s of %(limit)s seats used"
+msgstr "مستخدم %(used)s من %(limit)s مقاعد"
+
+#: templates/organizations/index.html:14
+msgid "Members"
+msgstr "الأعضاء"
+
+#: templates/organizations/index.html:15
+msgid "Member"
+msgstr "العضو"
+
+#: templates/organizations/index.html:15 templates/organizations/index.html:24
+msgid "Role"
+msgstr "الدور"
+
+#: templates/organizations/index.html:15
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: templates/organizations/index.html:35
+msgid "Remove"
+msgstr "إزالة"
+
+#: templates/organizations/index.html:49
+msgid "Invite a colleague"
+msgstr "ادعُ زميلًا"
+
+#: templates/organizations/index.html:54
+msgid "Send invitation"
+msgstr "إرسال الدعوة"
+
+#: templates/organizations/index.html:57
+msgid ""
+"Your plan's seats are all used. Remove a member or upgrade to invite more "
+"people."
+msgstr "استُخدمت كل مقاعد باقتك. أزل عضوًا أو رقِّ الباقة لدعوة المزيد."
+
+#: templates/organizations/index.html:57
+msgid "See plans"
+msgstr "عرض الباقات"
+
+#: templates/organizations/index.html:62
+msgid "Pending invitations"
+msgstr "الدعوات المعلّقة"
+
+#: templates/organizations/index.html:68
+msgid "Revoke"
+msgstr "إلغاء"
+
+#: templates/organizations/index.html:71
+msgid "Invitation link"
+msgstr "رابط الدعوة"
+
+#: templates/organizations/index.html:76
+msgid "No pending invitations."
+msgstr "لا دعوات معلّقة."
+
+#: templates/organizations/settings.html:4
+#: templates/organizations/settings.html:7 templates/partials/_app_nav.html:41
+msgid "Workspace settings"
+msgstr "إعدادات المساحة"
+
+#: templates/organizations/settings.html:13
+msgid ""
+"AI explanations send only the generic control name, severity and reason. "
+"Domain names, emails, invoices and personal data are never sent. Spending is"
+" capped for the whole pilot."
+msgstr ""
+"شروحات الذكاء الاصطناعي ترسل فقط اسم الضابط العام وخطورته وسببه. لا تُرسل "
+"أسماء النطاقات أو الرسائل أو الفواتير أو البيانات الشخصية أبدًا. الإنفاق "
+"محدود بسقف للتجربة كلها."
+
+#: templates/organizations/settings.html:20
+msgid ""
+"This permanently deletes domains, findings, reports, reviews and connections"
+" for this workspace."
+msgstr ""
+"يحذف هذا نهائيًا النطاقات والملاحظات والتقارير والمراجعات والروابط لهذه "
+"المساحة."
+
+#: templates/partials/_app_nav.html:15
+msgid "Switch"
+msgstr "انتقال"
+
+#: templates/partials/_app_nav.html:22
+msgid "Demo, sample data"
+msgstr "عرض تجريبي، بيانات تجريبية"
+
+#: templates/partials/_app_nav.html:35
+msgid "unread"
+msgstr "غير مقروءة"
+
+#: templates/partials/_app_nav.html:44
+msgid "My account"
+msgstr "حسابي"
+
+#: templates/partials/_app_nav.html:46
+msgid "Create another workspace"
+msgstr "إنشاء مساحة أخرى"
+
+#: templates/partials/_navbar.html:3
+msgid "Main"
+msgstr "الرئيسية"
+
+#: templates/partials/_navbar.html:9
+msgid "Toggle navigation"
+msgstr "إظهار القائمة"
+
+#: templates/partials/_navbar.html:33
+msgid "Dark theme"
+msgstr "الوضع الداكن"
+
+#: templates/partials/_navbar.html:34
+msgid "Light theme"
+msgstr "الوضع الفاتح"
+
+#: templates/partials/_navbar.html:40
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#: templates/partials/_navbar.html:43 templates/registration/login.html:4
+#: templates/registration/login.html:7 templates/registration/login.html:12
+#: templates/registration/password_reset_complete.html:9
+#: templates/registration/signup.html:15
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+#: templates/partials/_pagination.html:3
+msgid "Pages"
+msgstr "الصفحات"
+
+#: templates/partials/_pagination.html:5
+msgid "Previous"
+msgstr "السابق"
+
+#: templates/partials/_pagination.html:6
+#, python-format
+msgid "Page %(n)s of %(total)s"
+msgstr "صفحة %(n)s من %(total)s"
+
+#: templates/partials/_pagination.html:7
+msgid "Next"
+msgstr "التالي"
+
+#: templates/partials/_plan_card.html:4
+msgid "Current"
+msgstr "الحالية"
+
+#: templates/partials/_plan_card.html:6
+#, python-format
+msgid "<bdi>%(price)s</bdi> SAR / month"
+msgstr "<bdi>%(price)s</bdi> ريال / شهريًا"
+
+#: templates/partials/_plan_card.html:9
+#, python-format
+msgid "<bdi>%(domains)s</bdi> domains · <bdi>%(members)s</bdi> members"
+msgstr "<bdi>%(domains)s</bdi> نطاقات · <bdi>%(members)s</bdi> أعضاء"
+
+#: templates/partials/_plan_card.html:21
+msgid "Choose this plan"
+msgstr "اختر هذه الباقة"
+
+#: templates/partials/_plan_card.html:23
+msgid "Online payment is not configured on this server yet."
+msgstr "الدفع الإلكتروني غير مهيأ على هذا الخادم بعد."
+
+#: templates/partials/_plan_card.html:27
+msgid "See billing"
+msgstr "عرض الفوترة"
+
+#: templates/partials/_plan_card.html:29
+msgid "Start free, upgrade later"
+msgstr "ابدأ مجانًا ورقِّ لاحقًا"
+
+#: templates/registration/locked_out.html:4
+msgid "Too many attempts"
+msgstr "محاولات كثيرة"
+
+#: templates/registration/locked_out.html:7
+msgid "Too many sign-in attempts"
+msgstr "محاولات تسجيل دخول كثيرة"
+
+#: templates/registration/locked_out.html:8
+msgid ""
+"For your security, sign-in is paused for this account from this network for "
+"15 minutes. You can also reset your password."
+msgstr ""
+"حفاظًا على أمانك، أُوقف تسجيل الدخول لهذا الحساب من هذه الشبكة 15 دقيقة. "
+"يمكنك أيضًا إعادة تعيين كلمة المرور."
+
+#: templates/registration/locked_out.html:9
+#: templates/registration/password_reset_form.html:4
+#: templates/registration/password_reset_form.html:7
+msgid "Reset password"
+msgstr "إعادة تعيين كلمة المرور"
+
+#: templates/registration/login.html:15
+msgid "Forgot your password?"
+msgstr "نسيت كلمة المرور؟"
+
+#: templates/registration/login.html:16
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+#: templates/registration/password_change_done.html:4
+#: templates/registration/password_change_done.html:7
+#: templates/registration/password_reset_complete.html:4
+#: templates/registration/password_reset_complete.html:7
+msgid "Password updated"
+msgstr "تم تحديث كلمة المرور"
+
+#: templates/registration/password_change_done.html:8
+msgid "Back to settings"
+msgstr "العودة إلى الإعدادات"
+
+#: templates/registration/password_change_form.html:11
+#: templates/registration/password_reset_confirm.html:12
+msgid "Save password"
+msgstr "حفظ كلمة المرور"
+
+#: templates/registration/password_reset_complete.html:8
+msgid "You can now sign in with your new password."
+msgstr "يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة."
+
+#: templates/registration/password_reset_confirm.html:4
+#: templates/registration/password_reset_confirm.html:7
+msgid "Choose a new password"
+msgstr "اختر كلمة مرور جديدة"
+
+#: templates/registration/password_reset_confirm.html:15
+msgid "This reset link is invalid or has expired."
+msgstr "رابط إعادة التعيين غير صالح أو منتهي."
+
+#: templates/registration/password_reset_confirm.html:16
+msgid "Request a new link"
+msgstr "اطلب رابطًا جديدًا"
+
+#: templates/registration/password_reset_done.html:4
+#: templates/registration/password_reset_done.html:7
+msgid "Check your email"
+msgstr "تفقد بريدك"
+
+#: templates/registration/password_reset_done.html:8
+msgid ""
+"If an account matches that address, a reset link is on its way. The link "
+"expires soon, so use it promptly."
+msgstr ""
+"إذا كان هناك حساب بهذا العنوان، فرابط إعادة التعيين في الطريق. ينتهي الرابط "
+"قريبًا فاستخدمه سريعًا."
+
+#: templates/registration/password_reset_email.txt:1
+#, python-format
+msgid "A password reset was requested for your HISN account on %(site_name)s."
+msgstr "طُلبت إعادة تعيين كلمة المرور لحسابك في حصن على %(site_name)s."
+
+#: templates/registration/password_reset_email.txt:3
+msgid "Open this link to choose a new password:"
+msgstr "افتح هذا الرابط لاختيار كلمة مرور جديدة:"
+
+#: templates/registration/password_reset_email.txt:6
+msgid ""
+"If you did not ask for this, you can ignore this email. Your password will "
+"not change."
+msgstr "إذا لم تطلب ذلك يمكنك تجاهل هذه الرسالة. لن تتغير كلمة المرور."
+
+#: templates/registration/password_reset_form.html:8
+msgid "Enter your email. If an account exists, we will send a reset link."
+msgstr "أدخل بريدك. إذا وُجد حساب سنرسل رابط إعادة التعيين."
+
+#: templates/registration/password_reset_form.html:12
+msgid "Send reset link"
+msgstr "أرسل رابط إعادة التعيين"
+
+#: templates/registration/password_reset_subject.txt:1
+msgid "Reset your HISN password"
+msgstr "إعادة تعيين كلمة مرور حصن"
+
+#: templates/registration/signup.html:8
+msgid "No card needed. You can upgrade later."
+msgstr "لا حاجة لبطاقة. يمكنك الترقية لاحقًا."
+
+#: templates/registration/signup.html:12
+msgid "Create account"
+msgstr "إنشاء الحساب"
+
+#: templates/registration/signup.html:15
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+#: templates/reports/_body.html:3
+msgid "Summary for management"
+msgstr "ملخص للإدارة"
+
+#: templates/reports/_body.html:4
+#, python-format
+msgid "Prepared for %(org)s on %(when)s."
+msgstr "أُعدّ لـ %(org)s في %(when)s."
+
+#: templates/reports/_body.html:5
+#, python-format
+msgid "Evidence collected between %(a)s and %(b)s."
+msgstr "جُمعت الأدلة بين %(a)s و%(b)s."
+
+#: templates/reports/_body.html:6
+msgid "Demo report built from sample data"
+msgstr "تقرير تجريبي مبني على بيانات تجريبية"
+
+#: templates/reports/_body.html:8
+#, python-format
+msgid "%(n)s open issue"
+msgid_plural "%(n)s open issues"
+msgstr[0] "لا مشكلات مفتوحة"
+msgstr[1] "مشكلة مفتوحة واحدة"
+msgstr[2] "مشكلتان مفتوحتان"
+msgstr[3] "%(n)s مشكلات مفتوحة"
+msgstr[4] "%(n)s مشكلة مفتوحة"
+msgstr[5] "%(n)s مشكلة مفتوحة"
+
+#: templates/reports/_body.html:9
+#, python-format
+msgid "%(n)s issue verified fixed in the last 30 days"
+msgid_plural "%(n)s issues verified fixed in the last 30 days"
+msgstr[0] "لا مشكلات موثّقة المعالجة خلال 30 يومًا"
+msgstr[1] "مشكلة واحدة موثّقة المعالجة خلال 30 يومًا"
+msgstr[2] "مشكلتان موثّقتا المعالجة خلال 30 يومًا"
+msgstr[3] "%(n)s مشكلات موثّقة المعالجة خلال 30 يومًا"
+msgstr[4] "%(n)s مشكلة موثّقة المعالجة خلال 30 يومًا"
+msgstr[5] "%(n)s مشكلة موثّقة المعالجة خلال 30 يومًا"
+
+#: templates/reports/_body.html:10
+#, python-format
+msgid "%(n)s accepted risk"
+msgid_plural "%(n)s accepted risks"
+msgstr[0] "لا مخاطر مقبولة"
+msgstr[1] "مخاطرة مقبولة واحدة"
+msgstr[2] "مخاطرتان مقبولتان"
+msgstr[3] "%(n)s مخاطر مقبولة"
+msgstr[4] "%(n)s مخاطرة مقبولة"
+msgstr[5] "%(n)s مخاطرة مقبولة"
+
+#: templates/reports/_body.html:11
+#, python-format
+msgid ""
+"%(total)s messages reviewed in 30 days, %(suspicious)s suspicious, "
+"%(escalated)s escalated"
+msgstr ""
+"رُوجعت %(total)s رسائل خلال 30 يومًا، منها %(suspicious)s مشبوهة "
+"و%(escalated)s مصعّدة"
+
+#: templates/reports/_body.html:15
+msgid "Last check"
+msgstr "آخر فحص"
+
+#: templates/reports/_body.html:18 templates/reports/_body.html:23
+msgid "sample"
+msgstr "تجريبي"
+
+#: templates/reports/_body.html:18
+msgid "withheld"
+msgstr "محجوبة"
+
+#: templates/reports/_body.html:23
+msgid "stale"
+msgstr "قديمة"
+
+#: templates/reports/_body.html:23
+msgid "Secure Score reported by Microsoft"
+msgstr "Secure Score كما تفيد مايكروسوفت"
+
+#: templates/reports/_body.html:28
+msgid "Open issues, most urgent first"
+msgstr "المشكلات المفتوحة، الأكثر إلحاحًا أولًا"
+
+#: templates/reports/_body.html:34
+msgid "Fix:"
+msgstr "الإصلاح:"
+
+#: templates/reports/_body.html:37
+msgid "No open issues."
+msgstr "لا مشكلات مفتوحة."
+
+#: templates/reports/_body.html:42
+msgid "Verified fixes"
+msgstr "الإصلاحات الموثّقة"
+
+#: templates/reports/_body.html:46
+msgid "Before:"
+msgstr "قبل:"
+
+#: templates/reports/_body.html:46
+msgid "After:"
+msgstr "بعد:"
+
+#: templates/reports/_body.html:49
+msgid "No verified fixes in the last 30 days."
+msgstr "لا إصلاحات موثّقة خلال آخر 30 يومًا."
+
+#: templates/reports/_body.html:52
+msgid "Accepted risks"
+msgstr "المخاطر المقبولة"
+
+#: templates/reports/_body.html:58
+msgid "Technical appendix"
+msgstr "الملحق التقني"
+
+#: templates/reports/_body.html:64
+#, python-format
+msgid "score method %(v)s"
+msgstr "طريقة الاحتساب %(v)s"
+
+#: templates/reports/_body.html:76
+msgid "Limitations"
+msgstr "حدود التقييم"
+
+#: templates/reports/detail.html:14
+msgid "Download PDF"
+msgstr "تنزيل PDF"
+
+#: templates/reports/detail.html:15
+msgid "Print"
+msgstr "طباعة"
+
+#: templates/reports/index.html:9
+msgid "Create report now"
+msgstr "أنشئ تقريرًا الآن"
+
+#: templates/reports/index.html:11
+msgid ""
+"A report is a snapshot of the evidence at the time it was created. It does "
+"not change later."
+msgstr "التقرير لقطة للأدلة وقت إنشائه، ولا يتغير لاحقًا."
+
+#: templates/reports/index.html:23
+msgid "No reports yet"
+msgstr "لا تقارير بعد"
+
+#: templates/reports/index.html:24
+msgid ""
+"Create a report for management with the current score, open issues and what "
+"was fixed."
+msgstr "أنشئ تقريرًا للإدارة بالدرجة الحالية والمشكلات المفتوحة وما أُصلح."
+
+#: templates/reports/pdf.html:26
+msgid "HISN security follow-up report"
+msgstr "تقرير المتابعة الأمنية من حصن"
+
+#: templates/reviews/create.html:4 templates/reviews/create.html:8
+#: templates/reviews/index.html:9
+msgid "Review a message"
+msgstr "مراجعة رسالة"
+
+#: templates/reviews/create.html:9
+#, python-format
+msgid "%(n)s review left this month."
+msgid_plural "%(n)s reviews left this month."
+msgstr[0] "لا مراجعات متبقية هذا الشهر."
+msgstr[1] "مراجعة واحدة متبقية هذا الشهر."
+msgstr[2] "مراجعتان متبقيتان هذا الشهر."
+msgstr[3] "%(n)s مراجعات متبقية هذا الشهر."
+msgstr[4] "%(n)s مراجعة متبقية هذا الشهر."
+msgstr[5] "%(n)s مراجعة متبقية هذا الشهر."
+
+#: templates/reviews/create.html:10
+msgid ""
+"HISN does not open links or attachments. The message is analysed in memory "
+"with fixed rules and is not saved. Only the result and the signals are kept."
+msgstr ""
+"لا يفتح حصن الروابط أو المرفقات. تُحلَّل الرسالة في الذاكرة بقواعد ثابتة ولا"
+" تُحفظ. تُحفظ النتيجة والعلامات فقط."
+
+#: templates/reviews/create.html:14
+msgid "Analyse"
+msgstr "تحليل"
+
+#: templates/reviews/detail.html:21
+msgid "Do not pay or change bank details yet"
+msgstr "لا تدفع ولا تغيّر البيانات البنكية الآن"
+
+#: templates/reviews/detail.html:22
+msgid ""
+"Confirm the request with the supplier using a phone number or contact you "
+"already had, not one in this message. Record how you confirmed it below."
+msgstr ""
+"تأكد من الطلب مع المورد عبر رقم هاتف أو جهة اتصال لديك مسبقًا، لا من هذه "
+"الرسالة. سجّل طريقة التأكد أدناه."
+
+#: templates/reviews/detail.html:25
+msgid ""
+"The rules found no warning signs. That does not prove the message is safe."
+msgstr "لم تجد القواعد علامات تحذير. هذا لا يثبت أن الرسالة آمنة."
+
+#: templates/reviews/detail.html:30
+msgid "Warning signs found"
+msgstr "علامات التحذير المكتشفة"
+
+#: templates/reviews/detail.html:35
+msgid "None."
+msgstr "لا شيء."
+
+#: templates/reviews/detail.html:38
+msgid "What HISN could not check"
+msgstr "ما لم يستطع حصن فحصه"
+
+#: templates/reviews/detail.html:51
+msgid "Independent verification"
+msgstr "التحقق المستقل"
+
+#: templates/reviews/detail.html:61
+msgid "Record an independent check"
+msgstr "سجّل تحققًا مستقلًا"
+
+#: templates/reviews/detail.html:65
+msgid "Close or escalate"
+msgstr "إغلاق أو تصعيد"
+
+#: templates/reviews/detail.html:71
+msgid "Escalate to owners"
+msgstr "تصعيد إلى المالكين"
+
+#: templates/reviews/index.html:11
+#, python-format
+msgid "%(left)s of %(limit)s reviews left this month."
+msgstr "متبقٍ %(left)s من %(limit)s مراجعات هذا الشهر."
+
+#: templates/reviews/index.html:11
+msgid ""
+"Check suspicious emails and payment instructions before acting. The original"
+" text is never stored."
+msgstr ""
+"افحص الرسائل وتعليمات الدفع المشبوهة قبل التصرف. لا يُحفظ النص الأصلي أبدًا."
+
+#: templates/reviews/index.html:17
+msgid "Still open"
+msgstr "ما زالت مفتوحة"
+
+#: templates/reviews/index.html:27
+msgid "Reference"
+msgstr "المرجع"
+
+#: templates/reviews/index.html:43
+msgid "No reviews yet"
+msgstr "لا مراجعات بعد"
+
+#: templates/reviews/index.html:44
+msgid ""
+"Paste a suspicious email or invoice instruction to get a rule-based check "
+"and a verification checklist."
+msgstr ""
+"الصق بريدًا أو تعليمات فاتورة مشبوهة لتحصل على فحص قائم على القواعد وقائمة "
+"تحقق."
+
+# HISN 2.0 Phase 0 and 0.5
+msgid "1 domain"
+msgstr "نطاق واحد"
+
+msgid "10 domains, 10 members"
+msgstr "10 نطاقات و10 أعضاء"
+
+msgid "3 domains, 3 members"
+msgstr "3 نطاقات و3 أعضاء"
+
+#, python-format
+msgid "<bdi>%(n)s</bdi> past due"
+msgstr "<bdi>%(n)s</bdi> تجاوز الموعد"
+
+msgid "A Platform Admin can add you to a group."
+msgstr "يمكن لمدير المنصة إضافتك إلى مجموعة."
+
+msgid "A plain report of what attackers can see from outside."
+msgstr "تقرير واضح بما يراه المهاجمون من الخارج."
+
+msgid "Action, e.g. queue."
+msgstr "الإجراء، مثل queue."
+
+#, python-format
+msgid ""
+"Add <bdi dir=\"ltr\">%(name)s</bdi> and prove you own it to start the first "
+"scan."
+msgstr "أضف <bdi dir=\"ltr\">%(name)s</bdi> وأثبت ملكيتك له لبدء أول فحص."
+
+msgid "Add your domain"
+msgstr "أضف نطاقك"
+
+msgid "Agent"
+msgstr "موظف"
+
+msgid "An account with this email already exists. Sign in instead."
+msgstr "يوجد حساب بهذا البريد. سجّل الدخول بدلًا من ذلك."
+
+msgid "Arabic first"
+msgstr "العربية أولًا"
+
+msgid "Are you a cybersecurity consultant?"
+msgstr "هل أنت مستشار في الأمن السيبراني؟"
+
+msgid "Assign to"
+msgstr "إسناد إلى"
+
+msgid "Audit"
+msgstr "السجل"
+
+msgid "Breach alerts"
+msgstr "تنبيهات التسريبات"
+
+msgid "Buttons"
+msgstr "الأزرار"
+
+msgid "Can I cancel?"
+msgstr "هل يمكنني الإلغاء؟"
+
+msgid "Can't scan?"
+msgstr "لا يمكنك المسح؟"
+
+msgid ""
+"Check your website and email, fix the gaps, and hire an expert when you need"
+" one."
+msgstr "افحص موقعك وبريدك، وأغلق الثغرات، واستعن بخبير عند الحاجة."
+
+msgid "Choice cards"
+msgstr "بطاقات الاختيار"
+
+#, python-format
+msgid "Choose %(name)s"
+msgstr "اختر %(name)s"
+
+msgid "Choose how you will use HISN."
+msgstr "اختر طريقة استخدامك لحصن."
+
+msgid "Clear steps for each problem, then a recheck that proves it is fixed."
+msgstr "خطوات واضحة لكل مشكلة، ثم إعادة فحص تثبت أنها أُصلحت."
+
+msgid "Code"
+msgstr "الرمز"
+
+msgid "Colors"
+msgstr "الألوان"
+
+msgid ""
+"Companies can send you tickets after the HISN team reviews your profile."
+msgstr "يمكن للشركات إرسال الطلبات إليك بعد أن يراجع فريق حصن ملفك."
+
+msgid "Companies that want full protection"
+msgstr "للشركات التي تريد حماية كاملة"
+
+msgid "Company"
+msgstr "شركة"
+
+msgid "Company confirmation deadline after resolved (days)"
+msgstr "مهلة تأكيد الشركة بعد الحل (بالأيام)"
+
+msgid "Company name"
+msgstr "اسم الشركة"
+
+msgid "Compare all features"
+msgstr "قارن كل المزايا"
+
+msgid "Complete your profile"
+msgstr "أكمل ملفك"
+
+msgid "Consultant"
+msgstr "مستشار"
+
+msgid "Consultant reply deadline after payment (hours)"
+msgstr "مهلة رد المستشار بعد الدفع (بالساعات)"
+
+msgid "Consultant verification"
+msgstr "التحقق من المستشارين"
+
+msgid "Create your account"
+msgstr "أنشئ حسابك"
+
+msgid ""
+"Create your account first. You will complete your profile next, and the HISN"
+" team reviews it before companies can see you."
+msgstr "أنشئ حسابك أولًا، ثم أكمل ملفك. يراجعه فريق حصن قبل أن يظهر للشركات."
+
+msgid "Customer service"
+msgstr "خدمة العملاء"
+
+msgid ""
+"Cybersecurity consultants who apply to HISN. They appear only after the HISN"
+" team reviews them."
+msgstr ""
+"مستشارون في الأمن السيبراني يتقدّمون إلى حصن، ولا يظهرون إلا بعد مراجعة فريق"
+" حصن لهم."
+
+msgid "Daily checks and email alerts"
+msgstr "فحص يومي وتنبيهات بالبريد"
+
+msgid "Dashboard"
+msgstr "لوحة المتابعة"
+
+msgid "Deactivate"
+msgstr "إيقاف"
+
+#, python-format
+msgid "Deactivate %(name)s?"
+msgstr "إيقاف حساب %(name)s؟"
+
+msgid "Deactivate staff"
+msgstr "إيقاف موظف"
+
+msgid "Deactivated"
+msgstr "موقوف"
+
+msgid "Destructive action"
+msgstr "إجراء حذف"
+
+msgid "Do I need a card to start?"
+msgstr "هل أحتاج بطاقة للبدء؟"
+
+msgid "Does HISN change anything on my servers?"
+msgstr "هل يغيّر حصن أي شيء في خوادمي؟"
+
+msgid "Done"
+msgstr "مكتمل"
+
+msgid "Each code works once if you lose your phone. They are shown only now."
+msgstr "كل رمز يعمل مرة واحدة إذا فقدت هاتفك. لن تظهر الرموز إلا الآن."
+
+msgid "Email can be faked (no DMARC)"
+msgstr "يمكن انتحال بريدك (لا يوجد DMARC)"
+
+msgid "Email monitor and flag"
+msgstr "مراقبة البريد ووسم المشبوه"
+
+msgid "Email protection"
+msgstr "حماية البريد"
+
+msgid "Email protection: monitor and flag"
+msgstr "حماية البريد: مراقبة ووسم"
+
+msgid "Email protection: quarantine and block"
+msgstr "حماية البريد: عزل وحظر"
+
+msgid "Enter a value and a reason."
+msgstr "أدخل قيمة وسببًا."
+
+msgid "Enter a value inside the allowed range."
+msgstr "أدخل قيمة ضمن النطاق المسموح."
+
+msgid "Enter your code"
+msgstr "أدخل الرمز"
+
+msgid "Enter your company name."
+msgstr "أدخل اسم شركتك."
+
+msgid "Enter your full name."
+msgstr "أدخل اسمك الكامل."
+
+msgid ""
+"Example report: the score rises from 42 to 86 as two problems are fixed."
+msgstr "مثال لتقرير: ترتفع الدرجة من 42 إلى 86 بعد إصلاح مشكلتين."
+
+msgid "Experts"
+msgstr "الخبراء"
+
+msgid "Feature"
+msgstr "الميزة"
+
+msgid "Features"
+msgstr "المزايا"
+
+msgid "Find your security gaps."
+msgstr "اعرف ثغراتك."
+
+msgid "Find your security gaps. Close them with confidence."
+msgstr "اعرف ثغراتك، وأغلقها بثقة."
+
+msgid "Finish upgrade"
+msgstr "أكمل الترقية"
+
+msgid "Fix and verify"
+msgstr "أصلح وتحقّق"
+
+msgid "Fix tracking and recheck"
+msgstr "متابعة الإصلاح وإعادة الفحص"
+
+msgid "Fix what we find"
+msgstr "أصلح ما نجده"
+
+msgid "Fixed"
+msgstr "أُصلح"
+
+msgid "Fixed this month"
+msgstr "أُصلح هذا الشهر"
+
+msgid "For my company"
+msgstr "لشركتي"
+
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+msgid "Group"
+msgstr "المجموعة"
+
+msgid "Groups"
+msgstr "المجموعات"
+
+msgid ""
+"HISN checks your website and email, shows what to fix in plain words, and "
+"finds you an expert."
+msgstr ""
+"يفحص حصن موقعك وبريدك، ويوضّح لك ما يجب إصلاحه بكلمات بسيطة، ويوفّر لك "
+"خبيرًا."
+
+msgid "HISN review"
+msgstr "مراجعة حصن"
+
+msgid "Hire a reviewed consultant when you want someone to do it for you."
+msgstr "استعن بمستشار معتمد إذا أردت من ينفّذ عنك."
+
+msgid "Hire a verified expert"
+msgstr "استعن بخبير موثّق"
+
+msgid "I saved them"
+msgstr "حفظتها"
+
+msgid "I'm a consultant"
+msgstr "أنا مستشار"
+
+msgid "Icons"
+msgstr "الأيقونات"
+
+msgid "In progress"
+msgstr "قيد العمل"
+
+msgid "Included"
+msgstr "مشمولة"
+
+msgid "Invitation sent."
+msgstr "أُرسلت الدعوة."
+
+msgid "Invite staff"
+msgstr "دعوة موظف"
+
+msgid "Item"
+msgstr "العنصر"
+
+msgid "Join as an expert"
+msgstr "انضم كخبير"
+
+msgid "Join the HISN team"
+msgstr "انضم إلى فريق حصن"
+
+msgid "Keep active"
+msgstr "إبقاء الحساب"
+
+msgid "Level"
+msgstr "المستوى"
+
+msgid "Link"
+msgstr "رابط"
+
+msgid "Loading placeholder"
+msgstr "عنصر التحميل"
+
+msgid "Locked feature"
+msgstr "ميزة مقفلة"
+
+msgid "Login page without HTTPS redirect"
+msgstr "صفحة الدخول بلا تحويل إلى HTTPS"
+
+msgid "Lookalike domain watch"
+msgstr "رصد النطاقات المشابهة"
+
+msgid "Menu"
+msgstr "القائمة"
+
+msgid "Message reviews per month"
+msgstr "مراجعات الرسائل شهريًا"
+
+msgid "Microsoft 365 and Telegram"
+msgstr "Microsoft 365 وتيليجرام"
+
+msgid "Moderation"
+msgstr "الإشراف على المحتوى"
+
+msgid ""
+"Monthly prices in Saudi riyals. Start free, upgrade when you need more."
+msgstr "الأسعار شهرية بالريال السعودي. ابدأ مجانًا ورقِّ خطتك عند الحاجة."
+
+msgid "More"
+msgstr "المزيد"
+
+msgid "Most popular"
+msgstr "الأكثر طلبًا"
+
+msgid "Name"
+msgstr "الاسم"
+
+msgid "New items appear here, oldest first."
+msgstr "تظهر العناصر الجديدة هنا، الأقدم أولًا."
+
+msgid "No card needed"
+msgstr "بلا بطاقة"
+
+msgid "No notes yet."
+msgstr "لا ملاحظات بعد."
+
+msgid ""
+"No. Checks are read-only. HISN only looks at what is public, after you prove"
+" you own the domain."
+msgstr ""
+"لا. الفحوص للقراءة فقط، ولا ينظر حصن إلا إلى ما هو علني بعد أن تثبت ملكيتك "
+"للنطاق."
+
+msgid ""
+"No. The Free plan needs no card. You pay only when you choose a paid plan."
+msgstr ""
+"لا. الخطة المجانية لا تحتاج بطاقة، ولا تدفع إلا عند اختيار خطة مدفوعة."
+
+msgid "Not in your plan"
+msgstr "غير مشمول في خطتك"
+
+msgid "Not included"
+msgstr "غير مشمولة"
+
+msgid "Notes"
+msgstr "الملاحظات"
+
+msgid "Nothing here."
+msgstr "لا شيء هنا."
+
+msgid ""
+"Offer your cybersecurity services to companies on HISN after a short review."
+msgstr "قدّم خدماتك في الأمن السيبراني للشركات عبر حصن بعد مراجعة قصيرة."
+
+msgid "Old TLS version allowed"
+msgstr "إصدار TLS قديم مسموح"
+
+msgid "Only mine"
+msgstr "المسندة إليّ فقط"
+
+msgid "Open findings"
+msgstr "الملاحظات المفتوحة"
+
+msgid "Open invitations"
+msgstr "الدعوات المفتوحة"
+
+#, python-format
+msgid ""
+"Open this link to set your password and two-factor sign-in. It expires in "
+"%(hours)s hours and works once:"
+msgstr ""
+"افتح هذا الرابط لتعيين كلمة المرور والتحقق بخطوتين. تنتهي صلاحيته بعد "
+"%(hours)s ساعة ويعمل مرة واحدة:"
+
+msgid "Open tickets that need a reply"
+msgstr "الطلبات المفتوحة التي تنتظر ردك"
+
+msgid "Password"
+msgstr "كلمة المرور"
+
+msgid "Past due"
+msgstr "تجاوز الموعد"
+
+msgid "Phishing simulation and training"
+msgstr "محاكاة التصيّد والتدريب"
+
+msgid "Plan"
+msgstr "الخطة"
+
+msgid "Plan comparison"
+msgstr "مقارنة الخطط"
+
+msgid "Plans"
+msgstr "الخطط"
+
+msgid "Platform Admin"
+msgstr "مدير المنصة"
+
+msgid "Platform commission (%)"
+msgstr "عمولة المنصة (%)"
+
+msgid "Platform settings"
+msgstr "إعدادات المنصة"
+
+msgid "Platform staff"
+msgstr "فريق المنصة"
+
+msgid "Primary action"
+msgstr "إجراء رئيسي"
+
+msgid "Progress"
+msgstr "التقدّم"
+
+msgid "Prove you own it"
+msgstr "أثبت ملكيتك"
+
+msgid "Quarantine and block phishing"
+msgstr "عزل رسائل التصيّد وحظرها"
+
+msgid "Questions"
+msgstr "أسئلة شائعة"
+
+msgid "Quiet action"
+msgstr "إجراء ثانوي"
+
+msgid "Read-only by default"
+msgstr "قراءة فقط افتراضيًا"
+
+msgid "Reason (optional)"
+msgstr "السبب (اختياري)"
+
+msgid "Refunds above this need a Platform Admin (SAR)"
+msgstr "الاسترداد فوق هذا المبلغ يحتاج مدير المنصة (ريال)"
+
+msgid "Remove group"
+msgstr "إزالة المجموعة"
+
+msgid "Report-phish button"
+msgstr "زر الإبلاغ عن التصيّد"
+
+msgid "Save group"
+msgstr "حفظ المجموعة"
+
+msgid "Save your recovery codes"
+msgstr "احفظ رموز الاسترداد"
+
+msgid "Scan my site"
+msgstr "افحص موقعي"
+
+msgid ""
+"Scan this code with an authenticator app, then enter the 6-digit code it "
+"shows."
+msgstr "امسح هذا الرمز بتطبيق المصادقة، ثم أدخل الرمز المكوّن من 6 أرقام."
+
+msgid "Secondary action"
+msgstr "إجراء إضافي"
+
+msgid "See the demo"
+msgstr "شاهد العرض التجريبي"
+
+msgid "Set up two-factor sign-in"
+msgstr "فعّل التحقق بخطوتين"
+
+msgid "Setting saved."
+msgstr "حُفظ الإعداد."
+
+msgid "Show"
+msgstr "إظهار"
+
+msgid "Sign out first"
+msgstr "سجّل الخروج أولًا"
+
+msgid "Small teams that want daily watch"
+msgstr "للفرق الصغيرة التي تريد متابعة يومية"
+
+msgid "Someone else already took this item."
+msgstr "استلم شخص آخر هذا العنصر."
+
+msgid "Spot phishing and fake invoices before your team acts on them."
+msgstr "اكتشف التصيّد والفواتير المزيّفة قبل أن يتعامل معها فريقك."
+
+msgid "Staff"
+msgstr "الفريق"
+
+msgid "Staff account deactivated."
+msgstr "أُوقف حساب الموظف."
+
+msgid "Staff audit log"
+msgstr "سجل نشاط الفريق"
+
+msgid "Staff console"
+msgstr "لوحة الفريق"
+
+msgid "Staff dashboard"
+msgstr "لوحة متابعة الفريق"
+
+msgid "Start with one domain, free."
+msgstr "ابدأ بنطاق واحد مجانًا."
+
+msgid "Stat"
+msgstr "رقم"
+
+msgid "Steps"
+msgstr "الخطوات"
+
+msgid "Style guide"
+msgstr "دليل التصميم"
+
+msgid "Take it"
+msgstr "استلمه"
+
+msgid "Team Lead"
+msgstr "قائد الفريق"
+
+msgid "Team members"
+msgstr "أعضاء الفريق"
+
+msgid "That code did not work. Check the time on your phone and try again."
+msgstr "لم يعمل الرمز. تأكد من ضبط الوقت في هاتفك وحاول مرة أخرى."
+
+msgid ""
+"The invitation is invalid, used or expired. Ask a Platform Admin for a new "
+"one."
+msgstr ""
+"الدعوة غير صالحة أو مستخدمة أو منتهية. اطلب دعوة جديدة من مدير المنصة."
+
+msgid ""
+"The invitation was created, but the email could not be sent. Revoke it and "
+"invite again later."
+msgstr "أُنشئت الدعوة لكن تعذّر إرسال البريد. ألغِها وأعد الدعوة لاحقًا."
+
+msgid "The profile form opens soon. We will email you when it is ready."
+msgstr "نموذج الملف متاح قريبًا، وسنراسلك عند جاهزيته."
+
+msgid ""
+"They are signed out at once and cannot sign in again. Their history stays."
+msgstr "سيُسجَّل خروجه فورًا ولن يتمكن من الدخول مجددًا، ويبقى سجله محفوظًا."
+
+msgid "This action was refused."
+msgstr "رُفض هذا الإجراء."
+
+msgid "This email already belongs to a customer or consultant account."
+msgstr "هذا البريد مرتبط بحساب عميل أو مستشار."
+
+msgid "This email already has an open invitation."
+msgstr "يوجد دعوة مفتوحة لهذا البريد."
+
+msgid "This invitation link is invalid or has expired."
+msgstr "رابط الدعوة غير صالح أو منتهٍ."
+
+msgid "This item is already closed."
+msgstr "هذا العنصر مغلق بالفعل."
+
+msgid "This link does not work"
+msgstr "هذا الرابط لا يعمل"
+
+msgid "Tickets"
+msgstr "الطلبات"
+
+msgid ""
+"Tokens and components used across HISN. Switch language and theme from the "
+"top bar to check both."
+msgstr ""
+"الرموز والمكوّنات المستخدمة في حصن. بدّل اللغة والمظهر من الشريط العلوي "
+"لمراجعتهما."
+
+msgid ""
+"Too many accounts were started from this network in the last hour. Try again"
+" in an hour."
+msgstr "أُنشئت حسابات كثيرة من هذه الشبكة خلال الساعة الماضية. حاول بعد ساعة."
+
+msgid "Too many attempts. Wait 15 minutes and try again."
+msgstr "محاولات كثيرة. انتظر 15 دقيقة ثم حاول مرة أخرى."
+
+msgid "Trying HISN on one domain"
+msgstr "لتجربة حصن على نطاق واحد"
+
+msgid "Turn on"
+msgstr "تفعيل"
+
+msgid "Two-factor authentication is already set up."
+msgstr "التحقق بخطوتين مفعّل بالفعل."
+
+msgid "Two-factor sign-in"
+msgstr "التحقق بخطوتين"
+
+msgid "Type scale"
+msgstr "مقاسات الخط"
+
+msgid "Upgrade"
+msgstr "ترقية"
+
+msgid "Use your authenticator app, or one of your recovery codes."
+msgstr "استخدم تطبيق المصادقة أو أحد رموز الاسترداد."
+
+msgid "Verified experts"
+msgstr "خبراء موثّقون"
+
+msgid "Verify"
+msgstr "تحقّق"
+
+msgid "Waiting"
+msgstr "بانتظار الرد"
+
+#, python-format
+msgid ""
+"We will add <bdi dir=\"ltr\">%(domain)s</bdi> for you once your workspace is"
+" ready."
+msgstr "سنضيف <bdi dir=\"ltr\">%(domain)s</bdi> لك فور تجهيز مساحة العمل."
+
+msgid "Website scan"
+msgstr "فحص الموقع"
+
+msgid "Website scan and AI report"
+msgstr "فحص الموقع وتقرير بالذكاء الاصطناعي"
+
+msgid "Website scan with a plain report"
+msgstr "فحص الموقع مع تقرير واضح"
+
+msgid "What HISN does for you"
+msgstr "ما يقدّمه لك حصن"
+
+msgid "What does HISN check?"
+msgstr "ماذا يفحص حصن؟"
+
+msgid "Who are the experts?"
+msgstr "من هم الخبراء؟"
+
+msgid "Write a reason."
+msgstr "اكتب السبب."
+
+msgid "Write something first."
+msgstr "اكتب شيئًا أولًا."
+
+msgid "Yes, any time from Billing in your workspace."
+msgstr "نعم، في أي وقت من صفحة الفوترة في مساحة عملك."
+
+msgid "You are invited to join the HISN platform staff."
+msgstr "أنت مدعو للانضمام إلى فريق منصة حصن."
+
+msgid "You are invited to the HISN staff team"
+msgstr "دعوة للانضمام إلى فريق حصن"
+
+msgid "You are not in any queue yet."
+msgstr "لست ضمن أي قائمة عمل بعد."
+
+msgid ""
+"You are signed in with another account. Sign out, then open the invitation "
+"link again."
+msgstr "أنت مسجّل بحساب آخر. سجّل الخروج ثم افتح رابط الدعوة مجددًا."
+
+msgid "You cannot do this to your own account."
+msgstr "لا يمكنك تنفيذ هذا على حسابك."
+
+#, python-format
+msgid ""
+"You chose the %(name)s plan. Your workspace is on Free until you finish the "
+"upgrade."
+msgstr ""
+"اخترت خطة %(name)s. تبقى مساحة عملك على الخطة المجانية حتى تكمل الترقية."
+
+msgid "Your account"
+msgstr "حسابك"
+
+msgid ""
+"Your email settings (SPF, DKIM, DMARC), your website's HTTPS and security "
+"headers, and your DNS."
+msgstr ""
+"إعدادات بريدك (SPF وDKIM وDMARC)، وHTTPS وترويسات الأمان في موقعك، وإعدادات "
+"DNS."
+
+msgid "Your name"
+msgstr "اسمك"
+
+msgid "Your plan does not include this."
+msgstr "خطتك لا تشمل هذا."
+
+msgid "Your profile"
+msgstr "ملفك"
+
+msgid "Your website address"
+msgstr "عنوان موقعك"
+
+#, python-format
+msgid ""
+"Your workspace starts on Free. You can finish the %(name)s upgrade right "
+"after."
+msgstr ""
+"تبدأ مساحة عملك على الخطة المجانية، ويمكنك إكمال الترقية إلى %(name)s بعدها "
+"مباشرة."
+
+msgid "coming soon"
+msgstr "قريبًا"
+
+msgid "name"
+msgstr "الاسم"
+
+msgid "oldest"
+msgstr "الأقدم"
+
+#, python-format
+msgid "Add %(domain)s and prove you own it"
+msgstr "أضف %(domain)s وأثبت ملكيتك له"
+
+msgid "Add your company domain"
+msgstr "أضف نطاق شركتك"
+
+msgid "Confirm your email address"
+msgstr "أكّد بريدك الإلكتروني"
+
+#, python-format
+msgid "Finish the %(plan)s upgrade"
+msgstr "أكمل الترقية إلى %(plan)s"
+
+msgid "Nothing needs your attention right now."
+msgstr "لا شيء يحتاج انتباهك الآن."
+
+#, python-format
+msgid "Prove you own %(domain)s"
+msgstr "أثبت ملكيتك لـ %(domain)s"
+
+msgid "Security score"
+msgstr "درجة الأمان"
+
+msgid "Your next 3 actions"
+msgstr "خطواتك الثلاث التالية"
+
+msgid "Your score appears after the first check of a verified domain."
+msgstr "تظهر درجتك بعد أول فحص لنطاق موثّق."
+
+#, python-format
+msgid "Across %(n)s domain, %(coverage)s%% of checks had enough evidence."
+msgid_plural ""
+"Across %(n)s domains, %(coverage)s%% of checks had enough evidence."
+msgstr[0] "لا نطاقات، و%(coverage)s%% من الفحوص كانت أدلتها كافية."
+msgstr[1] "في نطاق واحد، %(coverage)s%% من الفحوص كانت أدلتها كافية."
+msgstr[2] "في نطاقين، %(coverage)s%% من الفحوص كانت أدلتها كافية."
+msgstr[3] "في %(n)s نطاقات، %(coverage)s%% من الفحوص كانت أدلتها كافية."
+msgstr[4] "في %(n)s نطاقًا، %(coverage)s%% من الفحوص كانت أدلتها كافية."
+msgstr[5] "في %(n)s نطاق، %(coverage)s%% من الفحوص كانت أدلتها كافية."
+
+msgid "Bad request"
+msgstr "طلب غير صالح"
+
+msgid "Check the address and try again."
+msgstr "تحقّق من العنوان وحاول مرة أخرى."
+
+msgid "Form expired"
+msgstr "انتهت صلاحية النموذج"
+
+msgid ""
+"Go back, reload the page and send the form again. If it keeps happening, "
+"allow cookies for this site."
+msgstr ""
+"ارجع، وأعد تحميل الصفحة، ثم أرسل النموذج مرة أخرى. إذا تكرّر ذلك، اسمح "
+"بملفات تعريف الارتباط لهذا الموقع."
+
+msgid "Go to the home page"
+msgstr "اذهب إلى الصفحة الرئيسية"
+
+msgid "Go to your overview"
+msgstr "اذهب إلى نظرتك العامة"
+
+msgid "No access"
+msgstr "لا صلاحية"
+
+msgid "Page not found"
+msgstr "الصفحة غير موجودة"
+
+msgid ""
+"The link may be old, or the page may have moved. If you followed a link "
+"inside HISN, it may belong to a workspace you are not in."
+msgstr ""
+"قد يكون الرابط قديمًا أو نُقلت الصفحة. إذا تبعت رابطًا داخل حصن، فقد يخص "
+"مساحة عمل لست عضوًا فيها."
+
+msgid "This form expired"
+msgstr "انتهت صلاحية هذا النموذج"
+
+msgid "We can't find this page"
+msgstr "لم نجد هذه الصفحة"
+
+msgid "We couldn't read that request"
+msgstr "لم نتمكن من قراءة هذا الطلب"
+
+msgid "You don't have access to this page"
+msgstr "ليست لديك صلاحية لفتح هذه الصفحة"
+
+msgid ""
+"Your account or role can't open it. Ask the workspace owner if you need "
+"access."
+msgstr ""
+"لا يسمح حسابك أو دورك بفتحها. اطلب الصلاحية من مالك مساحة العمل إذا احتجتها."

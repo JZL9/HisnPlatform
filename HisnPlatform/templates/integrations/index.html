@@ -4,8 +4,46 @@
 {% block title %}{% translate "Connected services" %}{% endblock %}
 
 {% block app_content %}
-  <h1 class="h3 mb-4">{% translate "Connected services" %}</h1>
-  {% translate "No services connected" as empty_title %}
-  {% translate "Microsoft 365 and Cloudflare connections are read-only and can be revoked at any time." as empty_text %}
-  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  <h1 class="h3 mb-2">{% translate "Connected services" %}</h1>
+  <p class="text-body-secondary mb-4">{% translate "HISN connects with read-only permissions. It never changes settings in your services. You can disconnect at any time, and stored credentials are deleted immediately." %}</p>
+  <div class="row g-4">
+    {% for card in cards %}
+      <div class="col-lg-6">
+        <section class="card h-100"><div class="card-body d-flex flex-column">
+          <h2 class="h5">{{ card.label }}</h2>
+          {% if card.provider == "microsoft365" %}
+            <p class="text-body-secondary">{% translate "Reads Microsoft Secure Score and its recommended controls. Needs the SecurityEvents.Read.All permission, approved by a tenant administrator." %}</p>
+          {% else %}
+            <p class="text-body-secondary">{% translate "Reads SSL mode, Always Use HTTPS and minimum TLS version for one zone, with a token limited to Zone Settings Read." %}</p>
+          {% endif %}
+          <div class="mt-auto">
+            {% if card.connection %}
+              <p>
+                <a href="{% url 'integrations:detail' card.connection.pk %}">{{ card.connection.asset_label }}</a>
+                {% if card.connection.mode == "fixture" %}<span class="badge text-bg-light border">{% translate "Sample data" %}</span>{% endif %}
+                {% if card.connection.is_stale %}<span class="badge text-bg-warning">{% translate "Stale" %}</span>{% else %}<span class="badge {% if card.connection.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ card.connection.get_status_display }}</span>{% endif %}
+              </p>
+            {% elif workspace_role == "owner" %}
+              <div class="d-flex flex-wrap gap-2">
+                {% if card.plan_allows_live and card.live_ready %}
+                  {% if card.provider == "microsoft365" %}
+                    <a class="btn btn-primary" href="{% url 'integrations:connect_microsoft' %}">{% translate "Connect read-only" %}</a>
+                  {% else %}
+                    <a class="btn btn-primary" href="{% url 'integrations:connect_cloudflare' %}">{% translate "Connect read-only" %}</a>
+                  {% endif %}
+                {% elif not card.plan_allows_live and not workspace.is_demo %}
+                  <a class="btn btn-outline-primary" href="{% url 'billing:index' %}">{% translate "Upgrade for a live connection" %}</a>
+                {% elif not card.live_ready %}
+                  <span class="small text-body-secondary align-self-center">{% translate "A live connection is not configured on this server yet." %}</span>
+                {% endif %}
+                <form method="post" action="{% url 'integrations:connect_sample' card.provider %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% translate "Try with sample data" %}</button></form>
+              </div>
+            {% else %}
+              <p class="small text-body-secondary mb-0">{% translate "Not connected. An owner can connect it." %}</p>
+            {% endif %}
+          </div>
+        </div></section>
+      </div>
+    {% endfor %}
+  </div>
 {% endblock %}

@@ -12,7 +12,11 @@
           <h2 class="h5 mb-3">{% translate "Profile" %}</h2>
           <p class="small text-body-secondary">
             {% translate "Email" %}: <bdi dir="ltr">{{ user.email }}</bdi>
+            {% if user.email_verified_at %}<span class="badge text-bg-success">{% translate "Confirmed" %}</span>{% else %}<span class="badge text-bg-warning">{% translate "Not confirmed" %}</span>{% endif %}
           </p>
+          {% if not user.email_verified_at %}
+            <form method="post" action="{% url 'accounts:resend_verification' %}" class="mb-3">{% csrf_token %}<button class="btn btn-sm btn-outline-primary" type="submit">{% translate "Send the confirmation link again" %}</button></form>
+          {% endif %}
           <form method="post" novalidate>
             {% csrf_token %}
             {% include "partials/_form.html" %}
@@ -26,6 +30,7 @@
         <div class="card-body">
           <h2 class="h5 mb-3">{% translate "Security" %}</h2>
           <a class="btn btn-outline-primary" href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a>
+          <a class="btn btn-outline-secondary" href="{% url 'notifications:preferences' %}">{% translate "Alert settings" %}</a>
         </div>
       </div>
     </div>

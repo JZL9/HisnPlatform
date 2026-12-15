@@ -1,11 +1,51 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 
 {% block title %}{% translate "Findings" %}{% endblock %}
 
 {% block app_content %}
-  <h1 class="h3 mb-4">{% translate "Findings" %}</h1>
-  {% translate "No findings yet" as empty_title %}
-  {% translate "Findings appear after a verified domain is checked or a connected service is synced." as empty_text %}
-  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{% translate "Findings" %}</h1>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'findings:export' %}?{{ querystring }}">{% translate "Export CSV" %}</a>
+  </div>
+
+  <form method="get" class="row g-2 align-items-end mb-4" role="search">
+    <div class="col-sm-6 col-lg-3"><label class="form-label small" for="{{ form.q.id_for_label }}">{{ form.q.label }}</label>{{ form.q }}</div>
+    <div class="col-sm-6 col-lg-2"><label class="form-label small" for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>{{ form.status }}</div>
+    <div class="col-sm-4 col-lg-2"><label class="form-label small" for="{{ form.severity.id_for_label }}">{{ form.severity.label }}</label>{{ form.severity }}</div>
+    <div class="col-sm-4 col-lg-2"><label class="form-label small" for="{{ form.source.id_for_label }}">{{ form.source.label }}</label>{{ form.source }}</div>
+    <div class="col-sm-4 col-lg-2"><label class="form-label small" for="{{ form.assignee.id_for_label }}">{{ form.assignee.label }}</label>{{ form.assignee }}</div>
+    <div class="col-lg-1"><button class="btn btn-primary w-100" type="submit">{% translate "Filter" %}</button></div>
+  </form>
+
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <caption class="visually-hidden">{% translate "Findings" %}</caption>
+        <thead><tr>
+          <th scope="col">{% translate "Issue" %}</th><th scope="col">{% translate "Severity" %}</th><th scope="col">{% translate "Status" %}</th>
+          <th scope="col">{% translate "Responsible" %}</th><th scope="col">{% translate "Due" %}</th>
+        </tr></thead>
+        <tbody>
+          {% for finding in page %}
+            <tr>
+              <td>
+                <a class="fw-semibold" href="{% url 'findings:detail' finding.pk %}">{{ finding.title }}</a>
+                <div class="small text-body-secondary"><bdi dir="ltr">{{ finding.asset }}</bdi> · {{ finding.get_source_display }}</div>
+              </td>
+              <td>{% severity_badge finding.severity %}</td>
+              <td><span class="badge {% status_class finding.status %}">{{ finding.get_status_display }}</span></td>
+              <td>{{ finding.assignee.get_username|default:"—" }}</td>
+              <td>{% if finding.due_date %}<span class="{% if finding.is_overdue %}text-danger fw-semibold{% endif %}">{{ finding.due_date|date:"Y-m-d" }}</span>{% if finding.is_overdue %} <span class="visually-hidden">{% translate "Overdue" %}</span>{% endif %}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/_pagination.html" %}
+  {% else %}
+    {% translate "No findings match" as empty_title %}
+    {% translate "Change the filters, or run a check on a verified domain to find issues." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% endif %}
 {% endblock %}

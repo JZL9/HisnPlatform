@@ -6,9 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{% translate "Security follow-up for small businesses" %}{% endblock %} · {% translate "HISN" %}</title>
   <link rel="icon" href="{% static 'img/hisn-mark.svg' %}" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+  <link rel="preload" href="{% static 'fonts/plex-arabic-arabic-400.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <meta name="view-transition" content="same-origin">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false}'>
   {% if LANGUAGE_BIDI %}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
   {% else %}

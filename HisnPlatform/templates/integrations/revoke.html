@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Disconnect" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3">{% blocktranslate with name=connection.get_provider_display %}Disconnect {{ name }}?{% endblocktranslate %}</h1>
+  <p>{% translate "Stored credentials are deleted now and scheduled syncs stop. Past results and findings stay for your history." %}</p>
+  {% if connection.provider == "microsoft365" and connection.mode == "live" %}<p class="small text-body-secondary">{% translate "To remove HISN's consent completely, also remove the app under Enterprise applications in Microsoft Entra." %}</p>{% endif %}
+  <form method="post">{% csrf_token %}<button class="btn btn-danger" type="submit">{% translate "Disconnect" %}</button> <a class="btn btn-link" href="{% url 'integrations:detail' connection.pk %}">{% translate "Cancel" %}</a></form>
+{% endblock %}

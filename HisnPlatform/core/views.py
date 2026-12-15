@@ -1,11 +1,39 @@
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from datetime import date
 
-from billing.plans import PLANS
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.db.models import Count, Q
+from django.http import Http404
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.views.decorators.http import require_POST
+
+from accounts import onboarding
+from billing import entitlements
+from billing.plans import PLANS, yearly_prices_exist
+from core.flags import flag_enabled
+from domains.models import CheckRun
+from findings.models import Finding, FindingEvent
+from organizations.tenancy import SESSION_KEY, workspace_required
+
+DEMO_USERS = {"owner": "demo-owner", "analyst": "demo-analyst", "viewer": "demo-viewer"}
+
+
+def _pricing_context():
+    return {
+        "plans": PLANS,
+        "compare_rows": entitlements.compare_table(),
+        "show_yearly": yearly_prices_exist(),
+    }
 
 
 def home(request):
-    return render(request, "core/home.html")
+    if not flag_enabled("landing_v2"):
+        return render(request, "core/home.html")
+    return render(request, "core/landing.html", _pricing_context())
 
 
 def how_it_works(request):
@@ -13,7 +41,20 @@ def how_it_works(request):
 
 
 def pricing(request):
-    return render(request, "core/pricing.html", {"plans": PLANS})
+    return render(request, "core/pricing.html", _pricing_context())
+
+
+def styleguide(request):
+    """Staff with a verified second factor only; everyone else gets 404 (F05-1)."""
+    from staff.permissions import is_active_staff
+
+    if not (is_active_staff(request.user) and getattr(request, "staff_2fa_ok", False)):
+        raise Http404
+    context = _pricing_context()
+    context["swatches"] = ("emerald", "emerald-strong", "sand", "sand-soft", "charcoal", "paper", "surface",
+                           "line", "muted", "success", "warning", "danger", "focus")
+    context["icon_names"] = ("lock", "check", "shield", "scan", "mail", "user-check", "wrench", "arrow", "building")
+    return render(request, "core/styleguide.html", context)
 
 
 def privacy(request):
@@ -25,9 +66,150 @@ def terms(request):
 
 
 def demo(request):
-    return render(request, "core/demo.html")
+    available = settings.DEMO_MODE_ENABLED and get_user_model().objects.filter(username__in=DEMO_USERS.values()).exists()
+    return render(request, "core/demo.html", {"demo_available": available})
 
 
-@login_required
+@require_POST
+def demo_login(request):
+    if not settings.DEMO_MODE_ENABLED:
+        raise Http404
+    username = DEMO_USERS.get(request.POST.get("role", ""))
+    user = get_user_model().objects.filter(username=username, is_active=True).first() if username else None
+    if user is None:
+        messages.error(request, _("The demo data has not been loaded on this server."))
+        return redirect("core:demo")
+    membership = user.memberships.filter(organization__is_demo=True).select_related("organization").order_by("organization__created_at").first()
+    if membership is None:
+        messages.error(request, _("The demo data has not been loaded on this server."))
+        return redirect("core:demo")
+    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    request.session[SESSION_KEY] = membership.organization_id
+    messages.info(request, _("You are in the demo workspace as %(role)s. Everything here is sample data.")
+                  % {"role": membership.get_role_display()})
+    return redirect("core:overview")
+
+
+def _workspace_score(domains):
+    """Average of each domain's latest scored check, with the lowest coverage among them."""
+    scored = [row["run"] for row in domains if row["run"] and row["run"].score is not None]
+    if not scored:
+        return None
+    return {
+        "value": round(sum(run.score for run in scored) / len(scored)),
+        "coverage": min(run.coverage or 0 for run in scored),
+        "domains": len(scored),
+    }
+
+
+def _next_actions(request, organization, domains, top_findings):
+    """The most useful next steps, in priority order. Owner-only steps are left out for other roles."""
+    is_owner = request.membership.role == "owner"
+    actions = []
+    pending_plan = onboarding.pending_plan(request)
+    if is_owner and pending_plan and not entitlements.plan_for(organization).is_paid and not organization.is_demo:
+        actions.append({"kind": "upgrade", "url": reverse("billing:index"),
+                        "text": _("Finish the %(plan)s upgrade") % {"plan": pending_plan.name}})
+    if not request.user.email_verified_at and not organization.is_demo:
+        actions.append({"kind": "email", "url": reverse("accounts:profile"),
+                        "text": _("Confirm your email address")})
+    if is_owner and not domains:
+        pending = onboarding.pending_domain(request)
+        text = (_("Add %(domain)s and prove you own it") % {"domain": pending}) if pending else _("Add your company domain")
+        actions.append({"kind": "domain", "url": reverse("domains:create"), "text": text})
+    for row in domains:
+        if is_owner and not row["domain"].is_verified:
+            actions.append({"kind": "verify", "url": reverse("domains:detail", args=[row["domain"].pk]),
+                            "text": _("Prove you own %(domain)s") % {"domain": row["domain"].display_name}})
+    for finding in top_findings:
+        actions.append({"kind": "finding", "url": reverse("findings:detail", args=[finding.pk]),
+                        "text": finding.title, "severity": finding.severity})
+    return actions
+
+
+@workspace_required()
 def overview(request):
-    return render(request, "core/overview.html")
+    organization = request.organization
+    open_findings = Finding.objects.filter(organization=organization, status__in=Finding.OPEN_STATES)
+    counts = open_findings.aggregate(
+        total=Count("pk"),
+        critical=Count("pk", filter=Q(severity="critical")),
+        high=Count("pk", filter=Q(severity="high")),
+        medium=Count("pk", filter=Q(severity="medium")),
+        low=Count("pk", filter=Q(severity__in=["low", "info"])),
+        overdue=Count("pk", filter=Q(due_date__lt=timezone.localdate())),
+        awaiting=Count("pk", filter=Q(status=Finding.Status.AWAITING)),
+        mine=Count("pk", filter=Q(assignee=request.user)),
+    )
+    domains = []
+    for domain in organization.domains.all():
+        run = domain.runs.filter(status__in=[CheckRun.Status.COMPLETE, CheckRun.Status.PARTIAL]).first()
+        domains.append({"domain": domain, "run": run})
+    severity_order = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
+    top = sorted(open_findings.select_related("assignee")[:200], key=lambda f: (severity_order.get(f.severity, 9), f.due_date or date.max))[:5]
+    context = {
+        "counts": counts,
+        "domains": domains,
+        "top_findings": top,
+        "connections": organization.connections.exclude(status="revoked"),
+        "open_reviews": organization.review_cases.exclude(status__in=["closed", "escalated"]).count(),
+        "recent_events": FindingEvent.objects.filter(organization=organization).select_related("finding", "actor")[:8],
+        "plan": entitlements.plan_for(organization),
+        "reviews_remaining": entitlements.reviews_remaining(organization),
+    }
+    context["score"] = _workspace_score(domains)
+    context["next_actions"] = _next_actions(request, organization, domains, top)[:3]
+    return render(request, "core/overview.html", context)
+
+
+def healthz(request):
+    """Liveness and database check for the load balancer. No session, no auth, no cookies."""
+    from django.db import connection
+    from django.http import JsonResponse
+
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception:  # noqa: BLE001 - any database failure means "not ready"
+        return JsonResponse({"status": "error", "database": "unavailable"}, status=503)
+    return JsonResponse({"status": "ok"})
+
+
+ROBOTS_TXT = """User-agent: *
+Disallow: /app/
+Disallow: /accounts/
+Disallow: /staff/
+Disallow: /consultant/
+Disallow: /demo/
+Disallow: /healthz/
+Disallow: /i18n/
+Allow: /
+"""
+
+
+def robots_txt(request):
+    from django.http import HttpResponse
+
+    return HttpResponse(ROBOTS_TXT, content_type="text/plain; charset=utf-8")
+
+
+def security_txt(request):
+    """RFC 9116. Only served once HISN_SECURITY_CONTACT is set; Expires rolls forward 180 days."""
+    from datetime import timedelta
+
+    from django.conf import settings
+    from django.http import Http404, HttpResponse
+    from django.utils import timezone
+
+    contact = getattr(settings, "SECURITY_CONTACT", "")
+    if not contact:
+        raise Http404
+    expires = (timezone.now() + timedelta(days=180)).replace(microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+    body = (
+        f"Contact: {contact}\n"
+        f"Expires: {expires}\n"
+        "Preferred-Languages: ar, en\n"
+        f"Canonical: {request.build_absolute_uri('/.well-known/security.txt')}\n"
+    )
+    return HttpResponse(body, content_type="text/plain; charset=utf-8")

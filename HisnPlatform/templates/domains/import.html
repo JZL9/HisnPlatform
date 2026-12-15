@@ -1,0 +1,19 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Import findings" %}{% endblock %}
+
+{% block app_content %}
+  <nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'domains:detail' domain.pk %}"><bdi dir="ltr">{{ domain.display_name }}</bdi></a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% translate "Import findings" %}</li>
+  </ol></nav>
+  <h1 class="h3">{% translate "Import findings from another tool" %}</h1>
+  <p class="text-body-secondary">{% translate "Paste a JSON list of findings, up to 50 items. Imported findings are labeled as imported and are closed manually, because HISN cannot recheck them." %}</p>
+  <pre class="small border rounded p-2" dir="ltr"><code>[{"title": "Outdated TLS on mail server", "severity": "high", "description": "...", "remediation": "..."}]</code></pre>
+  <form method="post" novalidate class="col-lg-8">
+    {% csrf_token %}
+    {% include "partials/_form.html" %}
+    <button class="btn btn-primary" type="submit">{% translate "Import" %}</button>
+  </form>
+{% endblock %}

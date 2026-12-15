@@ -1,0 +1,78 @@
+{% load i18n hisn %}
+<section class="report-section">
+  <h2 class="h4">{% translate "Summary for management" %}</h2>
+  <p>{% blocktranslate with org=s.organization when=s.generated_at_dt|date:"Y-m-d H:i" %}Prepared for {{ org }} on {{ when }}.{% endblocktranslate %}
+    {% if s.evidence_from_dt %}{% blocktranslate with a=s.evidence_from_dt|date:"Y-m-d" b=s.evidence_to_dt|date:"Y-m-d" %}Evidence collected between {{ a }} and {{ b }}.{% endblocktranslate %}{% endif %}</p>
+  {% if s.is_demo %}<p class="badge text-bg-warning">{% translate "Demo report built from sample data" %}</p>{% endif %}
+  <ul>
+    <li>{% blocktranslate count n=s.open_findings|length %}{{ n }} open issue{% plural %}{{ n }} open issues{% endblocktranslate %}</li>
+    <li>{% blocktranslate count n=s.resolved_findings|length %}{{ n }} issue verified fixed in the last 30 days{% plural %}{{ n }} issues verified fixed in the last 30 days{% endblocktranslate %}</li>
+    <li>{% blocktranslate count n=s.accepted_findings|length %}{{ n }} accepted risk{% plural %}{{ n }} accepted risks{% endblocktranslate %}</li>
+    <li>{% blocktranslate with total=s.reviews.total suspicious=s.reviews.suspicious escalated=s.reviews.escalated %}{{ total }} messages reviewed in 30 days, {{ suspicious }} suspicious, {{ escalated }} escalated{% endblocktranslate %}</li>
+  </ul>
+  <table class="table table-sm">
+    <caption>{% translate "Domains" %}</caption>
+    <thead><tr><th scope="col">{% translate "Domain" %}</th><th scope="col">{% translate "Score" %}</th><th scope="col">{% translate "Coverage" %}</th><th scope="col">{% translate "Last check" %}</th></tr></thead>
+    <tbody>
+      {% for d in s.domains %}
+        <tr><td><bdi dir="ltr">{{ d.display_name }}</bdi>{% if d.run_source == "fixture" %} ({% translate "sample" %}){% endif %}</td><td>{% if d.score is not None %}<bdi>{{ d.score }}%</bdi>{% else %}{% translate "withheld" %}{% endif %}</td><td>{% if d.coverage is not None %}<bdi>{{ d.coverage }}%</bdi>{% else %}—{% endif %}</td><td>{{ d.run_at_dt|date:"Y-m-d"|default:"—" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% for p in s.providers %}
+    <p class="small">{{ p.provider }}: {{ p.status }}{% if p.stale %} ({% translate "stale" %}){% endif %}{% if p.mode == "fixture" %} ({% translate "sample" %}){% endif %}{% if p.score.current is not None %} · {% translate "Secure Score reported by Microsoft" %} <bdi>{{ p.score.current }}/{{ p.score.max }}</bdi>{% endif %}</p>
+  {% endfor %}
+</section>
+
+<section class="report-section">
+  <h2 class="h4">{% translate "Open issues, most urgent first" %}</h2>
+  {% for f in s.open_findings %}
+    <div class="border rounded p-2 mb-2">
+      <p class="fw-semibold mb-1">{{ f.title }} · {% severity_badge f.severity %}{% if f.overdue %} <span class="text-danger">{% translate "Overdue" %}</span>{% endif %}</p>
+      <p class="small mb-1"><bdi dir="ltr">{{ f.asset }}</bdi>{% if f.assignee %} · {{ f.assignee }}{% endif %}{% if f.due_date_d %} · {% translate "due" %} {{ f.due_date_d|date:"Y-m-d" }}{% endif %}</p>
+      <p class="small mb-1">{{ f.impact }}</p>
+      <p class="small mb-0"><strong>{% translate "Fix:" %}</strong> {{ f.remediation }}</p>
+    </div>
+  {% empty %}
+    <p>{% translate "No open issues." %}</p>
+  {% endfor %}
+</section>
+
+<section class="report-section">
+  <h2 class="h4">{% translate "Verified fixes" %}</h2>
+  {% for f in s.resolved_findings %}
+    <div class="border rounded p-2 mb-2">
+      <p class="fw-semibold mb-1">{{ f.title }} · <bdi dir="ltr">{{ f.asset }}</bdi></p>
+      {% if f.before and f.after %}<p class="small mb-0">{% translate "Before:" %} {{ f.before.result }} ({{ f.before.checked_at|slice:":10" }}) → {% translate "After:" %} {{ f.after.result }} ({{ f.after.checked_at|slice:":10" }})</p>{% endif %}
+    </div>
+  {% empty %}
+    <p>{% translate "No verified fixes in the last 30 days." %}</p>
+  {% endfor %}
+  {% if s.accepted_findings %}
+    <h3 class="h5">{% translate "Accepted risks" %}</h3>
+    <ul>{% for f in s.accepted_findings %}<li>{{ f.title }} · <bdi dir="ltr">{{ f.asset }}</bdi></li>{% endfor %}</ul>
+  {% endif %}
+</section>
+
+<section class="report-section">
+  <h2 class="h4">{% translate "Technical appendix" %}</h2>
+  {% if redacted %}
+    <p class="small">{% translate "Technical evidence is visible to owners and analysts." %}</p>
+  {% else %}
+    {% for d in s.domains %}
+      {% if d.observations %}
+        <h3 class="h6"><bdi dir="ltr">{{ d.display_name }}</bdi> · {% blocktranslate with v=d.score_version %}score method {{ v }}{% endblocktranslate %}</h3>
+        <table class="table table-sm small">
+          <thead><tr><th scope="col">{% translate "Control" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Details" %}</th></tr></thead>
+          <tbody>
+            {% for o in d.observations %}
+              <tr><td>{{ o.title }}</td><td>{% result_badge o.result %}</td><td>{{ o.reason_text }}{% for key, value in o.observed|observed_items %} <code dir="ltr">{{ key }}={{ value|truncatechars:80 }}</code>{% endfor %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+  <h3 class="h6">{% translate "Limitations" %}</h3>
+  <ul class="small">{% for item in limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+</section>

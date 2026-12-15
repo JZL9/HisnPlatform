@@ -1,0 +1,27 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Platform settings" %}{% endblock %}
+
+{% block staff_content %}
+  <h1 class="h3 mb-3">{% translate "Platform settings" %}</h1>
+  {% for row in rows %}
+    <form method="post" class="border rounded p-3 mb-3 col-lg-8" data-setting="{{ row.spec.key }}">
+      {% csrf_token %}
+      <input type="hidden" name="key" value="{{ row.spec.key }}">
+      <h2 class="h6">{{ row.spec.label }}</h2>
+      <div class="row g-2 align-items-end">
+        <div class="col-sm-3">
+          <label class="form-label small" for="v-{{ row.spec.key }}">{% translate "Value" %}</label>
+          <input class="form-control{% if row.error %} is-invalid{% endif %}" id="v-{{ row.spec.key }}" name="value" value="{{ row.value }}" inputmode="decimal" dir="ltr">
+        </div>
+        <div class="col-sm-6">
+          <label class="form-label small" for="r-{{ row.spec.key }}">{% translate "Reason" %}</label>
+          <input class="form-control" id="r-{{ row.spec.key }}" name="reason" required maxlength="500">
+        </div>
+        <div class="col-sm-3"><button class="btn btn-outline-primary w-100" type="submit">{% translate "Save" %}</button></div>
+      </div>
+      {% if row.error %}<div class="text-danger small mt-2">{{ row.error }}</div>{% endif %}
+    </form>
+  {% endfor %}
+{% endblock %}

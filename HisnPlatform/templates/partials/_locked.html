@@ -1,0 +1,6 @@
+{% load i18n %}
+<div class="locked-hint d-flex align-items-center gap-2 p-3 border rounded-3" data-locked-feature="{{ feature }}">
+  {% include "partials/_icon.html" with name="lock" %}
+  <span class="flex-grow-1">{% translate "Your plan does not include this." %}</span>
+  <a class="link-primary" href="{% url 'billing:index' %}">{% translate "Upgrade" %}</a>
+</div>

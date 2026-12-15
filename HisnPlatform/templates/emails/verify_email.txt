@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate %}Hello {{ username }},{% endblocktranslate %}
+
+{% translate "Confirm your email address by opening this link. It expires in 3 days:" %}
+{{ link }}
+
+{% translate "If you did not create a HISN account, ignore this email." %}

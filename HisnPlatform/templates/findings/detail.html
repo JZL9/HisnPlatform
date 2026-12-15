@@ -1,0 +1,154 @@
+{% extends "app_base.html" %}
+{% load i18n hisn %}
+
+{% block title %}{{ finding.title }}{% endblock %}
+
+{% block app_content %}
+  <nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'findings:index' %}">{% translate "Findings" %}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ finding.title }}</li>
+  </ol></nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">{{ finding.title }}</h1>
+      <p class="text-body-secondary mb-0">
+        {% if finding.domain %}<a href="{% url 'domains:detail' finding.domain_id %}"><bdi dir="ltr">{{ finding.asset }}</bdi></a>
+        {% elif finding.connection %}<a href="{% url 'integrations:detail' finding.connection_id %}">{{ finding.asset }}</a>
+        {% else %}<bdi dir="ltr">{{ finding.asset }}</bdi>{% endif %}
+        · {{ finding.get_source_display }}
+      </p>
+    </div>
+    <div class="d-flex gap-2">{% severity_badge finding.severity %} <span class="badge {% status_class finding.status %}">{{ finding.get_status_display }}</span></div>
+  </div>
+
+  {% if finding.status == "awaiting" %}
+    <div class="alert alert-info" role="status">{% translate "Marked as fixed. It closes only when a recheck confirms the change." %}</div>
+  {% elif finding.status == "resolved" %}
+    <div class="alert alert-success" role="status">✓ {% blocktranslate with when=finding.resolved_at|date:"Y-m-d H:i" %}Verified fixed by a recheck on {{ when }}.{% endblocktranslate %}</div>
+  {% elif active_exception %}
+    <div class="alert alert-secondary" role="status">{% blocktranslate with until=active_exception.expires_at|date:"Y-m-d" reason=active_exception.reason %}Risk accepted until {{ until }}: {{ reason }}{% endblocktranslate %}</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-xl-7">
+      <section class="mb-4">
+        <h2 class="h5">{% translate "Why it matters" %}</h2>
+        <p>{{ finding.impact }}</p>
+        <h2 class="h5">{% translate "How to fix it" %}</h2>
+        <p>{{ finding.remediation }}</p>
+        {% if finding.latest_observation.observed.action_url %}
+          <p><a href="{{ finding.latest_observation.observed.action_url }}" rel="noopener noreferrer" target="_blank">{% translate "Open the provider's admin page" %}</a></p>
+        {% endif %}
+        <p class="small text-body-secondary">{% translate "HISN only reads settings. You make the change in your own provider, then recheck here." %}</p>
+        {% if can_work %}
+          <form hx-post="{% url 'findings:explain' finding.pk %}" hx-target="#explainSlot" hx-swap="innerHTML" method="post" action="{% url 'findings:explain' finding.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-sm btn-outline-info" type="submit">{% if ai_available.live %}{% translate "Explain in simpler words (AI)" %}{% else %}{% translate "Explain in simpler words" %}{% endif %}</button>
+          </form>
+          <div id="explainSlot" class="mt-3"></div>
+        {% endif %}
+      </section>
+
+      {% if not hide_evidence %}
+        <section class="mb-4" aria-labelledby="evidence">
+          <h2 class="h5" id="evidence">{% translate "Evidence" %}</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="card h-100"><div class="card-body">
+                <h3 class="h6">{% translate "When first found" %}</h3>
+                {% with obs=finding.first_observation %}
+                  {% if obs %}{% result_badge obs.result %} <span class="small text-body-secondary">{{ obs.checked_at|date:"Y-m-d H:i" }}</span>
+                    {% if obs.reason %}<p class="small mb-1">{{ obs.reason|reason_text }}</p>{% endif %}
+                    <dl class="small mb-0">{% for key, value in obs.observed|observed_items %}<dt><code dir="ltr">{{ key }}</code></dt><dd class="text-break"><bdi dir="ltr">{{ value }}</bdi></dd>{% endfor %}</dl>
+                  {% else %}<p class="small mb-0">{% translate "Imported without technical evidence." %}</p>{% endif %}
+                {% endwith %}
+              </div></div>
+            </div>
+            <div class="col-md-6">
+              <div class="card h-100"><div class="card-body">
+                <h3 class="h6">{% translate "Latest check" %}</h3>
+                {% with obs=finding.latest_observation %}
+                  {% if obs %}{% result_badge obs.result %} <span class="small text-body-secondary">{{ obs.checked_at|date:"Y-m-d H:i" }}</span>
+                    {% if obs.reason %}<p class="small mb-1">{{ obs.reason|reason_text }}</p>{% endif %}
+                    <dl class="small mb-0">{% for key, value in obs.observed|observed_items %}<dt><code dir="ltr">{{ key }}</code></dt><dd class="text-break"><bdi dir="ltr">{{ value }}</bdi></dd>{% endfor %}</dl>
+                  {% else %}<p class="small mb-0">—</p>{% endif %}
+                {% endwith %}
+              </div></div>
+            </div>
+          </div>
+        </section>
+      {% else %}
+        <p class="small text-body-secondary">{% translate "Technical evidence is visible to owners and analysts." %}</p>
+      {% endif %}
+
+      <section aria-labelledby="history">
+        <h2 class="h5" id="history">{% translate "History" %}</h2>
+        <ol class="list-unstyled border-start ps-3">
+          {% for event in events %}
+            <li class="mb-2">
+              <span class="fw-semibold">{{ event.get_kind_display }}</span>
+              <span class="small text-body-secondary">· {{ event.created_at|date:"Y-m-d H:i" }}{% if event.actor %} · {{ event.actor.get_username }}{% endif %}</span>
+              {% if event.note %}<div class="small">{{ event.note }}</div>{% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+    </div>
+
+    <div class="col-xl-5">
+      <section class="card mb-3"><div class="card-body">
+        <h2 class="h6">{% translate "Responsible" %}</h2>
+        <p class="mb-2">{{ finding.assignee.get_username|default:_("Nobody yet") }}{% if finding.due_date %} · {% translate "due" %} <span class="{% if finding.is_overdue %}text-danger fw-semibold{% endif %}">{{ finding.due_date|date:"Y-m-d" }}</span>{% endif %}</p>
+        {% if assign_form and finding.is_open %}
+          <form method="post" action="{% url 'findings:assign' finding.pk %}" novalidate>
+            {% csrf_token %}
+            {% include "partials/_form.html" with form=assign_form %}
+            <button class="btn btn-sm btn-outline-primary" type="submit">{% translate "Assign" %}</button>
+          </form>
+        {% endif %}
+      </div></section>
+
+      {% if can_work and finding.is_open %}
+        <section class="card mb-3"><div class="card-body">
+          <h2 class="h6">{% translate "Next step" %}</h2>
+          {% if finding.source == "imported" %}
+            <form method="post" action="{% url 'findings:close_imported' finding.pk %}" novalidate>
+              {% csrf_token %}
+              {% include "partials/_form.html" with form=note_form %}
+              <button class="btn btn-sm btn-primary" type="submit">{% translate "Close with this note" %}</button>
+            </form>
+          {% else %}
+            <div class="d-flex flex-wrap gap-2">
+              {% if finding.status != "awaiting" %}
+                <form method="post" action="{% url 'findings:mark_fixed' finding.pk %}">{% csrf_token %}<button class="btn btn-sm btn-primary" type="submit">{% translate "I fixed it" %}</button></form>
+              {% endif %}
+              <form method="post" action="{% url 'findings:recheck' finding.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-primary" type="submit">{% translate "Recheck now" %}</button></form>
+            </div>
+          {% endif %}
+        </div></section>
+
+        <section class="card mb-3"><div class="card-body">
+          <h2 class="h6">{% translate "Add a note" %}</h2>
+          <form method="post" action="{% url 'findings:comment' finding.pk %}" novalidate>
+            {% csrf_token %}
+            {% include "partials/_form.html" with form=note_form %}
+            <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Add note" %}</button>
+          </form>
+        </div></section>
+      {% endif %}
+
+      {% if exception_form and finding.is_open and not active_exception %}
+        <section class="card"><div class="card-body">
+          <h2 class="h6">{% translate "Accept this risk for now" %}</h2>
+          <p class="small text-body-secondary">{% translate "The issue stays visible and reopens automatically on the date you choose." %}</p>
+          <form method="post" action="{% url 'findings:accept_risk' finding.pk %}" novalidate>
+            {% csrf_token %}
+            {% include "partials/_form.html" with form=exception_form %}
+            <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Accept risk" %}</button>
+          </form>
+        </div></section>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

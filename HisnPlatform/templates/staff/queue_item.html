@@ -1,0 +1,46 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block staff_content %}
+  <p class="small"><a href="{% url 'staff:queue_list' item.queue %}">{{ queue_label }}</a></p>
+  <h1 class="h3">{{ item.title }}</h1>
+  <p class="text-body-secondary">{{ item.get_status_display }}{% if item.assignee %} · {{ item.assignee.staff_profile.display_name }}{% endif %}{% if item.sla_breached %} · <span class="text-danger">{% translate "Past due" %}</span>{% endif %}</p>
+
+  {% if can_claim %}
+    <form method="post" action="{% url 'staff:claim' item.queue item.pk %}" class="mb-3">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Take it" %}</button></form>
+  {% endif %}
+
+  {% if is_lead and members %}
+    <form method="post" action="{% url 'staff:assign' item.queue item.pk %}" class="d-flex flex-wrap gap-2 mb-4">
+      {% csrf_token %}
+      <label class="visually-hidden" for="assignee">{% translate "Assign to" %}</label>
+      <select class="form-select w-auto" id="assignee" name="assignee">
+        {% for member in members %}<option value="{{ member.pk }}">{{ member.staff_profile.display_name }}</option>{% endfor %}
+      </select>
+      <label class="visually-hidden" for="assignReason">{% translate "Reason" %}</label>
+      <input class="form-control w-auto" id="assignReason" name="reason" placeholder="{% translate 'Reason (optional)' %}">
+      <button class="btn btn-outline-primary" type="submit">{% translate "Assign" %}</button>
+    </form>
+  {% endif %}
+
+  <h2 class="h5">{% translate "Notes" %}</h2>
+  {% for note in notes %}
+    <div class="border rounded p-2 mb-2"><p class="small text-body-secondary mb-1">{{ note.author.staff_profile.display_name }} · <bdi dir="ltr" class="text-nowrap">{{ note.created_at|date:"Y-m-d H:i" }}</bdi></p><p class="mb-0">{{ note.body|linebreaksbr }}</p></div>
+  {% empty %}
+    <p class="text-body-secondary">{% translate "No notes yet." %}</p>
+  {% endfor %}
+  <form method="post" action="{% url 'staff:note' item.queue item.pk %}" class="mb-4">
+    {% csrf_token %}
+    {% include "partials/_form.html" with form=note_form %}
+    <button class="btn btn-outline-secondary" type="submit">{% translate "Add note" %}</button>
+  </form>
+
+  <details>
+    <summary>{% translate "History" %}</summary>
+    <ul class="list-unstyled small mt-2">
+      {% for event in history %}<li><bdi dir="ltr" class="text-nowrap">{{ event.created_at|date:"Y-m-d H:i" }}</bdi> · {{ event.actor.staff_profile.display_name|default:event.actor }} · {{ event.action }}{% if event.reason %} · {{ event.reason }}{% endif %}</li>{% endfor %}
+    </ul>
+  </details>
+{% endblock %}

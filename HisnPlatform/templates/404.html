@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Page not found" %}{% endblock %}
+
+{% block content %}
+  <div class="error-page" data-error="404">
+    <h1 class="h3">{% translate "We can't find this page" %}</h1>
+    <p class="text-body-secondary">{% translate "The link may be old, or the page may have moved. If you followed a link inside HISN, it may belong to a workspace you are not in." %}</p>
+    <div class="d-flex flex-wrap gap-2">
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary" href="{% url 'accounts:after_login' %}">{% translate "Go to your overview" %}</a>
+      {% else %}
+        <a class="btn btn-primary" href="{% url 'core:home' %}">{% translate "Go to the home page" %}</a>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

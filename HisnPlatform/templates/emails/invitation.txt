@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate %}{{ inviter }} invited you to join {{ organization }} on HISN.{% endblocktranslate %}
+
+{% translate "Open this link to accept. It expires in 7 days and works only for this email address:" %}
+{{ link }}
+
+{% translate "If you did not expect this, ignore this email." %}

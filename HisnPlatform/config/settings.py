@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
+from django.utils.csp import CSP
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv
 
@@ -52,10 +53,15 @@ INSTALLED_APPS = [
     "reports",
     "notifications",
     "billing",
+    "django_otp",
+    "staff",
+    "consultants",
+    "axes",
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "core.middleware.DefaultLanguageMiddleware",
@@ -63,9 +69,26 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "staff.middleware.StaffSecurityMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "organizations.middleware.WorkspaceMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "accounts.backends.EmailOrUsernameBackend",
+    # Kept so sessions started with ModelBackend (demo sign-in, older sessions) stay valid.
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AXES_FAILURE_LIMIT = int(os.getenv("AXES_FAILURE_LIMIT", "5"))
+AXES_COOLOFF_TIME = 0.25
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = "registration/locked_out.html"
+AXES_SENSITIVE_PARAMETERS = ["password"]
 
 ROOT_URLCONF = "config.urls"
 
@@ -81,6 +104,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.site",
+                "core.context_processors.workspace",
+                "staff.context_processors.console",
             ],
         },
     },
@@ -98,13 +123,14 @@ if os.getenv("POSTGRES_DB"):
             "HOST": os.getenv("POSTGRES_HOST", "localhost"),
             "PORT": os.getenv("POSTGRES_PORT", "5432"),
             "CONN_MAX_AGE": int(os.getenv("POSTGRES_CONN_MAX_AGE", "60")),
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 else:
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": os.getenv("SQLITE_PATH") or BASE_DIR / "db.sqlite3",
         }
     }
 
@@ -120,7 +146,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "core:overview"
+LOGIN_REDIRECT_URL = "accounts:after_login"
 LOGOUT_REDIRECT_URL = "core:home"
 
 LANGUAGE_CODE = "ar"
@@ -172,24 +198,59 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "same-origin"
 X_FRAME_OPTIONS = "DENY"
 
+# Content Security Policy (Django 6 built-in). Scripts and styles: this site and the pinned jsDelivr
+# files (with SRI). Forms may post to this site; paid checkout then redirects to Moyasar, which
+# browsers check against form-action. Set HISN_CSP_REPORT_ONLY=1 to observe before enforcing.
+_CDN = "https://cdn.jsdelivr.net"
+_CSP = {
+    "default-src": [CSP.SELF],
+    "script-src": [CSP.SELF, _CDN],
+    "style-src": [CSP.SELF, _CDN],
+    "img-src": [CSP.SELF, "data:"],
+    "font-src": [CSP.SELF],
+    "connect-src": [CSP.SELF],
+    "form-action": [CSP.SELF, "https://checkout.moyasar.com", "https://*.moyasar.com"],
+    "frame-ancestors": [CSP.NONE],
+    "base-uri": [CSP.SELF],
+    "object-src": [CSP.NONE],
+}
+if env_bool("HISN_CSP_REPORT_ONLY", False):
+    SECURE_CSP_REPORT_ONLY = _CSP
+else:
+    SECURE_CSP = _CSP
+
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env_bool("DJANGO_SECURE_SSL_REDIRECT", True)
+    # Load balancers often probe over plain HTTP inside the network.
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.getenv("DJANGO_HSTS_SECONDS", "0"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_HSTS_INCLUDE_SUBDOMAINS", False)
     SECURE_HSTS_PRELOAD = False
 
+# One line per event on stdout, with time, level and source, for the container's log collector.
+# Secrets never reach the logs: audit data goes through organizations.tenancy.scrub().
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "formatters": {
+        "line": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"},
+    },
     "handlers": {
-        "console": {"class": "logging.StreamHandler"},
+        "console": {"class": "logging.StreamHandler", "formatter": "line"},
     },
     "root": {
         "handlers": ["console"],
         "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
+    },
+    "loggers": {
+        # Bad Host headers, CSRF failures and suspicious operations.
+        "django.security": {"level": "WARNING", "propagate": True},
+        # 4xx noise from scanners stays out; 5xx errors are still logged.
+        "django.request": {"level": "ERROR", "propagate": True},
     },
 }
 
@@ -198,6 +259,9 @@ if DEMO_MODE_ENABLED and HISN_ENV == "production":
     raise ImproperlyConfigured("HISN_DEMO_MODE must be off in production")
 
 CREDENTIALS_ENCRYPTION_KEY = os.getenv("CREDENTIALS_ENCRYPTION_KEY", "")
+
+# Contact for /.well-known/security.txt (RFC 9116), e.g. mailto:security@example.com. Empty: not served.
+SECURITY_CONTACT = os.getenv("HISN_SECURITY_CONTACT", "")
 
 MOYASAR_ENVIRONMENT = os.getenv("MOYASAR_ENVIRONMENT", "test")
 MOYASAR_PUBLISHABLE_KEY = os.getenv("MOYASAR_PUBLISHABLE_KEY", "")
@@ -215,3 +279,60 @@ TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 DEEPSEEK_ENABLED = env_bool("DEEPSEEK_ENABLED", False)
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
 DEEPSEEK_BUDGET_USD = os.getenv("DEEPSEEK_BUDGET_USD", "5.00")
+DEEPSEEK_BASE_URL = "https://api.deepseek.com"
+DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-flash")
+DEEPSEEK_PRICING = {
+    "deepseek-flash": {
+        "input_cache_miss_per_million": "0.30",
+        "output_per_million": "1.20",
+        "verified_on": "2026-12-14",
+    },
+}
+DEEPSEEK_MAX_INPUT_TOKENS = 1200
+DEEPSEEK_MAX_OUTPUT_TOKENS = 500
+DEEPSEEK_SAFETY_MARGIN = "1.5"
+DEEPSEEK_USER_DAILY_LIMIT = int(os.getenv("DEEPSEEK_USER_DAILY_LIMIT", "10"))
+DEEPSEEK_TIMEOUT_SECONDS = 20
+
+MOYASAR_API_BASE = "https://api.moyasar.com/v1"
+MOYASAR_MERCHANT_NAME = os.getenv("MOYASAR_MERCHANT_NAME", "")
+MOYASAR_TERMS_VERSION = os.getenv("MOYASAR_TERMS_VERSION", "2026-12-draft")
+MOYASAR_TAX_NOTE = os.getenv("MOYASAR_TAX_NOTE", "")
+
+SITE_URL = os.getenv("HISN_SITE_URL", "http://localhost:8000").rstrip("/")
+
+# Platform staff sessions are shorter than customer sessions (phase-0 A-0-3).
+STAFF_SESSION_IDLE_SECONDS = int(os.getenv("HISN_STAFF_SESSION_IDLE_SECONDS", str(30 * 60)))
+STAFF_SESSION_MAX_SECONDS = int(os.getenv("HISN_STAFF_SESSION_MAX_SECONDS", str(8 * 60 * 60)))
+OTP_ADMIN_HIDE_SENSITIVE_DATA = True
+
+HISN_FLAGS_ON = env_list("HISN_FLAGS_ON")
+HISN_FLAGS_OFF = env_list("HISN_FLAGS_OFF")
+
+JOBS_RUN_INLINE = env_bool("HISN_JOBS_RUN_INLINE", False)
+MANUAL_RECHECK_COOLDOWN_SECONDS = int(os.getenv("HISN_RECHECK_COOLDOWN_SECONDS", "120"))
+DOMAIN_CHALLENGE_TTL_DAYS = 7
+DOMAIN_REVALIDATE_DAYS = 7
+PROVIDER_STALE_HOURS = 48
+
+DEMO_PASSWORD = os.getenv("HISN_DEMO_PASSWORD", "")
+
+MESSAGE_REVIEW_MAX_BYTES = 256 * 1024
+
+# Rate limits (sign-up, staff 2FA) and the AI cache need one store shared by every gunicorn worker.
+# "database" uses the main database (run `python manage.py createcachetable` once per deploy);
+# "locmem" counts per process and is only for local work and tests.
+HISN_CACHE = os.getenv("HISN_CACHE", "database" if HISN_ENV == "production" else "locmem")
+if HISN_CACHE == "database":
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+            "LOCATION": "hisn_cache",
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        }
+    }

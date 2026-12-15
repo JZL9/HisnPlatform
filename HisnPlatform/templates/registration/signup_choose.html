@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Create your account" %}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <h1 class="h3 mb-2">{% translate "Create your account" %}</h1>
+      <p class="text-muted-hisn mb-4">{% translate "Choose how you will use HISN." %}</p>
+      <div class="row g-3" data-chooser>
+        <div class="col-md-6">
+          {% url 'accounts:signup_company' as company_url %}
+          {% translate "For my company" as company_title %}
+          {% translate "Check your website and email, fix the gaps, and hire an expert when you need one." as company_text %}
+          {% include "partials/_choice_card.html" with href=company_url choice="company" icon="building" title=company_title text=company_text %}
+        </div>
+        <div class="col-md-6">
+          {% url 'accounts:signup_consultant' as consultant_url %}
+          {% translate "I'm a consultant" as consultant_title %}
+          {% translate "Offer your cybersecurity services to companies on HISN after a short review." as consultant_text %}
+          {% include "partials/_choice_card.html" with href=consultant_url choice="consultant" icon="user-check" title=consultant_title text=consultant_text %}
+        </div>
+      </div>
+      <p class="small mt-4 mb-0">
+        {% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+      </p>
+    </div>
+  </div>
+{% endblock %}

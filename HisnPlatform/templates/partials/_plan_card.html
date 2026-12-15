@@ -1,7 +1,7 @@
 {% load i18n %}
-<div class="card h-100 plan-card">
+<div class="card h-100 plan-card{% if current_plan and current_plan.code == plan.code %} border-primary{% endif %}">
   <div class="card-body d-flex flex-column">
-    <h2 class="h4">{{ plan.name }}</h2>
+    <h2 class="h4">{{ plan.name }}{% if current_plan and current_plan.code == plan.code %} <span class="badge text-bg-primary fs-6">{% translate "Current" %}</span>{% endif %}</h2>
     <p class="fs-3 fw-semibold mb-1">
       {% blocktranslate with price=plan.monthly_price_sar|floatformat:0 %}<bdi>{{ price }}</bdi> SAR / month{% endblocktranslate %}
     </p>
@@ -16,8 +16,18 @@
         {% if not user.is_authenticated %}
           <a class="btn btn-primary w-100" href="{% url 'accounts:signup' %}">{% translate "Start free" %}</a>
         {% endif %}
-      {% else %}
-        <p class="small text-body-secondary mb-0">{% translate "Live billing pending verification" %}</p>
+      {% elif in_billing and is_owner and not subscription and not workspace.is_demo %}
+        {% if billing_ready %}
+          <a class="btn btn-primary w-100" href="{% url 'billing:checkout' plan.code %}">{% translate "Choose this plan" %}</a>
+        {% else %}
+          <p class="small text-body-secondary mb-0">{% translate "Online payment is not configured on this server yet." %}</p>
+        {% endif %}
+      {% elif not in_billing %}
+        {% if user.is_authenticated %}
+          <a class="btn btn-outline-primary w-100" href="{% url 'billing:index' %}">{% translate "See billing" %}</a>
+        {% else %}
+          <a class="btn btn-outline-primary w-100" href="{% url 'accounts:signup' %}">{% translate "Start free, upgrade later" %}</a>
+        {% endif %}
       {% endif %}
     </div>
   </div>

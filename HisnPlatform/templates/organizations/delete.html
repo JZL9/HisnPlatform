@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Delete workspace" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 text-danger">{% translate "Delete workspace" %}</h1>
+  <p>{% blocktranslate with name=workspace.name %}This permanently deletes <strong>{{ name }}</strong> and everything in it. It cannot be undone.{% endblocktranslate %}</p>
+  <form method="post" novalidate class="col-md-6">
+    {% csrf_token %}
+    {% include "partials/_form.html" %}
+    <button class="btn btn-danger" type="submit">{% translate "Delete permanently" %}</button>
+    <a class="btn btn-link" href="{% url 'organizations:settings' %}">{% translate "Cancel" %}</a>
+  </form>
+{% endblock %}

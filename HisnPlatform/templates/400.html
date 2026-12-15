@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Bad request" %}{% endblock %}
+
+{% block content %}
+  <div class="error-page" data-error="400">
+    <h1 class="h3">{% translate "We couldn't read that request" %}</h1>
+    <p class="text-body-secondary">{% translate "Check the address and try again." %}</p>
+    <a class="btn btn-primary" href="{% url 'core:home' %}">{% translate "Go to the home page" %}</a>
+  </div>
+{% endblock %}

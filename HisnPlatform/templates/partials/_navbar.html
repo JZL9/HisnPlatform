@@ -12,11 +12,16 @@
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto">
         {% if user.is_authenticated %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'core:overview' %}">{% translate "Overview" %}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'accounts:after_login' %}">{% translate "Overview" %}</a></li>
         {% else %}
+          {% if request.resolver_match.url_name == "home" and compare_rows %}
+            <li class="nav-item"><a class="nav-link" href="#features">{% translate "Features" %}</a></li>
+            <li class="nav-item"><a class="nav-link" href="#pricing">{% translate "Pricing" %}</a></li>
+          {% else %}
           <li class="nav-item"><a class="nav-link" href="{% url 'core:how_it_works' %}">{% translate "How it works" %}</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'core:pricing' %}">{% translate "Pricing" %}</a></li>
           <li class="nav-item"><a class="nav-link" href="{% url 'core:demo' %}">{% translate "Demo" %}</a></li>
+          {% endif %}
         {% endif %}
       </ul>
       <div class="d-flex flex-wrap align-items-center gap-2">

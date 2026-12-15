@@ -1,0 +1,54 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Staff" %}{% endblock %}
+
+{% block staff_content %}
+  <h1 class="h3 mb-3">{% translate "Staff" %}</h1>
+  <div class="table-responsive mb-4">
+    <table class="table align-middle">
+      <thead><tr><th scope="col">{% translate "Name" %}</th><th scope="col">{% translate "Groups" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th></tr></thead>
+      <tbody>
+        {% for profile in profiles %}
+          <tr>
+            <td>{{ profile.display_name }}<br><span class="small text-body-secondary">{{ profile.user.email }}</span></td>
+            <td>{% for m in profile.memberships.all %}<span class="badge text-bg-light border">{{ m.group_label }} · {{ m.get_level_display }}</span> {% endfor %}</td>
+            <td>{% if profile.deactivated_at %}{% translate "Deactivated" %}{% else %}{% translate "Active" %}{% endif %}</td>
+            <td>
+              {% if not profile.deactivated_at and profile.user != request.user %}
+                <details>
+                  <summary>{% translate "More" %}</summary>
+                  <form method="post" action="{% url 'staff:admin_membership' profile.pk %}" class="mt-2">
+                    {% csrf_token %}
+                    {% include "partials/_form.html" with form=membership_form %}
+                    <button class="btn btn-sm btn-outline-primary" type="submit">{% translate "Save group" %}</button>
+                    <button class="btn btn-sm btn-outline-danger" type="submit" name="remove" value="1">{% translate "Remove group" %}</button>
+                  </form>
+                  <a class="btn btn-sm btn-link text-danger" href="{% url 'staff:admin_deactivate' profile.pk %}">{% translate "Deactivate" %}</a>
+                </details>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if invitations %}
+    <h2 class="h5">{% translate "Open invitations" %}</h2>
+    <ul class="list-unstyled">
+      {% for inv in invitations %}
+        <li class="d-flex flex-wrap align-items-center gap-2 mb-2">{{ inv.email }} · {{ inv.group_label }} · {{ inv.get_level_display }}
+          <form method="post" action="{% url 'staff:admin_revoke_invitation' inv.pk %}">{% csrf_token %}<button class="btn btn-sm btn-link text-danger" type="submit">{% translate "Revoke" %}</button></form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2 class="h5 mt-4">{% translate "Invite staff" %}</h2>
+  <form method="post" class="col-lg-6">
+    {% csrf_token %}
+    {% include "partials/_form.html" %}
+    <button class="btn btn-primary" type="submit">{% translate "Send invitation" %}</button>
+  </form>
+{% endblock %}

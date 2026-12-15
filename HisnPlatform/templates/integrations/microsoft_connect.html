@@ -1,0 +1,13 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Connect Microsoft 365" %}{% endblock %}
+
+{% block app_content %}
+  <div class="row"><div class="col-lg-8">
+    <h1 class="h3">{% translate "Connect Microsoft 365 read-only" %}</h1>
+    <p>{% translate "You will sign in with Microsoft. HISN asks for one permission: SecurityEvents.Read.All, to read Secure Score. A tenant administrator may need to approve it." %}</p>
+    <p class="small text-body-secondary">{% translate "HISN cannot change anything in your tenant. Personal Microsoft accounts are not supported." %}</p>
+    <form method="post">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Continue to Microsoft" %}</button> <a class="btn btn-link" href="{% url 'integrations:index' %}">{% translate "Cancel" %}</a></form>
+  </div></div>
+{% endblock %}

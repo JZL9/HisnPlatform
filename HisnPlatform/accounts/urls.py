@@ -2,19 +2,20 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from . import views
-from .forms import HisnPasswordChangeForm, HisnPasswordResetForm, HisnSetPasswordForm, LoginForm
+from .forms import HisnPasswordChangeForm, HisnPasswordResetForm, HisnSetPasswordForm
 
 app_name = "accounts"
 
 urlpatterns = [
     path("signup/", views.signup, name="signup"),
-    path(
-        "login/",
-        auth_views.LoginView.as_view(authentication_form=LoginForm, redirect_authenticated_user=True),
-        name="login",
-    ),
+    path("signup/company/", views.signup_company, name="signup_company"),
+    path("signup/consultant/", views.signup_consultant, name="signup_consultant"),
+    path("login/", views.SignInView.as_view(), name="login"),
+    path("after-login/", views.after_login, name="after_login"),
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("profile/", views.profile, name="profile"),
+    path("verify/<str:token>/", views.verify_email, name="verify_email"),
+    path("verify-resend/", views.resend_verification, name="resend_verification"),
     path(
         "password/change/",
         auth_views.PasswordChangeView.as_view(

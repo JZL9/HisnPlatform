@@ -1,0 +1,6 @@
+{% load i18n %}{{ message }}
+
+{% translate "Open HISN to see the details:" %}
+{{ link }}
+
+{% translate "You can change alert settings in HISN at any time." %}

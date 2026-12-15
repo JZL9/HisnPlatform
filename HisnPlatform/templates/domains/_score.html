@@ -1,0 +1,11 @@
+{% load i18n %}
+<div class="d-flex flex-wrap align-items-baseline gap-3">
+  {% if summary.withheld %}
+    <p class="fs-5 mb-0">{% translate "Score withheld" %}</p>
+    <p class="small text-body-secondary mb-0">{% blocktranslate with c=summary.coverage %}Only {{ c }}% of the weighted controls could be assessed. A score needs at least 60%.{% endblocktranslate %}</p>
+  {% else %}
+    <p class="display-6 fw-semibold mb-0"><bdi>{{ summary.score }}%</bdi></p>
+    <p class="mb-0">{% blocktranslate with c=summary.coverage %}configuration score · coverage {{ c }}%{% endblocktranslate %}</p>
+  {% endif %}
+</div>
+<p class="small text-body-secondary mb-0 mt-1">{% blocktranslate with v=summary.version %}Score method {{ v }}. The score covers public configuration only. It is not a certification and does not prove the business is safe.{% endblocktranslate %}</p>

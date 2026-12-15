@@ -3,6 +3,13 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+def _superusers_only(request):
+    # Django admin is break-glass for superusers only; platform staff use /staff/.
+    return request.user.is_active and request.user.is_superuser
+
+
+admin.site.has_permission = _superusers_only
+
 urlpatterns = [
     path("", include("core.urls")),
     path("accounts/", include("accounts.urls")),
@@ -14,6 +21,8 @@ urlpatterns = [
     path("app/notifications/", include("notifications.urls")),
     path("app/team/", include("organizations.urls")),
     path("app/billing/", include("billing.urls")),
+    path("staff/", include("staff.urls")),
+    path("consultant/", include("consultants.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]

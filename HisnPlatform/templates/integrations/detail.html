@@ -1,0 +1,85 @@
+{% extends "app_base.html" %}
+{% load i18n hisn %}
+
+{% block title %}{{ connection.get_provider_display }}{% endblock %}
+
+{% block app_content %}
+  <nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'integrations:index' %}">{% translate "Connected services" %}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ connection.get_provider_display }}</li>
+  </ol></nav>
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1">{{ connection.asset_label }}</h1>
+      <p class="mb-0">
+        {% if connection.mode == "fixture" %}<span class="badge text-bg-light border">{% translate "Sample data" %}</span>{% else %}<span class="badge text-bg-light border">{% translate "Live, read-only" %}</span>{% endif %}
+        {% if connection.is_stale %}<span class="badge text-bg-warning">{% translate "Stale" %}</span>{% else %}<span class="badge {% if connection.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ connection.get_status_display }}</span>{% endif %}
+        {% if connection.last_success_at %}<span class="small text-body-secondary">{% blocktranslate with when=connection.last_success_at|date:"Y-m-d H:i" %}Last successful sync {{ when }}{% endblocktranslate %}</span>{% endif %}
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      {% if workspace_role != "viewer" and connection.status != "revoked" %}
+        <form method="post" action="{% url 'integrations:sync' connection.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Sync now" %}</button></form>
+      {% endif %}
+      {% if workspace_role == "owner" and connection.status != "revoked" %}
+        <form method="post" action="{% url 'integrations:check_permissions' connection.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% translate "Check permissions" %}</button></form>
+        <a class="btn btn-outline-danger" href="{% url 'integrations:revoke' connection.pk %}">{% translate "Disconnect" %}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if error_text %}<div class="alert alert-warning" role="alert">{{ error_text }}</div>{% endif %}
+  {% if connection.is_stale %}<div class="alert alert-warning" role="status">{% translate "These results are more than 48 hours old. They are shown, but marked stale until a sync succeeds." %}</div>{% endif %}
+
+  {% if connection.mode == "fixture" and workspace_role != "viewer" %}
+    <section class="card mb-4 border-warning"><div class="card-body">
+      <h2 class="h6">{% translate "Sample state" %}</h2>
+      <form method="post" action="{% url 'integrations:set_fixture' connection.pk %}" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-warning" name="state" value="initial">{% translate "Before the fix" %}</button>
+        <button class="btn btn-sm btn-outline-warning" name="state" value="corrected">{% translate "After the fix" %}</button>
+        <button class="btn btn-sm btn-outline-warning" name="state" value="stale">{% translate "Make it stale" %}</button>
+      </form>
+    </div></section>
+  {% endif %}
+
+  {% if snapshot.score.current is not None and snapshot.score.max %}
+    <section class="card mb-4"><div class="card-body">
+      <h2 class="h6">{% translate "Microsoft Secure Score (reported by Microsoft)" %}</h2>
+      <p class="fs-4 mb-0"><bdi>{{ snapshot.score.current }} / {{ snapshot.score.max }}</bdi></p>
+      <p class="small text-body-secondary mb-0">{% translate "Shown separately and not mixed into the HISN configuration score." %}</p>
+    </div></section>
+  {% endif %}
+
+  {% if observations %}
+    <h2 class="h5">{% translate "Latest settings" %}</h2>
+    <div class="table-responsive mb-4">
+      <table class="table align-middle">
+        <caption class="visually-hidden">{% translate "Latest settings" %}</caption>
+        <thead><tr><th scope="col">{% translate "Setting" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Value" %}</th></tr></thead>
+        <tbody>
+          {% for obs in observations %}
+            <tr>
+              <th scope="row" class="fw-normal">{% if obs.observed.title %}{{ obs.observed.title }}{% else %}{{ obs.control|control_title }}{% endif %}</th>
+              <td>{% result_badge obs.result %}</td>
+              <td class="small">
+                {% if obs.observed.value %}<code dir="ltr">{{ obs.observed.value }}</code>{% endif %}
+                {% if obs.observed.max_score %}<bdi>{{ obs.observed.score }} / {{ obs.observed.max_score }}</bdi>{% endif %}
+                {% if obs.reason %}{{ obs.reason|reason_text }}{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <h2 class="h5">{% translate "Issues from this service" %}</h2>
+  <ul class="list-group">
+    {% for finding in findings %}
+      <li class="list-group-item d-flex flex-wrap justify-content-between gap-2"><a href="{% url 'findings:detail' finding.pk %}">{{ finding.title }}</a><span>{% severity_badge finding.severity %} <span class="badge {% status_class finding.status %}">{{ finding.get_status_display }}</span></span></li>
+    {% empty %}
+      <li class="list-group-item text-body-secondary">{% translate "No issues yet." %}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "auth_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Two-factor sign-in" %}{% endblock %}
+
+{% block auth_content %}
+  {% include "partials/_messages.html" %}
+  <h1 class="h4">{% translate "Enter your code" %}</h1>
+  <p class="text-body-secondary">{% translate "Use your authenticator app, or one of your recovery codes." %}</p>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include "partials/_form.html" %}
+    <button class="btn btn-primary w-100" type="submit">{% translate "Verify" %}</button>
+  </form>
+{% endblock %}

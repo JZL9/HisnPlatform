@@ -4,8 +4,24 @@
 {% block title %}{% translate "Reports" %}{% endblock %}
 
 {% block app_content %}
-  <h1 class="h3 mb-4">{% translate "Reports" %}</h1>
-  {% translate "No reports yet" as empty_title %}
-  {% translate "Reports are generated from a saved snapshot of your checks and findings." as empty_text %}
-  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{% translate "Reports" %}</h1>
+    {% if workspace_role != "viewer" %}<form method="post" action="{% url 'reports:create' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Create report now" %}</button></form>{% endif %}
+  </div>
+  <p class="text-body-secondary">{% translate "A report is a snapshot of the evidence at the time it was created. It does not change later." %}</p>
+  {% if page.object_list %}
+    <ul class="list-group">
+      {% for report in page %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+          <a href="{% url 'reports:detail' report.pk %}">{{ report.title }}</a>
+          <span class="small text-body-secondary">{{ report.get_kind_display }}{% if report.created_by %} · {{ report.created_by.get_username }}{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    {% include "partials/_pagination.html" %}
+  {% else %}
+    {% translate "No reports yet" as empty_title %}
+    {% translate "Create a report for management with the current score, open issues and what was fixed." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% endif %}
 {% endblock %}

@@ -9,32 +9,26 @@ PASSWORD = "Najdi-Fort-2026!"
 class SignUpTests(TestCase):
     def test_signup_creates_user_and_signs_in(self):
         response = self.client.post(
-            reverse("accounts:signup"),
-            {
-                "username": "sara",
-                "email": "Sara@Example.com",
-                "password1": PASSWORD,
-                "password2": PASSWORD,
-            },
+            reverse("accounts:signup_company"),
+            {"email": "Sara@Example.com", "password": PASSWORD, "company_name": "Sara Trading"},
         )
-        self.assertRedirects(response, reverse("core:overview"))
-        user = get_user_model().objects.get(username="sara")
-        self.assertEqual(user.email, "sara@example.com")
+        self.assertRedirects(response, reverse("core:overview"), fetch_redirect_response=False)
+        user = get_user_model().objects.get(email="sara@example.com")
+        self.assertEqual(user.username, "sara@example.com")
+        self.assertIsNone(user.email_verified_at)
+        self.assertEqual(user.memberships.get().organization.name, "Sara Trading")
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("/accounts/verify/", mail.outbox[0].body)
 
     def test_signup_rejects_duplicate_email_case_insensitively(self):
         get_user_model().objects.create_user(username="first", email="owner@example.com", password=PASSWORD)
         response = self.client.post(
-            reverse("accounts:signup"),
-            {
-                "username": "second",
-                "email": "OWNER@example.com",
-                "password1": PASSWORD,
-                "password2": PASSWORD,
-            },
+            reverse("accounts:signup_company"),
+            {"email": "OWNER@example.com", "password": PASSWORD, "company_name": "Second"},
         )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.context["form"].errors["email"])
-        self.assertFalse(get_user_model().objects.filter(username="second").exists())
+        self.assertEqual(get_user_model().objects.filter(email__iexact="owner@example.com").count(), 1)
 
 
 class LoginLogoutTests(TestCase):
@@ -45,7 +39,14 @@ class LoginLogoutTests(TestCase):
 
     def test_login_with_valid_credentials(self):
         response = self.client.post(reverse("accounts:login"), {"username": "owner", "password": PASSWORD})
-        self.assertRedirects(response, reverse("core:overview"))
+        self.assertRedirects(response, reverse("core:overview"), fetch_redirect_response=False)
+
+    def test_repeated_failures_lock_the_account_from_that_address(self):
+        for _attempt in range(5):
+            self.client.post(reverse("accounts:login"), {"username": "owner", "password": "wrong"})
+        response = self.client.post(reverse("accounts:login"), {"username": "owner", "password": PASSWORD})
+        self.assertEqual(response.status_code, 429)
+        self.assertContains(response, "15", status_code=429)
 
     def test_login_with_wrong_password_shows_error(self):
         response = self.client.post(reverse("accounts:login"), {"username": "owner", "password": "wrong"})
@@ -87,3 +88,32 @@ class ProfileTests(TestCase):
         self.assertRedirects(response, reverse("accounts:profile"))
         user.refresh_from_db()
         self.assertEqual(user.first_name, "Sara")
+
+
+class EmailVerificationTests(TestCase):
+    def test_link_confirms_only_for_its_own_user(self):
+        from accounts.verification import make_token
+
+        owner = get_user_model().objects.create_user(username="owner", email="owner@example.com", password=PASSWORD)
+        other = get_user_model().objects.create_user(username="other", email="other@example.com", password=PASSWORD)
+        token = make_token(owner)
+        self.client.force_login(other)
+        self.client.get(reverse("accounts:verify_email", args=[token]))
+        other.refresh_from_db()
+        self.assertIsNone(other.email_verified_at)
+        self.client.force_login(owner)
+        self.client.get(reverse("accounts:verify_email", args=[token]))
+        owner.refresh_from_db()
+        self.assertIsNotNone(owner.email_verified_at)
+
+    def test_changed_email_invalidates_old_link(self):
+        from accounts.verification import make_token
+
+        owner = get_user_model().objects.create_user(username="owner", email="owner@example.com", password=PASSWORD)
+        token = make_token(owner)
+        owner.email = "new@example.com"
+        owner.save()
+        self.client.force_login(owner)
+        self.client.get(reverse("accounts:verify_email", args=[token]))
+        owner.refresh_from_db()
+        self.assertIsNone(owner.email_verified_at)

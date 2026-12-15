@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Confirm subscription" %}{% endblock %}
+
+{% block app_content %}
+  <div class="row"><div class="col-lg-8 col-xl-6">
+    <h1 class="h3">{% blocktranslate with name=plan.name %}Subscribe to {{ name }}{% endblocktranslate %}</h1>
+    {% if test_mode %}<div class="alert alert-warning" role="note">{% translate "Test mode: use Moyasar test cards only. No real money moves." %}</div>{% endif %}
+    <dl class="row">
+      <dt class="col-sm-5">{% translate "Merchant" %}</dt><dd class="col-sm-7">{{ merchant|default:"—" }}</dd>
+      <dt class="col-sm-5">{% translate "Price" %}</dt><dd class="col-sm-7">{% blocktranslate with price=plan.monthly_price_sar|floatformat:2 %}<bdi>{{ price }}</bdi> SAR every month{% endblocktranslate %}</dd>
+      <dt class="col-sm-5">{% translate "Renewal" %}</dt><dd class="col-sm-7">{% translate "Renews automatically each month until you cancel." %}</dd>
+      <dt class="col-sm-5">{% translate "Cancellation" %}</dt><dd class="col-sm-7">{% translate "Cancel any time in Billing. You keep the plan until the end of the paid month, then move to Free. Your data is kept." %}</dd>
+      {% if tax_note %}<dt class="col-sm-5">{% translate "Tax" %}</dt><dd class="col-sm-7">{{ tax_note }}</dd>{% endif %}
+      <dt class="col-sm-5">{% translate "Terms version" %}</dt><dd class="col-sm-7"><code>{{ terms_version }}</code> · <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">{% translate "Read the terms" %}</a></dd>
+    </dl>
+    {% if ready %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "partials/_form.html" %}
+        <button class="btn btn-primary" type="submit">{% translate "Continue to Moyasar to pay" %}</button>
+        <a class="btn btn-link" href="{% url 'billing:index' %}">{% translate "Cancel" %}</a>
+      </form>
+      <p class="small text-body-secondary mt-2">{% translate "You will enter card details on Moyasar's page, not in HISN." %}</p>
+    {% else %}
+      <div class="alert alert-secondary" role="status">{% translate "Online payment is not configured on this server yet. No subscription can be started." %}</div>
+    {% endif %}
+  </div></div>
+{% endblock %}

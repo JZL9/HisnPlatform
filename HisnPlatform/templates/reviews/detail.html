@@ -1,0 +1,78 @@
+{% extends "app_base.html" %}
+{% load i18n hisn %}
+
+{% block title %}{{ case.reference }}{% endblock %}
+
+{% block app_content %}
+  <nav aria-label="breadcrumb"><ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'reviews:index' %}">{% translate "Message review" %}</a></li>
+    <li class="breadcrumb-item active" aria-current="page"><bdi dir="ltr">{{ case.reference }}</bdi></li>
+  </ol></nav>
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <h1 class="h3 mb-1"><bdi dir="ltr">{{ case.reference }}</bdi> · {{ case.get_kind_display }}</h1>
+      <p class="text-body-secondary mb-0">{{ case.created_at|date:"Y-m-d H:i" }} · {{ case.get_status_display }}{% if case.assignee %} · {{ case.assignee.get_username }}{% endif %}</p>
+    </div>
+    <span class="badge fs-6 {% if case.verdict == 'suspicious' %}text-bg-danger{% elif case.verdict == 'inconclusive' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ verdict_label }}</span>
+  </div>
+
+  {% if case.payment_related %}
+    <div class="alert alert-danger" role="alert">
+      <h2 class="h6">{% translate "Do not pay or change bank details yet" %}</h2>
+      <p class="mb-0">{% translate "Confirm the request with the supplier using a phone number or contact you already had, not one in this message. Record how you confirmed it below." %}</p>
+    </div>
+  {% elif case.verdict == "no_signals" %}
+    <div class="alert alert-secondary" role="note">{% translate "The rules found no warning signs. That does not prove the message is safe." %}</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-xl-7">
+      <h2 class="h5">{% translate "Warning signs found" %}</h2>
+      <ul class="list-group mb-4">
+        {% for signal in signals %}
+          <li class="list-group-item"><p class="fw-semibold mb-1">{{ signal.title }}</p><p class="small mb-0">{{ signal.explanation }}{% if signal.detail.expected %} <bdi dir="ltr">({{ signal.detail.seen }} ≠ {{ signal.detail.expected }})</bdi>{% elif signal.detail.shown %} <bdi dir="ltr">({{ signal.detail.shown }} → {{ signal.detail.actual }})</bdi>{% elif signal.detail.reply_domain %} <bdi dir="ltr">({{ signal.detail.sender_domain }} → {{ signal.detail.reply_domain }})</bdi>{% endif %}</p></li>
+        {% empty %}
+          <li class="list-group-item text-body-secondary">{% translate "None." %}</li>
+        {% endfor %}
+      </ul>
+      <h2 class="h5">{% translate "What HISN could not check" %}</h2>
+      <ul class="small">{% for item in unknowns %}<li>{{ item }}</li>{% endfor %}</ul>
+
+      <h2 class="h5">{% translate "History" %}</h2>
+      <ol class="list-unstyled border-start ps-3">
+        {% for event in events %}
+          <li class="mb-2"><span class="fw-semibold">{{ event_kinds|lookup:event.kind|default:event.kind }}</span> <span class="small text-body-secondary">· {{ event.created_at|date:"Y-m-d H:i" }}{% if event.actor %} · {{ event.actor.get_username }}{% endif %}</span>{% if event.note %}<div class="small">{{ event.note }}</div>{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </div>
+    <div class="col-xl-5">
+      {% if case.outcome %}
+        <section class="card mb-3"><div class="card-body">
+          <h2 class="h6">{% translate "Independent verification" %}</h2>
+          <p class="mb-0">{{ case.get_verification_method_display }}: <strong>{{ case.get_outcome_display }}</strong></p>
+        </div></section>
+      {% endif %}
+      {% if can_work and case.is_open %}
+        <section class="card mb-3"><div class="card-body">
+          <h2 class="h6">{% translate "Assign" %}</h2>
+          <form method="post" action="{% url 'reviews:assign' case.pk %}" novalidate>{% csrf_token %}{% include "partials/_form.html" with form=assign_form %}<button class="btn btn-sm btn-outline-primary" type="submit">{% translate "Assign" %}</button></form>
+        </div></section>
+        <section class="card mb-3"><div class="card-body">
+          <h2 class="h6">{% translate "Record an independent check" %}</h2>
+          <form method="post" action="{% url 'reviews:verify' case.pk %}" novalidate>{% csrf_token %}{% include "partials/_form.html" with form=verify_form %}<button class="btn btn-sm btn-primary" type="submit">{% translate "Save" %}</button></form>
+        </div></section>
+        <section class="card"><div class="card-body">
+          <h2 class="h6">{% translate "Close or escalate" %}</h2>
+          <form method="post" action="{% url 'reviews:decide' case.pk %}" novalidate>
+            {% csrf_token %}
+            <div class="mb-3"><label class="form-label" for="{{ decision_form.reason.id_for_label }}">{{ decision_form.reason.label }}</label>{{ decision_form.reason }}</div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary" name="decision" value="close" type="submit">{% translate "Close" %}</button>
+              <button class="btn btn-sm btn-outline-danger" name="decision" value="escalate" type="submit">{% translate "Escalate to owners" %}</button>
+            </div>
+          </form>
+        </div></section>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

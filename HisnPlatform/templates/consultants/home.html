@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Tickets" %}{% endblock %}
+
+
+{% block app_content %}
+  <h1 class="h3 mb-4">{% translate "Open tickets that need a reply" %}</h1>
+  <div class="card mb-4">
+    <div class="card-body">
+      {% translate "Your account" as s1 %}{% translate "Your profile" as s2 %}{% translate "HISN review" as s3 %}
+      <ol class="steps" aria-label="{% translate 'Progress' %}">
+        <li class="is-done">{{ s1 }}</li>
+        <li aria-current="step">{{ s2 }}</li>
+        <li>{{ s3 }}</li>
+      </ol>
+      <p class="mb-3">{% translate "Companies can send you tickets after the HISN team reviews your profile." %}</p>
+      <span class="btn btn-primary disabled" aria-disabled="true">{% translate "Complete your profile" %}</span>
+      <p class="small text-muted-hisn mt-2 mb-0">{% translate "The profile form opens soon. We will email you when it is ready." %}</p>
+    </div>
+  </div>
+{% endblock %}

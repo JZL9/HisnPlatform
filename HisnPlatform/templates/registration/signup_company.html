@@ -1,0 +1,26 @@
+{% extends "auth_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Start free" %}{% endblock %}
+
+{% block auth_content %}
+  <h1 class="h4 mb-2">{% translate "Start free" %}</h1>
+  <p class="text-muted-hisn small mb-4">
+    {% if plan %}
+      {% blocktranslate with name=plan.name %}Your workspace starts on Free. You can finish the {{ name }} upgrade right after.{% endblocktranslate %}
+    {% else %}
+      {% translate "No card needed. You can upgrade later." %}
+    {% endif %}
+  </p>
+  {% if domain %}
+    <p class="small mb-3">{% blocktranslate %}We will add <bdi dir="ltr">{{ domain }}</bdi> for you once your workspace is ready.{% endblocktranslate %}</p>
+  {% endif %}
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "partials/_form.html" %}
+    <button type="submit" class="btn btn-primary w-100">{% translate "Create account" %}</button>
+  </form>
+  <p class="small mt-3 mb-0">
+    {% translate "Already have an account?" %} <a href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+  </p>
+{% endblock %}

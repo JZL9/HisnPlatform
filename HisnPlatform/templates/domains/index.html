@@ -4,24 +4,37 @@
 {% block title %}{% translate "Domains" %}{% endblock %}
 
 {% block app_content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
     <h1 class="h3 mb-0">{% translate "Domains" %}</h1>
-    <a class="btn btn-primary" href="{% url 'domains:create' %}">{% translate "Add a domain" %}</a>
+    {% if workspace_role == "owner" %}
+      {% if can_add %}<a class="btn btn-primary" href="{% url 'domains:create' %}">{% translate "Add a domain" %}</a>
+      {% else %}<a class="btn btn-outline-primary" href="{% url 'billing:index' %}">{% translate "Upgrade to add more" %}</a>{% endif %}
+    {% endif %}
   </div>
+  <p class="text-body-secondary mb-4">{% blocktranslate with used=active_count limit=limit %}{{ used }} of {{ limit }} monitored domains used{% endblocktranslate %}</p>
 
-  {% if domains %}
+  {% if rows %}
     <ul class="list-group">
-      {% for domain in domains %}
+      {% for row in rows %}
         <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
           <div>
-            <p class="fw-semibold mb-0"><a href="{% url 'domains:detail' domain.pk %}">{{ domain.name }}</a></p>
-            {% if domain.label %}<p class="text-body-secondary small mb-0">{{ domain.label }}</p>{% endif %}
+            <p class="fw-semibold mb-0"><a href="{% url 'domains:detail' row.domain.pk %}"><bdi dir="ltr">{{ row.domain.display_name }}</bdi></a></p>
+            <p class="text-body-secondary small mb-0">
+              {% if row.domain.label %}{{ row.domain.label }} · {% endif %}
+              {% if row.run %}{% blocktranslate with when=row.run.finished_at|timesince %}Checked {{ when }} ago{% endblocktranslate %}{% else %}{% translate "Not checked yet" %}{% endif %}
+              {% if not row.domain.monitoring_enabled %} · {% translate "Monitoring paused" %}{% endif %}
+            </p>
           </div>
-          {% if domain.is_verified %}
-            <span class="badge text-bg-success">✓ {% translate "Verified" %}</span>
-          {% else %}
-            <span class="badge text-bg-warning">⏳ {% translate "Pending verification" %}</span>
-          {% endif %}
+          <div class="d-flex gap-2 align-items-center">
+            {% if row.run and row.run.score is not None %}<span class="badge text-bg-light border">{% blocktranslate with score=row.run.score %}Score {{ score }}%{% endblocktranslate %}</span>{% endif %}
+            {% if row.domain.is_verified %}
+              <span class="badge text-bg-success">✓ {% translate "Verified" %}</span>
+            {% elif row.domain.status == "lapsed" %}
+              <span class="badge text-bg-danger">{% translate "Ownership lapsed" %}</span>
+            {% else %}
+              <span class="badge text-bg-warning">⏳ {% translate "Pending verification" %}</span>
+            {% endif %}
+          </div>
         </li>
       {% endfor %}
     </ul>

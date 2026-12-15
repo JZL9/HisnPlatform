@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "No access" %}{% endblock %}
+
+{% block content %}
+  <div class="error-page" data-error="403">
+    <h1 class="h3">{% translate "You don't have access to this page" %}</h1>
+    <p class="text-body-secondary">{% translate "Your account or role can't open it. Ask the workspace owner if you need access." %}</p>
+    {% if user.is_authenticated %}
+      <a class="btn btn-primary" href="{% url 'accounts:after_login' %}">{% translate "Go to your overview" %}</a>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'accounts:login' %}">{% translate "Sign in" %}</a>
+    {% endif %}
+  </div>
+{% endblock %}

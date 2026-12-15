@@ -1,51 +1,114 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 
-{% block title %}{{ domain.name }}{% endblock %}
+{% block title %}{{ domain.display_name }}{% endblock %}
 
 {% block app_content %}
   <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
       <li class="breadcrumb-item"><a href="{% url 'domains:index' %}">{% translate "Domains" %}</a></li>
-      <li class="breadcrumb-item active" aria-current="page">{{ domain.name }}</li>
+      <li class="breadcrumb-item active" aria-current="page"><bdi dir="ltr">{{ domain.display_name }}</bdi></li>
     </ol>
   </nav>
 
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
     <div>
-      <h1 class="h3 mb-1">{{ domain.name }}</h1>
+      <h1 class="h3 mb-1"><bdi dir="ltr">{{ domain.display_name }}</bdi></h1>
       {% if domain.label %}<p class="text-body-secondary mb-0">{{ domain.label }}</p>{% endif %}
     </div>
     <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-outline-secondary" href="{% url 'domains:update' domain.pk %}">{% translate "Edit" %}</a>
-      <a class="btn btn-outline-danger" href="{% url 'domains:delete' domain.pk %}">{% translate "Delete" %}</a>
+      {% if workspace_role != "viewer" and domain.can_be_checked or workspace_role != "viewer" and workspace.is_demo %}
+        <form method="post" action="{% url 'domains:run_check' domain.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit" {% if active %}disabled{% endif %}>{% if latest %}{% translate "Recheck now" %}{% else %}{% translate "Run first check" %}{% endif %}</button></form>
+      {% endif %}
+      {% if workspace_role == "owner" %}
+        <form method="post" action="{% url 'domains:toggle_monitoring' domain.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% if domain.monitoring_enabled %}{% translate "Pause monitoring" %}{% else %}{% translate "Resume monitoring" %}{% endif %}</button></form>
+        <a class="btn btn-outline-secondary" href="{% url 'domains:update' domain.pk %}">{% translate "Edit" %}</a>
+        <a class="btn btn-outline-danger" href="{% url 'domains:delete' domain.pk %}">{% translate "Delete" %}</a>
+      {% endif %}
     </div>
   </div>
 
+  {% if active %}{% include "domains/_run_status.html" with run=active %}{% endif %}
+
+  {% if domain.status == "lapsed" %}
+    <div class="alert alert-danger" role="alert">{% translate "HISN could no longer find your verification TXT record, so checks are paused. Add the record again and verify to resume." %}</div>
+  {% endif %}
+
   {% if domain.is_verified %}
-    <div class="alert alert-success" role="status">
-      ✓ {% blocktranslate with date=domain.verified_at|date:"Y-m-d" %}Ownership verified on {{ date }}.{% endblocktranslate %}
-    </div>
-  {% else %}
-    <section class="card" aria-labelledby="verifyTitle">
+    <p class="text-success mb-3">✓ {% blocktranslate with date=domain.verified_at|date:"Y-m-d" %}Ownership verified on {{ date }}. HISN re-confirms it weekly.{% endblocktranslate %}</p>
+  {% elif not workspace.is_demo %}
+    <section class="card mb-4" aria-labelledby="verifyTitle">
       <div class="card-body">
         <h2 class="h5" id="verifyTitle">⏳ {% translate "Prove you own this domain" %}</h2>
-        <p class="text-body-secondary">
-          {% translate "Add this TXT record in your DNS provider. It can take a few minutes to appear." %}
-        </p>
+        <p class="text-body-secondary">{% translate "Add this TXT record in your DNS provider. It can take a few minutes to appear. No check runs before ownership is proven." %}</p>
         <dl class="row mb-0">
-          <dt class="col-sm-3">{% translate "Type" %}</dt>
-          <dd class="col-sm-9"><code>TXT</code></dd>
-          <dt class="col-sm-3">{% translate "Name / Host" %}</dt>
-          <dd class="col-sm-9"><code>@</code></dd>
-          <dt class="col-sm-3">{% translate "Value" %}</dt>
-          <dd class="col-sm-9"><code class="text-break">{{ domain.verification_token }}</code></dd>
+          <dt class="col-sm-3">{% translate "Type" %}</dt><dd class="col-sm-9"><code>TXT</code></dd>
+          <dt class="col-sm-3">{% translate "Name / Host" %}</dt><dd class="col-sm-9"><code>@</code></dd>
+          <dt class="col-sm-3">{% translate "Value" %}</dt><dd class="col-sm-9"><code class="text-break" dir="ltr">{{ domain.verification_token }}</code></dd>
+          <dt class="col-sm-3">{% translate "Valid until" %}</dt><dd class="col-sm-9"><time datetime="{{ domain.verification_expires_at|date:'c' }}">{{ domain.verification_expires_at|date:"Y-m-d H:i" }}</time>{% if domain.challenge_expired %} <span class="badge text-bg-danger">{% translate "Expired" %}</span>{% endif %}</dd>
         </dl>
-        <form method="post" action="{% url 'domains:verify' domain.pk %}" class="mt-3">
-          {% csrf_token %}
-          <button class="btn btn-primary" type="submit">{% translate "Check now" %}</button>
-        </form>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+          {% if not domain.challenge_expired and workspace_role != "viewer" %}
+            <form method="post" action="{% url 'domains:verify' domain.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Check the TXT record" %}</button></form>
+          {% endif %}
+          {% if workspace_role == "owner" %}
+            <form method="post" action="{% url 'domains:regenerate_challenge' domain.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% translate "Create a new value" %}</button></form>
+          {% endif %}
+        </div>
       </div>
     </section>
+  {% endif %}
+
+  {% if workspace.is_demo and workspace_role != "viewer" %}
+    <section class="card mb-4 border-warning"><div class="card-body">
+      <h2 class="h6">{% translate "Demo sample state" %}</h2>
+      <p class="small text-body-secondary">{% translate "Switch the sample data to show what happens after a fix, then run a recheck." %}</p>
+      <form method="post" action="{% url 'domains:set_fixture' domain.pk %}" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        <button class="btn btn-sm {% if domain.fixture_state != 'corrected' %}btn-warning{% else %}btn-outline-warning{% endif %}" name="state" value="initial">{% translate "Before the fix" %}</button>
+        <button class="btn btn-sm {% if domain.fixture_state == 'corrected' %}btn-warning{% else %}btn-outline-warning{% endif %}" name="state" value="corrected">{% translate "After the DMARC fix" %}</button>
+      </form>
+    </div></section>
+  {% endif %}
+
+  {% if latest %}
+    <section class="card mb-4" aria-labelledby="scoreTitle"><div class="card-body">
+      <h2 class="h5 visually-hidden" id="scoreTitle">{% translate "Configuration score" %}</h2>
+      {% include "domains/_score.html" %}
+      <p class="small mb-0 mt-2">
+        {% blocktranslate with when=latest.finished_at|date:"Y-m-d H:i" source=latest.get_source_display %}Last check {{ when }} · {{ source }}{% endblocktranslate %}
+        {% if latest.status == "partial" %} · <span class="text-warning-emphasis">{% translate "Some sections could not be checked" %}</span>{% endif %}
+        {% if uptime %} · {% blocktranslate with p=uptime.percent n=uptime.samples %}HTTPS answered in {{ p }}% of the last {{ n }} checks{% endblocktranslate %}{% endif %}
+      </p>
+    </div></section>
+
+    <div class="row g-4">
+      <div class="col-xl-8">
+        <h2 class="h5">{% translate "Latest results" %}</h2>
+        {% include "domains/_observations.html" with hide_evidence=False %}
+      </div>
+      <div class="col-xl-4">
+        <h2 class="h5">{% translate "Open issues" %}</h2>
+        <ul class="list-group mb-3">
+          {% for finding in open_findings %}
+            <li class="list-group-item"><a href="{% url 'findings:detail' finding.pk %}">{{ finding.title }}</a><div class="small">{% severity_badge finding.severity %} <span class="badge {% status_class finding.status %}">{{ finding.get_status_display }}</span></div></li>
+          {% empty %}
+            <li class="list-group-item text-body-secondary">{% translate "No open issues for this domain." %}</li>
+          {% endfor %}
+        </ul>
+        <h2 class="h6">{% translate "Recent checks" %}</h2>
+        <ul class="list-unstyled small">
+          {% for run in runs %}
+            <li><a href="{% url 'domains:run_detail' domain.pk run.pk %}">{{ run.created_at|date:"Y-m-d H:i" }}</a> · {{ run.get_status_display }}{% if run.score is not None %} · <bdi>{{ run.score }}%</bdi>{% endif %}</li>
+          {% endfor %}
+        </ul>
+        <a class="small" href="{% url 'domains:runs' domain.pk %}">{% translate "All checks" %}</a>
+        {% if workspace_role != "viewer" %} · <a class="small" href="{% url 'domains:import' domain.pk %}">{% translate "Import findings from another tool" %}</a>{% endif %}
+      </div>
+    </div>
+  {% elif domain.can_be_checked or workspace.is_demo %}
+    {% translate "No checks yet" as empty_title %}
+    {% translate "Run the first check to see email, DNS and website results for this domain." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
   {% endif %}
 {% endblock %}

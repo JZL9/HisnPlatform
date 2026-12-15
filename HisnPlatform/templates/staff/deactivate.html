@@ -1,0 +1,15 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Deactivate staff" %}{% endblock %}
+
+{% block staff_content %}
+  <h1 class="h3">{% blocktranslate with name=profile.display_name %}Deactivate {{ name }}?{% endblocktranslate %}</h1>
+  <p>{% translate "They are signed out at once and cannot sign in again. Their history stays." %}</p>
+  <form method="post" class="col-lg-6">
+    {% csrf_token %}
+    {% include "partials/_form.html" %}
+    <button class="btn btn-danger" type="submit">{% translate "Deactivate" %}</button>
+    <a class="btn btn-link" href="{% url 'staff:admin_staff' %}">{% translate "Keep active" %}</a>
+  </form>
+{% endblock %}

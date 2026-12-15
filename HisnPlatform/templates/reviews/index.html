@@ -1,11 +1,47 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 
 {% block title %}{% translate "Message review" %}{% endblock %}
 
 {% block app_content %}
-  <h1 class="h3 mb-4">{% translate "Message review" %}</h1>
-  {% translate "No reviews yet" as empty_title %}
-  {% translate "Paste a suspicious email or invoice instruction to see which warning signs it contains." as empty_text %}
-  {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">{% translate "Message review" %}</h1>
+    {% if workspace_role != "viewer" %}<a class="btn btn-primary{% if not remaining %} disabled{% endif %}" href="{% url 'reviews:create' %}" {% if not remaining %}aria-disabled="true"{% endif %}>{% translate "Review a message" %}</a>{% endif %}
+  </div>
+  <p class="text-body-secondary">{% blocktranslate with left=remaining limit=limit %}{{ left }} of {{ limit }} reviews left this month.{% endblocktranslate %} {% translate "Check suspicious emails and payment instructions before acting. The original text is never stored." %}</p>
+
+  <form method="get" class="d-flex gap-2 mb-3">
+    <label class="visually-hidden" for="statusFilter">{% translate "Status" %}</label>
+    <select class="form-select form-select-sm w-auto" id="statusFilter" name="status">
+      <option value="">{% translate "All" %}</option>
+      <option value="open"{% if status == "open" %} selected{% endif %}>{% translate "Still open" %}</option>
+      {% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Filter" %}</button>
+  </form>
+
+  {% if page.object_list %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <caption class="visually-hidden">{% translate "Message reviews" %}</caption>
+        <thead><tr><th scope="col">{% translate "Reference" %}</th><th scope="col">{% translate "Type" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Status" %}</th><th scope="col">{% translate "Created" %}</th></tr></thead>
+        <tbody>
+          {% for case in page %}
+            <tr>
+              <td><a href="{% url 'reviews:detail' case.pk %}"><bdi dir="ltr">{{ case.reference }}</bdi></a></td>
+              <td>{{ case.get_kind_display }}</td>
+              <td><span class="badge {% if case.verdict == 'suspicious' %}text-bg-danger{% elif case.verdict == 'inconclusive' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ verdicts|lookup:case.verdict }}</span></td>
+              <td>{{ case.get_status_display }}{% if case.assignee %} · {{ case.assignee.get_username }}{% endif %}</td>
+              <td>{{ case.created_at|date:"Y-m-d" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include "partials/_pagination.html" %}
+  {% else %}
+    {% translate "No reviews yet" as empty_title %}
+    {% translate "Paste a suspicious email or invoice instruction to get a rule-based check and a verification checklist." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% endif %}
 {% endblock %}
