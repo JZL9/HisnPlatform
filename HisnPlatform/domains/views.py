@@ -23,6 +23,8 @@ def index(request):
         domains = domains.filter(Q(name__icontains=query) | Q(label__icontains=query))
     if status in Domain.Status.values:
         domains = domains.filter(status=status)
+    else:
+        status = ""
 
     paginator = Paginator(domains, PAGE_SIZE)
     page_obj = paginator.get_page(request.GET.get("page"))
