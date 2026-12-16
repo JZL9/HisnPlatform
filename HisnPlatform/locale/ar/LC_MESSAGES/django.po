@@ -5027,3 +5027,55 @@ msgstr "البحث في النطاقات"
 
 msgid "Try another word or clear the filters."
 msgstr "جرّب كلمة أخرى أو امسح عوامل التصفية."
+
+#: domains/controls.py
+msgid "A visible version tells attackers which known vulnerabilities to try first."
+msgstr "ظهور رقم الإصدار يدلّ المهاجم على الثغرات المعروفة التي يجربها أولاً."
+
+#: domains/controls.py
+msgid "Ask your DNS host to add a CAA record such as 0 issue \"letsencrypt.org\" for each certificate authority you use."
+msgstr "اطلب من مزوّد الـDNS إضافة سجل CAA مثل 0 issue \"letsencrypt.org\" لكل جهة إصدار شهادات تستخدمها."
+
+#: domains/controls.py
+msgid "Certificate authority restriction (CAA)"
+msgstr "تقييد جهات إصدار الشهادات (CAA)"
+
+#: domains/controls.py
+msgid "Cookie security flags"
+msgstr "خصائص أمان ملفات تعريف الارتباط"
+
+#: domains/controls.py
+msgid "Cookies without these flags are easier to steal or misuse, which can let someone take over a signed-in session."
+msgstr "ملفات تعريف الارتباط بدون هذه الخصائص أسهل في السرقة أو إساءة الاستخدام، وقد يتمكن أحد من الاستيلاء على جلسة مستخدم مسجّل الدخول."
+
+#: domains/controls.py
+msgid "Hide version numbers in your web server and framework settings, for example server_tokens off in nginx, and remove the X-Powered-By header."
+msgstr "أخفِ أرقام الإصدارات من إعدادات خادم الويب وإطار العمل، مثل server_tokens off في nginx، واحذف ترويسة X-Powered-By."
+
+#: domains/controls.py
+msgid "Set Secure and SameSite=Lax on every cookie, and HttpOnly on session cookies. In Django, turn on SESSION_COOKIE_SECURE and CSRF_COOKIE_SECURE."
+msgstr "فعّل Secure و SameSite=Lax لكل ملف تعريف ارتباط، و HttpOnly لملفات الجلسة. في Django فعّل SESSION_COOKIE_SECURE و CSRF_COOKIE_SECURE."
+
+#: domains/controls.py
+msgid "Shows the Secure, HttpOnly and SameSite flags on cookies set by the home page. Cookies set later, for example after sign-in, are not seen."
+msgstr "يوضح خصائص Secure و HttpOnly و SameSite لملفات تعريف الارتباط التي تضعها الصفحة الرئيسية. الملفات التي توضع لاحقاً، مثل بعد تسجيل الدخول، لا تظهر في الفحص."
+
+#: domains/controls.py
+msgid "Shows whether a CAA record limits which certificate authorities may issue certificates for this domain."
+msgstr "يوضح هل يوجد سجل CAA يحدد جهات الإصدار المسموح لها بإصدار شهادات لهذا النطاق."
+
+#: domains/controls.py
+msgid "Shows whether response headers such as Server or X-Powered-By reveal a software version."
+msgstr "يوضح هل تكشف ترويسات الرد مثل Server أو X-Powered-By رقم إصدار البرنامج."
+
+#: domains/controls.py
+msgid "Software version disclosure"
+msgstr "كشف إصدار البرامج"
+
+#: domains/controls.py
+msgid "The home page did not set any cookies, so there was nothing to check."
+msgstr "الصفحة الرئيسية لم تضع أي ملفات تعريف ارتباط، فلا يوجد ما يُفحص."
+
+#: domains/controls.py
+msgid "Without CAA, any public certificate authority may issue a certificate for your domain, so a mistake or fraud at one of them is easier to exploit."
+msgstr "بدون CAA يمكن لأي جهة إصدار عامة إصدار شهادة لنطاقك، فيسهل استغلال خطأ أو احتيال لدى إحداها."

@@ -7,7 +7,7 @@ from findings import scoring
 from findings.services import process_domain_observations
 
 from .checks import unknown
-from .checks.dns_checks import check_dnssec, email_results
+from .checks.dns_checks import check_caa, check_dnssec, email_results
 from .checks.fixtures import fixture_results
 from .checks.registry import check_domain_expiry
 from .checks.web_checks import web_results
@@ -18,7 +18,9 @@ logger = logging.getLogger(__name__)
 SECTIONS = {
     "email": ("email.spf", "email.dmarc", "email.dkim"),
     "dnssec": ("dns.dnssec",),
-    "web": ("web.https", "web.redirect", "web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers"),
+    "caa": ("dns.caa",),
+    "web": ("web.https", "web.redirect", "web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers",
+            "web.cookies", "web.disclosure"),
     "registry": ("domain.expiry",),
 }
 
@@ -27,6 +29,7 @@ def live_results(domain):
     collectors = {
         "email": lambda: email_results(domain.name, domain.dkim_selector),
         "dnssec": lambda: [check_dnssec(domain.name)],
+        "caa": lambda: [check_caa(domain.name)],
         "web": lambda: web_results(domain.name),
         "registry": lambda: [check_domain_expiry(domain.name)],
     }

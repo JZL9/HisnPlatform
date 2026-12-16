@@ -19,6 +19,9 @@ def _base(today):
         failed("web.hsts", "low", max_age=0, header_present=False),
         passed("web.headers", **{"x-content-type-options": True, "frame-protection": True,
                                   "referrer-policy": True, "content-security-policy": False}),
+        passed("web.cookies", cookies=2, missing_secure=[], missing_httponly=[], missing_samesite=[]),
+        failed("web.disclosure", "low", exposed={"server": "Apache/2.4.41 (Ubuntu)"}),
+        failed("dns.caa", "low", found_at=None, issuers=[]),
         unknown("domain.expiry", "registry_unsupported"),
     ]
 

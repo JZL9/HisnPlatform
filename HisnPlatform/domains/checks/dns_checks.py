@@ -103,6 +103,35 @@ def check_dnssec(domain_name):
     return unknown("dns.dnssec", "dnssec_unvalidated", ds_present=True)
 
 
+def caa_issuers(answers):
+    issuers = set()
+    for answer in answers:
+        if answer.tag.lower() in (b"issue", b"issuewild"):
+            value = answer.value.decode("ascii", errors="replace").split(";", 1)[0].strip()
+            issuers.add(value or "none")
+    return sorted(issuers)
+
+
+def check_caa(domain_name):
+    """CAA applies from the closest name upward, so a parent record also covers this domain."""
+    resolver = dns.resolver.Resolver()
+    resolver.lifetime = 5
+    labels = domain_name.split(".")
+    for index in range(len(labels) - 1):
+        name = ".".join(labels[index:])
+        try:
+            answers = resolver.resolve(name, "CAA")
+        except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
+            continue
+        except (dns.resolver.NoNameservers, dns.exception.Timeout):
+            return unknown("dns.caa", "dns_temporary")
+        issuers = caa_issuers(answers)
+        if issuers:
+            return passed("dns.caa", found_at=name, issuers=issuers[:10])
+        return failed("dns.caa", "low", found_at=name, issuers=[])
+    return failed("dns.caa", "low", found_at=None, issuers=[])
+
+
 def check_mx(domain_name):
     resolver = dns.resolver.Resolver()
     resolver.lifetime = 5

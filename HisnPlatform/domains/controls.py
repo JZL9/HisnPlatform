@@ -88,6 +88,27 @@ CONTROLS = {
             _("Add X-Content-Type-Options: nosniff, a frame protection header, a Referrer-Policy and a Content-Security-Policy."),
         ),
         Control(
+            "web.cookies", "web", 5,
+            _("Cookie security flags"),
+            _("Shows the Secure, HttpOnly and SameSite flags on cookies set by the home page. Cookies set later, for example after sign-in, are not seen."),
+            _("Cookies without these flags are easier to steal or misuse, which can let someone take over a signed-in session."),
+            _("Set Secure and SameSite=Lax on every cookie, and HttpOnly on session cookies. In Django, turn on SESSION_COOKIE_SECURE and CSRF_COOKIE_SECURE."),
+        ),
+        Control(
+            "web.disclosure", "web", 3,
+            _("Software version disclosure"),
+            _("Shows whether response headers such as Server or X-Powered-By reveal a software version."),
+            _("A visible version tells attackers which known vulnerabilities to try first."),
+            _("Hide version numbers in your web server and framework settings, for example server_tokens off in nginx, and remove the X-Powered-By header."),
+        ),
+        Control(
+            "dns.caa", "dns", 3,
+            _("Certificate authority restriction (CAA)"),
+            _("Shows whether a CAA record limits which certificate authorities may issue certificates for this domain."),
+            _("Without CAA, any public certificate authority may issue a certificate for your domain, so a mistake or fraud at one of them is easier to exploit."),
+            _("Ask your DNS host to add a CAA record such as 0 issue \"letsencrypt.org\" for each certificate authority you use."),
+        ),
+        Control(
             "domain.expiry", "domain", 0,
             _("Domain registration expiry"),
             _("Shows the expiry date published by the registry when reliable data is available."),
@@ -155,6 +176,7 @@ REASONS = {
     "permission_or_plan": _("The provider did not return this setting. The token may lack permission or the plan may not include it."),
     "multiple_spf": _("More than one SPF record was found; receivers treat this as an error."),
     "provider_error": _("The provider returned an error."),
+    "no_cookies": _("The home page did not set any cookies, so there was nothing to check."),
 }
 
 

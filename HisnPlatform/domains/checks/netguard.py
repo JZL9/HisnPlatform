@@ -9,6 +9,7 @@ import dns.resolver
 CONNECT_TIMEOUT = 6
 MAX_HEADER_BYTES = 32 * 1024
 ALLOWED_PORTS = {80, 443}
+MAX_COOKIES = 20
 USER_AGENT = "HISN-ConfigCheck/1.0 (+read-only configuration check)"
 
 BLOCKED_NETWORKS = [
@@ -108,22 +109,27 @@ def fetch_root(hostname, scheme):
                 "Accept": "text/html",
                 "Connection": "close",
             })
-            response = connection.getresponse()
-            headers = {}
-            size = 0
-            for key, value in response.getheaders():
-                size += len(key) + len(value)
-                if size > MAX_HEADER_BYTES:
-                    break
-                headers[key.lower()] = value[:500]
+            # Read the certificate now: getresponse() closes the socket when the server sends "Connection: close".
             certificate = None
             tls_version = None
             if scheme == "https" and connection.sock is not None:
                 certificate = connection.sock.getpeercert()
                 tls_version = connection.sock.version()
+            response = connection.getresponse()
+            headers = {}
+            cookies = []
+            size = 0
+            for key, value in response.getheaders():
+                size += len(key) + len(value)
+                if size > MAX_HEADER_BYTES:
+                    break
+                if key.lower() == "set-cookie" and len(cookies) < MAX_COOKIES:
+                    cookies.append(value[:500])
+                headers[key.lower()] = value[:500]
             return {
                 "status": response.status,
                 "headers": headers,
+                "cookies": cookies,
                 "certificate": certificate,
                 "tls_version": tls_version,
                 "address": address,
