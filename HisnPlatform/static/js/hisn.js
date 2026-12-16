@@ -37,6 +37,31 @@
 
   root.setAttribute("data-bs-theme", preferredTheme());
 
+  // Dusk over Najd: the new theme spreads from the toggle like a soft horizon while the old page
+  // warms to sunset (going dark) or brightens to first light (going light). Plain switch when the
+  // browser has no View Transitions or the visitor prefers reduced motion.
+  function shiftTheme(next, button) {
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || !document.startViewTransition) {
+      applyTheme(next);
+      return;
+    }
+    var box = button.getBoundingClientRect();
+    var x = box.left + box.width / 2;
+    var y = box.top + box.height / 2;
+    var reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    root.style.setProperty("--shift-x", x + "px");
+    root.style.setProperty("--shift-y", y + "px");
+    root.style.setProperty("--shift-reach", Math.ceil(reach) + "px");
+    root.setAttribute("data-theme-shift", next === "dark" ? "dusk" : "dawn");
+    var shift = document.startViewTransition(function () {
+      applyTheme(next);
+    });
+    shift.finished.finally(function () {
+      root.removeAttribute("data-theme-shift");
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     syncToggles(root.getAttribute("data-bs-theme"));
     document.querySelectorAll("[data-theme-toggle]").forEach(function (button) {
@@ -45,7 +70,7 @@
         try {
           localStorage.setItem(storageKey, next);
         } catch (error) {}
-        applyTheme(next);
+        shiftTheme(next, button);
       });
     });
     document.querySelectorAll("[data-print]").forEach(function (button) {

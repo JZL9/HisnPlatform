@@ -973,3 +973,76 @@ details > summary { cursor: pointer; }
 .riyal { inline-size: 0.617em; block-size: 0.69em; vertical-align: 0; margin-inline: 0.24em 0; fill: currentColor; overflow: visible; }
 .money:first-child .riyal { margin-inline-start: 0; }
 @media (forced-colors: active) { .riyal { fill: CanvasText; } }
+
+/* ---------- Motion ----------
+   One signature moment (the theme shift) and quiet motion elsewhere. All of it stops for prefers-reduced-motion. */
+
+/* Theme shift: "dusk over Najd". See shiftTheme() in hisn.js. */
+@property --shift-r { syntax: "<length>"; inherits: false; initial-value: 0px; }
+html[data-theme-shift] .site-header, html[data-theme-shift] .app-sidebar { view-transition-name: none; }
+html[data-theme-shift]::view-transition-old(root), html[data-theme-shift]::view-transition-new(root) { mix-blend-mode: normal; }
+html[data-theme-shift]::view-transition-new(root) {
+  --feather: min(26vmax, 240px);
+  -webkit-mask-image: radial-gradient(circle at var(--shift-x) var(--shift-y), #000 calc(var(--shift-r) - var(--feather)), transparent var(--shift-r));
+  mask-image: radial-gradient(circle at var(--shift-x) var(--shift-y), #000 calc(var(--shift-r) - var(--feather)), transparent var(--shift-r));
+  animation: hisn-horizon 1050ms cubic-bezier(0.65, 0, 0.25, 1) both;
+}
+html[data-theme-shift="dusk"]::view-transition-old(root) { animation: hisn-sunset 1050ms ease-in both; }
+html[data-theme-shift="dawn"]::view-transition-old(root) { animation: hisn-first-light 1050ms ease-in both; }
+@keyframes hisn-horizon {
+  from { --shift-r: 0px; }
+  to { --shift-r: calc(var(--shift-reach) + min(26vmax, 240px)); }
+}
+@keyframes hisn-sunset {
+  from { filter: none; }
+  60% { filter: sepia(0.35) saturate(1.5) hue-rotate(-14deg) brightness(0.96); }
+  to { filter: sepia(0.5) saturate(1.7) hue-rotate(-20deg) brightness(0.8); }
+}
+@keyframes hisn-first-light {
+  from { filter: none; }
+  to { filter: brightness(1.45) saturate(0.85) contrast(0.92); }
+}
+
+/* The toggle's icon sets and rises with it. */
+html[data-theme-shift] [data-theme-toggle] .icon { animation: hisn-rise 760ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both; }
+@keyframes hisn-rise { from { opacity: 0; transform: translateY(70%) rotate(-70deg) scale(0.6); } }
+
+/* Moving between pages: header and sidebar stay put, the content settles in. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+  .app-sidebar { view-transition-name: app-sidebar; }
+  html:not([data-theme-shift])::view-transition-old(root) { animation: hisn-page-out 160ms ease-in both; }
+  html:not([data-theme-shift])::view-transition-new(root) { animation: hisn-page-in 340ms var(--ease-out) 60ms both; }
+}
+@keyframes hisn-page-out { to { opacity: 0; } }
+@keyframes hisn-page-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Dashboard charts draw themselves once. */
+@media (prefers-reduced-motion: no-preference) {
+  .trend .line, .trend .area { animation: hisn-wipe 1200ms cubic-bezier(0.45, 0, 0.2, 1) 150ms both; }
+  .trend .dot { animation: hisn-fade 300ms ease-out 1250ms both; }
+  .trend .dot-last { transform-box: fill-box; transform-origin: center; animation: hisn-beat 700ms cubic-bezier(0.2, 0.9, 0.25, 1.4) 1300ms both; }
+  .split rect, .meter rect:not(.track) { transform-box: fill-box; transform-origin: left center; animation: hisn-grow 750ms var(--ease-out) both; }
+  .split rect:nth-child(2) { animation-delay: 90ms; }
+  .split rect:nth-child(3) { animation-delay: 180ms; }
+  .split rect:nth-child(4) { animation-delay: 270ms; }
+  .meter-list li:nth-child(2) .meter rect:not(.track) { animation-delay: 100ms; }
+  .meter-list li:nth-child(3) .meter rect:not(.track) { animation-delay: 200ms; }
+  .meter-list li:nth-child(4) .meter rect:not(.track) { animation-delay: 300ms; }
+}
+@keyframes hisn-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hisn-fade { from { opacity: 0; } }
+@keyframes hisn-beat { from { transform: scale(0); } }
+@keyframes hisn-grow { from { transform: scaleX(0); } }
+
+/* Expandable sections ease open instead of jumping. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content {
+    block-size: 0; overflow: clip;
+    transition: block-size var(--dur-slow) var(--ease-out), content-visibility var(--dur-slow) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+  details > summary::marker { transition: color var(--dur-fast); }
+}
