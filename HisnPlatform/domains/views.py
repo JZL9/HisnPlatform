@@ -1,18 +1,55 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from .forms import DomainForm
-from .models import Domain
+from .models import CheckResult, Domain, Scan
+from .scanner import ScanNotAllowed, run_scan, seconds_until_next_scan
 from .verification import VerificationError, has_verification_record
 
 
+PAGE_SIZE = 10
+
+OUTCOME_ORDER = {
+    CheckResult.Outcome.FAIL: 0,
+    CheckResult.Outcome.WARN: 1,
+    CheckResult.Outcome.ERROR: 2,
+    CheckResult.Outcome.PASS: 3,
+}
+
 @login_required
 def index(request):
+    query = request.GET.get("q", "").strip()
+    status = request.GET.get("status", "")
+
     domains = request.user.domains.all()
-    return render(request, "domains/index.html", {"domains": domains})
+    if query:
+        domains = domains.filter(Q(name__icontains=query) | Q(label__icontains=query))
+    if status in Domain.Status.values:
+        domains = domains.filter(status=status)
+    else:
+        status = ""
+
+    paginator = Paginator(domains, PAGE_SIZE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+
+    filters = request.GET.copy()
+    filters.pop("page", None)
+
+    context = {
+        "page_obj": page_obj,
+        "query": query,
+        "status": status,
+        "status_choices": Domain.Status.choices,
+        "is_filtered": bool(query or status),
+        "has_any_domain": request.user.domains.exists(),
+        "filter_query": filters.urlencode(),
+    }
+    return render(request, "domains/index.html", context)
 
 
 @login_required
@@ -36,7 +73,23 @@ def create(request):
 @login_required
 def detail(request, pk):
     domain = get_object_or_404(Domain, pk=pk, owner=request.user)
-    return render(request, "domains/detail.html", {"domain": domain})
+
+    latest_scan = domain.scans.filter(status=Scan.Status.COMPLETED).prefetch_related("results").first()
+    results = []
+    if latest_scan:
+        results = sorted(latest_scan.results.all(), key=lambda result: OUTCOME_ORDER[result.outcome])
+
+    history = Paginator(domain.scans.all(), 5).get_page(request.GET.get("page"))
+    wait_seconds = seconds_until_next_scan(domain)
+
+    context = {
+        "domain": domain,
+        "latest_scan": latest_scan,
+        "results": results,
+        "history": history,
+        "wait_minutes": (wait_seconds + 59) // 60,
+    }
+    return render(request, "domains/detail.html", context)
 
 
 @login_required
@@ -100,4 +153,22 @@ def verify(request, pk):
             request,
             _("We did not find the TXT record yet. DNS changes can take up to an hour, then try again."),
         )
+    return redirect("domains:detail", pk=domain.pk)
+
+
+
+@login_required
+@require_POST
+def scan(request, pk):
+    domain = get_object_or_404(Domain, pk=pk, owner=request.user)
+    try:
+        new_scan = run_scan(domain)
+    except ScanNotAllowed as error:
+        messages.warning(request, str(error))
+        return redirect("domains:detail", pk=domain.pk)
+
+    if new_scan.status == Scan.Status.COMPLETED:
+        messages.success(request, _("Scan finished. Score: %(score)s/100.") % {"score": new_scan.score})
+    else:
+        messages.error(request, new_scan.error_message)
     return redirect("domains:detail", pk=domain.pk)

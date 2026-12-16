@@ -37,7 +37,7 @@ class Domain(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        ordering = ["name"]
+        ordering = ["-created_at"]
         constraints = [
             models.UniqueConstraint(
                 fields=["owner", "name"],
@@ -70,3 +70,55 @@ class Domain(models.Model):
     def mark_verified(self):
         self.status = self.Status.VERIFIED
         self.verified_at = timezone.now()
+
+
+
+
+class Scan(models.Model):
+    class Status(models.TextChoices):
+        RUNNING = "running", "Running"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+
+    domain = models.ForeignKey(Domain, on_delete=models.CASCADE, related_name="scans")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.RUNNING)
+    score = models.PositiveSmallIntegerField(null=True, blank=True)
+    error_message = models.CharField(max_length=255, blank=True)
+    started_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+
+    def __str__(self):
+        return f"{self.domain.name} · {self.started_at:%Y-%m-%d %H:%M}"
+
+
+class CheckResult(models.Model):
+    class Outcome(models.TextChoices):
+        PASS = "pass", "Pass"
+        WARN = "warn", "Warning"
+        FAIL = "fail", "Fail"
+        ERROR = "error", "Could not check"
+
+    class Severity(models.TextChoices):
+        HIGH = "high", "High"
+        MEDIUM = "medium", "Medium"
+        LOW = "low", "Low"
+
+    scan = models.ForeignKey(Scan, on_delete=models.CASCADE, related_name="results")
+    code = models.CharField(max_length=40)
+    title = models.CharField(max_length=120)
+    outcome = models.CharField(max_length=5, choices=Outcome.choices)
+    severity = models.CharField(max_length=6, choices=Severity.choices, blank=True)
+    detail = models.CharField(max_length=255, blank=True)
+    recommendation = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["code"]
+        constraints = [
+            models.UniqueConstraint(fields=["scan", "code"], name="unique_check_per_scan"),
+        ]
+
+    def __str__(self):
+        return f"{self.code}: {self.outcome}"
