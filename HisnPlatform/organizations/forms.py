@@ -28,6 +28,7 @@ class InvitationForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Invitation
         fields = ("email", "role")
+        labels = {"role": _("Role")}
 
     def __init__(self, *args, organization=None, **kwargs):
         self.organization = organization

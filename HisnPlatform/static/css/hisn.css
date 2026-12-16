@@ -809,3 +809,28 @@ details > summary { cursor: pointer; }
 .card .table-responsive, .pane .table-responsive, .chart-table .table-responsive {
   background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0;
 }
+
+/* Forms that stand on their own (settings, add a domain, a campaign...) sit on one readable pane. */
+.app-main form[method="post"]:has(.form-label):not(.card):not(.d-flex):not(.row):not(.card form):not(.pane form):not(.glass form):not(.table form),
+.container-xxl > form[method="post"]:has(.form-label),
+.container-xxl > .row form[method="post"]:has(.form-label):not(.card):not(.card form):not(.glass form) {
+  max-inline-size: 44rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border-radius: var(--radius-xl);
+  background: var(--glass-sheen), var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  margin-block-end: 1.5rem;
+}
+.app-main form .form-control, .app-main form .form-select { max-inline-size: 40rem; }
+
+/* Older bordered boxes read as small glass panes. */
+.border.rounded:not(.empty-state):not(.locked-hint):not(.badge):not(.btn):not(img):not(.form-control) {
+  background: var(--glass-bg);
+  border-color: var(--glass-edge) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--glass-shadow);
+}
+.glass.pane > h2:first-child, article.pane .h5 { margin-block-end: 0.25rem; }

@@ -12,7 +12,7 @@
     <div class="collapse navbar-collapse" id="mainNav">
       <ul class="navbar-nav me-auto ms-md-3 gap-md-1">
         {% if user.is_authenticated %}
-          {% if not workspace or request.resolver_match.app_name in "staff,consultants" %}<li class="nav-item"><a class="nav-link" href="{% url 'accounts:after_login' %}">{% translate "Overview" %}</a></li>{% endif %}
+          {% if not workspace %}<li class="nav-item"><a class="nav-link" href="{% url 'accounts:after_login' %}">{% translate "Overview" %}</a></li>{% endif %}
         {% else %}
           {% if request.resolver_match.url_name == "home" and compare_rows %}
             <li class="nav-item"><a class="nav-link" href="#features">{% translate "Features" %}</a></li>

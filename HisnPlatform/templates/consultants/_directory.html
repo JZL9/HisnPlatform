@@ -5,7 +5,7 @@
 {% elif user.is_company %}
   <p><a href="{% url 'consultants:workspace_directory' %}">{% translate "Open directory in workspace" %}</a></p>
 {% endif %}
-<form method="get" class="border rounded p-3 mb-4">
+<form method="get" class="glass pane mb-4">
   <div class="row g-3">
     {% for field in form %}
       <div class="col-sm-6 col-xl-3">
@@ -18,7 +18,7 @@
   <button class="btn btn-primary mt-3">{% translate "Apply filters" %}</button>
 </form>
 {% for profile in page %}
-  <article class="border-bottom py-3">
+  <article class="glass pane mb-3">
     <div class="d-flex flex-wrap align-items-baseline gap-2">
       <h2 class="h5 mb-0">{{ profile.display_name }}</h2>
       <span class="badge text-bg-success">{% translate "Verified" %}</span>

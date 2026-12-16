@@ -7646,3 +7646,7 @@ msgstr "تغيّرت الدرجة من %(first)s إلى %(last)s."
 
 msgid "Show as a table"
 msgstr "عرض كجدول"
+
+#. Django's own Arabic catalogue does not translate this yet.
+msgid "- Select an option -"
+msgstr "- اختر خيارًا -"
