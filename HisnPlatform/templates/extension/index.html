@@ -9,13 +9,28 @@
   {% else %}
     <div class="row g-3 mb-4">
       <section class="col-md-6" aria-labelledby="stepsTitle"><div class="card h-100"><div class="card-body">
-        <h2 class="h5" id="stepsTitle">{% translate "Set it up" %}</h2>
-        <ol class="mb-3">
-          <li>{% translate "Download the extension and unzip it." %}</li>
-          <li>{% translate "In Chrome or Edge, open the Extensions page, turn on Developer mode and choose Load unpacked, then pick the unzipped folder." %}</li>
-          <li>{% translate "Click the HISN icon and enter the key below." %}</li>
-        </ol>
-        <a class="btn btn-primary" href="{% url 'extension:download' %}">{% translate "Download the extension" %}</a>
+        <h2 class="h5" id="stepsTitle">{% translate "Install it" %}</h2>
+        <p class="alert alert-success py-2" role="status" data-extension-status hidden></p>
+        {% if store_url %}
+          <p>{% translate "Click the button, choose Add, then come back to this page. HISN switches it on by itself; there is nothing to type." %}</p>
+          <a class="btn btn-primary btn-lg" href="{{ store_url }}" target="_blank" rel="noopener" data-store-link>{% blocktranslate with browser=store_name %}Add to {{ browser }}{% endblocktranslate %}</a>
+          <details class="mt-3 small"><summary>{% translate "Install it by hand instead" %}</summary>
+            <ol class="mt-2 mb-2">
+              <li>{% translate "Download the extension and unzip it." %}</li>
+              <li>{% translate "In Chrome or Edge, open the Extensions page, turn on Developer mode and choose Load unpacked, then pick the unzipped folder." %}</li>
+              <li>{% translate "Come back to this page; it switches on by itself." %}</li>
+            </ol>
+            <a href="{% url 'extension:download' %}">{% translate "Download the extension" %}</a>
+          </details>
+        {% else %}
+          <ol class="mb-3">
+            <li>{% translate "Download the extension and unzip it." %}</li>
+            <li>{% translate "In Chrome or Edge, open the Extensions page, turn on Developer mode and choose Load unpacked, then pick the unzipped folder." %}</li>
+            <li>{% translate "Come back to this page; it switches on by itself." %}</li>
+          </ol>
+          <a class="btn btn-primary" href="{% url 'extension:download' %}">{% translate "Download the extension" %}</a>
+          <p class="small text-body-secondary mt-2 mb-0">{% translate "One-click install appears here once HISN Site Guard is published on the Chrome Web Store and Edge Add-ons." %}</p>
+        {% endif %}
       </div></div></section>
       <section class="col-md-6" aria-labelledby="keyTitle"><div class="card h-100"><div class="card-body">
         <h2 class="h5" id="keyTitle">{% translate "Activation key" %}</h2>

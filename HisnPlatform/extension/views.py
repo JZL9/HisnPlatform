@@ -2,6 +2,7 @@ import io
 import zipfile
 from pathlib import Path
 
+from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -31,7 +32,10 @@ def index(request):
             key = services.ensure_key(organization, request.user).plain()
         except CredentialsUnavailable:
             key = None
+    edge = "Edg/" in request.headers.get("User-Agent", "")
+    store = settings.EXTENSION_EDGE_STORE_URL if edge else settings.EXTENSION_CHROME_STORE_URL
     return render(request, "extension/index.html", {
+        "store_url": store, "store_name": "Edge" if edge else "Chrome",
         "seats": seats, "key": key, "devices": services.active_devices(organization),
         "until": services.entitled_until(organization), "is_owner": request.membership.is_owner,
     })
@@ -56,22 +60,26 @@ def remove(request, pk):
     return redirect("extension:index")
 
 
-@flag_required("extension")
-@workspace_required()
-@require_safe
-def download(request):
-    """The extension as a zip, pointed at this HISN server."""
-    origin = f"{request.scheme}://{request.get_host()}"
+def package(origin):
+    """The extension as zip bytes, pointed at one HISN address."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(CLIENT.rglob("*")):
             if not path.is_file():
                 continue
-            name = "hisn-site-guard/" + path.relative_to(CLIENT).as_posix()
+            name = path.relative_to(CLIENT).as_posix()
             if path.suffix in TEXT_FILES:
                 archive.writestr(name, path.read_text(encoding="utf-8").replace("__HISN_ORIGIN__", origin))
             else:
                 archive.write(path, name)
-    response = HttpResponse(buffer.getvalue(), content_type="application/zip")
+    return buffer.getvalue()
+
+
+@flag_required("extension")
+@workspace_required()
+@require_safe
+def download(request):
+    """For browsers without a store listing yet: load it unpacked."""
+    response = HttpResponse(package(f"{request.scheme}://{request.get_host()}"), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="hisn-site-guard.zip"'
     return response

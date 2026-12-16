@@ -1,6 +1,7 @@
 """Rate a website for the browser extension. Only the scheme and host are used; paths never leave the browser."""
 import ipaddress
 import re
+from difflib import SequenceMatcher
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -51,6 +52,16 @@ class Verdict:
         return self
 
 
+def _imitates_company(host, company_domains):
+    """Like mailguard's is_lookalike, but judges an international address by how it reads, not by being one."""
+    name = _skeleton(_registrable(host)).split(".")[0]
+    for own in company_domains:
+        own_name = _registrable(own).split(".")[0]
+        if name != own_name and SequenceMatcher(None, name, own_name).ratio() >= 0.8:
+            return True
+    return is_lookalike(host, company_domains) and not host.startswith("xn--")
+
+
 def rate(url, company_domains=(), watched=()):
     try:
         parts = urlsplit(url.strip())
@@ -68,16 +79,17 @@ def rate(url, company_domains=(), watched=()):
     registrable = _registrable(host)
     if registrable in {_registrable(domain) for domain in company_domains}:
         return verdict.finish()  # The company's own sites.
-    if registrable in watched or host in watched:
-        verdict.add("watched_lookalike")
-    elif company_domains and is_lookalike(host, company_domains):
-        verdict.add("own_lookalike", target=", ".join(sorted(company_domains)[:2]))
-    if host.startswith("xn--") or ".xn--" in host:
-        verdict.add("punycode")
     try:
         readable = host.encode().decode("idna")
     except UnicodeError:
         readable = host
+    punycode = host.startswith("xn--") or ".xn--" in host
+    if registrable in watched or host in watched:
+        verdict.add("watched_lookalike")
+    elif company_domains and _imitates_company(readable if punycode else host, company_domains):
+        verdict.add("own_lookalike", target=", ".join(sorted(company_domains)[:2]))
+    if punycode:
+        verdict.add("punycode")
     labels = re.split(r"[.\-]", _skeleton(readable)) + re.split(r"[.\-]", host)
     for brand, official in BRANDS.items():
         if registrable not in official and any(brand in label for label in labels):

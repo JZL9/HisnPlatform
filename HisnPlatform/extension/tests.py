@@ -36,6 +36,12 @@ class RiskTests(SimpleTestCase):
         self.assertEqual(self.level("http://secure-login-update.example"), "warning")
         self.assertEqual(self.level("https://shop.example", watched={"shop.example"}), "danger")
 
+    def test_international_address_is_not_blamed_on_the_company(self):
+        verdict = rate("https://xn--pypal-4ve.com", company_domains=["najd-trading.example"])
+        self.assertEqual([r["code"] for r in verdict.reasons], ["punycode", "brand_lookalike"])
+        own = rate("https://xn--najd-trding-4ij.example", company_domains=["najd-trading.example"])
+        self.assertIn("own_lookalike", [r["code"] for r in own.reasons])
+
     def test_only_web_addresses(self):
         self.assertIsNone(rate("javascript:alert(1)"))
         self.assertIsNone(rate("chrome://settings"))
@@ -122,12 +128,55 @@ class ExtensionTests(TestCase):
     def test_download_is_pointed_at_this_server(self):
         response = self.client.get(reverse("extension:download"))
         archive = zipfile.ZipFile(io.BytesIO(response.content))
-        manifest = json.loads(archive.read("hisn-site-guard/manifest.json"))
+        manifest = json.loads(archive.read("manifest.json"))
         self.assertEqual(manifest["host_permissions"], ["http://testserver/*"])
-        self.assertIn('"http://testserver"', archive.read("hisn-site-guard/config.js").decode())
-        self.assertIn("hisn-site-guard/icons/128.png", archive.namelist())
+        self.assertIn('"http://testserver"', archive.read("config.js").decode())
+        self.assertIn("icons/128.png", archive.namelist())
+
+    def test_api_works_without_cookies_or_csrf(self):
+        from django.test import Client
+
+        client = Client(enforce_csrf_checks=True)
+        response = client.post("/api/extension/activate/", json.dumps({"key": self.key, "device_id": "device-0001"}),
+                               content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(client.get("/api/extension/status/").status_code, 405)
 
     @override_settings(HISN_FLAGS_ON=[])
     def test_flag_off_hides_everything(self):
         self.assertEqual(self.client.get(reverse("extension:index")).status_code, 404)
         self.assertEqual(self.client.post("/api/extension/check/", "{}", content_type="application/json").status_code, 404)
+
+
+@override_settings(HISN_FLAGS_ON=["extension"], HISN_FLAGS_OFF=[], CREDENTIALS_ENCRYPTION_KEY=TEST_KEY, LANGUAGE_CODE="en",
+                   EXTENSION_CHROME_STORE_URL="https://chromewebstore.google.com/detail/hisn/abc",
+                   EXTENSION_EDGE_STORE_URL="https://microsoftedge.microsoft.com/addons/detail/hisn/xyz")
+class StoreInstallTests(TestCase):
+    def setUp(self):
+        self.organization, self.owner = make_workspace("Najd", plan="business")
+        use_workspace(self.client, self.owner, self.organization)
+
+    def test_one_click_button_matches_the_browser(self):
+        chrome = self.client.get(reverse("extension:index"), HTTP_USER_AGENT="Mozilla/5.0 Chrome/140.0 Safari/537.36")
+        self.assertContains(chrome, "Add to Chrome")
+        self.assertContains(chrome, "chromewebstore.google.com/detail/hisn/abc")
+        edge = self.client.get(reverse("extension:index"), HTTP_USER_AGENT="Mozilla/5.0 Chrome/140.0 Edg/140.0")
+        self.assertContains(edge, "Add to Edge")
+        self.assertContains(edge, "data-extension-status")
+
+    def test_store_package_has_manifest_at_root_and_auto_connect(self):
+        import tempfile
+        from pathlib import Path
+
+        from django.core.management import call_command
+        from django.core.management.base import CommandError
+
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "pkg.zip"
+            call_command("build_extension", origin="https://app.hisn.example", out=str(out), stdout=io.StringIO())
+            manifest = json.loads(zipfile.ZipFile(out).read("manifest.json"))
+        self.assertEqual(manifest["host_permissions"], ["https://app.hisn.example/*"])
+        self.assertIn({"matches": ["https://app.hisn.example/app/extension/*"], "js": ["connect.js"],
+                       "run_at": "document_idle"}, manifest["content_scripts"])
+        with self.assertRaises(CommandError):
+            call_command("build_extension", origin="http://insecure.example", out="unused.zip")

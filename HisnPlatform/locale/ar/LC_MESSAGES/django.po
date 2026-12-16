@@ -7562,3 +7562,30 @@ msgstr[2] "%(used)s من مقعدين مستخدم."
 msgstr[3] "%(used)s من %(count)s مقاعد مستخدمة."
 msgstr[4] "%(used)s من %(count)s مقعدًا مستخدمًا."
 msgstr[5] "%(used)s من %(count)s مقعد مستخدم."
+
+msgid "Install it"
+msgstr "طريقة التثبيت"
+
+msgid ""
+"Click the button, choose Add, then come back to this page. HISN switches it "
+"on by itself; there is nothing to type."
+msgstr ""
+"اضغط الزر، واختر «إضافة»، ثم عد إلى هذه الصفحة. يفعّلها حصن تلقائيًا، ولا "
+"حاجة لكتابة أي شيء."
+
+#, python-format
+msgid "Add to %(browser)s"
+msgstr "أضف إلى %(browser)s"
+
+msgid "Install it by hand instead"
+msgstr "ثبّتها يدويًا بدلًا من ذلك"
+
+msgid "Come back to this page; it switches on by itself."
+msgstr "عد إلى هذه الصفحة، وستُفعَّل تلقائيًا."
+
+msgid ""
+"One-click install appears here once HISN Site Guard is published on the "
+"Chrome Web Store and Edge Add-ons."
+msgstr ""
+"سيظهر التثبيت بنقرة واحدة هنا بعد نشر حارس المواقع من حصن في متجر Chrome "
+"وإضافات Edge."

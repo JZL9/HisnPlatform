@@ -1,5 +1,6 @@
 """JSON API for the browser extension. Authenticated by the device token, never by cookies."""
 import json
+from functools import wraps
 
 from django.contrib.auth.decorators import login_not_required
 from django.core.cache import cache
@@ -57,15 +58,16 @@ def _throttled(request, bucket, limit):
 
 
 def _api(view):
-    view = require_POST(csrf_exempt(login_not_required(view)))
-
+    """Cookie-free JSON endpoint: no login and no CSRF (the device token is the credential)."""
+    @wraps(view)
     def wrapped(request, *args, **kwargs):
         if not flag_enabled("extension"):
             return JsonResponse({"error": "unavailable"}, status=404)
         response = view(request, *args, **kwargs)
         response["Cache-Control"] = "no-store"
         return response
-    return wrapped
+    # Applied to the outermost function: middleware only sees the view the URL resolves to.
+    return csrf_exempt(login_not_required(require_POST(wrapped)))
 
 
 @_api

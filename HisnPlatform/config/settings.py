@@ -282,6 +282,10 @@ MOYASAR_PLAN_BUSINESS_ID = os.getenv("MOYASAR_PLAN_BUSINESS_ID", "")
 MOYASAR_PAYOUT_SOURCE_ID = os.getenv("MOYASAR_PAYOUT_SOURCE_ID", "")
 MOYASAR_PAYOUT_PURPOSE = os.getenv("MOYASAR_PAYOUT_PURPOSE", "expenses_services")
 
+# Browser extension store listings. Once set, the extension page shows a one-click "Add to Chrome/Edge" button.
+EXTENSION_CHROME_STORE_URL = os.getenv("EXTENSION_CHROME_STORE_URL", "")
+EXTENSION_EDGE_STORE_URL = os.getenv("EXTENSION_EDGE_STORE_URL", "")
+
 MICROSOFT_CLIENT_ID = os.getenv("MICROSOFT_CLIENT_ID", "")
 MICROSOFT_CLIENT_SECRET = os.getenv("MICROSOFT_CLIENT_SECRET", "")
 MICROSOFT_REDIRECT_URI = os.getenv("MICROSOFT_REDIRECT_URI", "")
