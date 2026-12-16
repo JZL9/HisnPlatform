@@ -32,7 +32,7 @@ SEVERITY_BADGES = {
     "critical": "text-bg-danger",
     "high": "text-bg-danger",
     "medium": "text-bg-warning",
-    "low": "text-bg-info",
+    "low": "text-bg-success",
     "info": "text-bg-secondary",
 }
 STATUS_BADGES = {

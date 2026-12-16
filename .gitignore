@@ -28,3 +28,13 @@ test-results/
 Thumbs.db
 
 *.log
+
+# Local AI agent settings and memory (never commit)
+.claude/
+CLAUDE.local.md
+.codex/
+.cursor/
+.windsurf/
+.aider*
+.continue/
+.mcp.json
