@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Your posts under review" %}{% endblock %}
+{% block content %}
+
+  <h1 class="h3">{% translate "Your posts under review" %}</h1>
+  {% if cases %}
+    <ul class="list-group">
+      {% for case in cases %}
+        <li class="list-group-item" data-case="{{ case.pk }}">
+          <p class="mb-1">{{ case.get_status_display }}{% if case.decision_reason %} · <span dir="auto">{{ case.decision_reason }}</span>{% endif %}</p>
+          {% if case.text %}<p class="small text-body-secondary mb-2 text-break" dir="auto">{{ case.text|truncatechars:200 }}</p>{% endif %}
+          {% if case.can_appeal %}<a class="btn btn-sm btn-outline-primary" href="{% url 'moderation:appeal' case.pk %}">{% translate "Appeal" %}</a>
+          {% elif case.appeal %}<span class="small">{{ case.appeal.get_status_display }}</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "None of your posts are held or removed." %}</p>
+  {% endif %}
+
+{% endblock %}

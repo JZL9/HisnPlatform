@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Appeal a moderation decision" %}{% endblock %}
+{% block content %}
+
+  <h1 class="h3">{% translate "Appeal a moderation decision" %}</h1>
+  <p>{% translate "You can appeal once. A different moderator reviews it." %}</p>
+  {% if case.decision_reason %}<p><strong>{% translate "Reason given:" %}</strong> <span dir="auto">{{ case.decision_reason }}</span></p>{% endif %}
+  {% if case.can_appeal %}
+    <form method="post">{% csrf_token %}{% include "partials/_form.html" %}<button class="btn btn-primary" type="submit">{% translate "Send appeal" %}</button></form>
+  {% else %}
+    <p class="text-body-secondary">{% translate "This decision can no longer be appealed." %}</p>
+  {% endif %}
+
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+{% block title %}{% translate "Moderation review" %}{% endblock %}
+{% block staff_content %}
+  <p><a href="{% url 'staff:queue_item' item.queue item.pk %}">{% translate "Back to queue item" %}</a></p>
+  <h1 class="h3">{{ item.title }}</h1>
+  <p class="text-body-secondary">{{ case.get_origin_display }} · {{ case.get_status_display }}</p>
+
+  <section class="card mb-3" aria-labelledby="contentTitle"><div class="card-body">
+    <h2 class="h6" id="contentTitle">{% translate "Content" %}</h2>
+    {% if case.text %}<blockquote class="mb-0 text-break" data-case-text dir="auto">{{ case.text|linebreaksbr }}</blockquote>
+    {% else %}<p class="mb-0 text-body-secondary">{% translate "The content was deleted." %}</p>{% endif %}
+    {% if case.report_reason %}<p class="small mt-2 mb-0"><strong>{% translate "Report reason:" %}</strong> <span dir="auto">{{ case.report_reason }}</span></p>{% endif %}
+  </div></section>
+
+  {% if verdict %}
+    <section class="mb-3" aria-labelledby="aiTitle" data-ai-verdict="{{ verdict.action }}">
+      <h2 class="h6" id="aiTitle">{% translate "Automatic check" %}</h2>
+      <p class="small mb-0">
+        {% if verdict.source == "fallback" %}{% translate "The AI was not available, so this was held for a person." %}
+        {% else %}{% blocktranslate with score=verdict.score|floatformat:2 action=verdict.action %}Score {{ score }}, suggested action: {{ action }}.{% endblocktranslate %}
+          {% if verdict.categories %}{% translate "Categories:" %} {{ verdict.categories|join:", " }}{% endif %}{% endif %}
+      </p>
+    </section>
+  {% endif %}
+
+  {% if appeal %}
+    <section class="card mb-3" aria-labelledby="appealTitle"><div class="card-body">
+      <h2 class="h6" id="appealTitle">{% translate "Appeal from the author" %}</h2>
+      <p class="mb-1 text-break" dir="auto">{{ appeal.text|linebreaksbr }}</p>
+      <p class="small text-body-secondary mb-0">{% blocktranslate with reason=case.decision_reason %}Earlier reason: {{ reason }}{% endblocktranslate %}</p>
+    </div></section>
+  {% endif %}
+
+  {% if can_decide %}
+    <form method="post" class="mb-3">
+      {% csrf_token %}
+      {% include "partials/_form.html" %}
+      <button class="btn btn-primary" type="submit">{% translate "Save decision" %}</button>
+    </form>
+  {% elif case.decision %}
+    <p>{% blocktranslate with decision=case.decision reason=case.decision_reason %}Decided: {{ decision }}. {{ reason }}{% endblocktranslate %}</p>
+  {% else %}
+    <p class="text-body-secondary">{% translate "Claim this item to decide it." %}</p>
+  {% endif %}
+
+  {% if stats.rate is not None %}
+    <p class="small text-body-secondary mb-0" data-agreement>{% blocktranslate with rate=stats.rate total=stats.total %}Moderators agreed with the AI in {{ rate }}% of {{ total }} decided cases.{% endblocktranslate %}</p>
+  {% endif %}
+{% endblock %}

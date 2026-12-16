@@ -1,0 +1,6 @@
+{% extends "staff/queue_item.html" %}
+{% load i18n %}
+{% block staff_content %}
+  {{ block.super }}
+  <p class="mt-3"><a class="btn btn-outline-primary" href="{% url 'moderation:review' item.pk %}">{% if item.status == "done" %}{% translate "View decision" %}{% else %}{% translate "Review content" %}{% endif %}</a></p>
+{% endblock %}

@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "staff",
     "consultants",
     "tickets",
+    "moderation",
     "axes",
 ]
 

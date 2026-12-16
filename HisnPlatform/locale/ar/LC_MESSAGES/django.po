@@ -5584,3 +5584,436 @@ msgstr[2] "التقييم الموزون %(score)s من 5 من تقييمين (%
 msgstr[3] "التقييم الموزون %(score)s من 5 من %(count)s تقييمات"
 msgstr[4] "التقييم الموزون %(score)s من 5 من %(count)s تقييمًا"
 msgstr[5] "التقييم الموزون %(score)s من 5 من %(count)s تقييم"
+
+#, python-format
+msgid "%(amount)s halalas (SAR)"
+msgstr "%(amount)s هللة (ريال سعودي)"
+
+#, python-format
+msgid "%(stars)s out of 5 stars"
+msgstr "%(stars)s من 5 نجوم"
+
+#, python-format
+msgid ""
+"A moderator removed your post. Reason: %(reason)s\n"
+"\n"
+"You may appeal once from your account."
+msgstr ""
+"أزال أحد المشرفين منشورك. السبب: %(reason)s\n"
+"\n"
+"يمكنك الاعتراض مرة واحدة من حسابك."
+
+msgid "A party opened a dispute."
+msgstr "فتح أحد الطرفين نزاعًا."
+
+msgid "Accept quote and pay"
+msgstr "قبول العرض والدفع"
+
+msgid "Allowed"
+msgstr "مسموح"
+
+msgid "Appeal"
+msgstr "اعتراض"
+
+msgid "Appeal a moderation decision"
+msgstr "الاعتراض على قرار إشراف"
+
+msgid "Appeal from the author"
+msgstr "اعتراض صاحب المنشور"
+
+msgid "Appeal sent. A different moderator will review it."
+msgstr "تم إرسال الاعتراض. سيراجعه مشرف آخر."
+
+#, python-format
+msgid "Appeal: %(kind)s"
+msgstr "اعتراض: %(kind)s"
+
+msgid "Approve mock refund"
+msgstr "اعتماد الاسترداد التجريبي"
+
+msgid "Automatic check"
+msgstr "الفحص الآلي"
+
+msgid "Awaiting platform admin approval"
+msgstr "بانتظار موافقة مدير المنصة"
+
+msgid "Block"
+msgstr "حظر"
+
+msgid "Blocked"
+msgstr "محظور"
+
+msgid "Business email compromise"
+msgstr "اختراق البريد الإلكتروني للأعمال"
+
+msgid "Cancel ticket"
+msgstr "إلغاء التذكرة"
+
+msgid "Cancelled"
+msgstr "ملغاة"
+
+msgid "Categories:"
+msgstr "الفئات:"
+
+msgid "Check payment status"
+msgstr "التحقق من حالة الدفع"
+
+msgid "Claim this item to decide it."
+msgstr "استلم هذا العنصر لتتخذ القرار."
+
+msgid "Clean"
+msgstr "سليمة"
+
+msgid "Communication"
+msgstr "التواصل"
+
+msgid "Consultant reply"
+msgstr "رد المستشار"
+
+msgid "Content"
+msgstr "المحتوى"
+
+msgid "Content held for review"
+msgstr "محتوى محجوز للمراجعة"
+
+msgid "Content hidden by AI"
+msgstr "محتوى أخفاه الذكاء الاصطناعي"
+
+msgid "Content restored"
+msgstr "أُعيد المحتوى"
+
+#, python-format
+msgid "Decided: %(decision)s. %(reason)s"
+msgstr "القرار: %(decision)s. %(reason)s"
+
+msgid "Decision kept"
+msgstr "أُبقي القرار"
+
+msgid "Decision saved."
+msgstr "تم حفظ القرار."
+
+msgid "Deleted"
+msgstr "محذوف"
+
+msgid "Describe the problem to report it."
+msgstr "صف المشكلة للإبلاغ عنها."
+
+msgid "Dispute reason"
+msgstr "سبب النزاع"
+
+msgid "Disputed"
+msgstr "متنازع عليها"
+
+msgid "Disputed consultation"
+msgstr "استشارة متنازع عليها"
+
+#, python-format
+msgid "Earlier reason: %(reason)s"
+msgstr "السبب السابق: %(reason)s"
+
+msgid "Enter an amount greater than zero and below the quote."
+msgstr "أدخل مبلغًا أكبر من صفر وأقل من قيمة العرض."
+
+msgid "Expertise"
+msgstr "الخبرة"
+
+#, python-format
+msgid ""
+"Expertise %(expertise)s/5 · Communication %(communication)s/5 · Timeliness "
+"%(timeliness)s/5"
+msgstr ""
+"الخبرة %(expertise)s/5 · التواصل %(communication)s/5 · الالتزام بالوقت "
+"%(timeliness)s/5"
+
+#, python-format
+msgid "Fixed quote: %(amount)s halalas (SAR)"
+msgstr "عرض سعر ثابت: %(amount)s هللة (ريال سعودي)"
+
+msgid "Flag"
+msgstr "تعليم"
+
+msgid "Flagged"
+msgstr "معلَّمة"
+
+msgid "Full refund"
+msgstr "استرداد كامل"
+
+msgid "Give a reason to hide or delete."
+msgstr "اذكر سببًا للإخفاء أو الحذف."
+
+msgid "Google Workspace"
+msgstr "Google Workspace"
+
+#, python-format
+msgid "HISN consultation %(ticket)s"
+msgstr "استشارة حصن %(ticket)s"
+
+msgid "Hate"
+msgstr "كراهية"
+
+msgid "Held for review"
+msgstr "محجوز للمراجعة"
+
+#, python-format
+msgid "Held: %(kind)s"
+msgstr "محجوز: %(kind)s"
+
+msgid "Hidden"
+msgstr "مخفي"
+
+#, python-format
+msgid "Hidden by AI: %(kind)s"
+msgstr "أخفاه الذكاء الاصطناعي: %(kind)s"
+
+msgid "Hide"
+msgstr "إخفاء"
+
+msgid "Insult or harassment"
+msgstr "إهانة أو تحرش"
+
+msgid "Keep the decision"
+msgstr "إبقاء القرار"
+
+msgid "Learned from a release"
+msgstr "مُتعلَّم من إفراج سابق"
+
+msgid "Mock refund recorded"
+msgstr "سُجّل استرداد تجريبي"
+
+msgid "Moderation appeal"
+msgstr "اعتراض على الإشراف"
+
+msgid "Moderation review"
+msgstr "مراجعة الإشراف"
+
+#, python-format
+msgid ""
+"Moderators agreed with the AI in %(rate)s%% of %(total)s decided cases."
+msgstr ""
+"اتفق المشرفون مع الذكاء الاصطناعي في %(rate)s%% من %(total)s حالة محسومة."
+
+msgid "Monitor"
+msgstr "مراقبة"
+
+msgid "Moved to deleted items"
+msgstr "نُقلت إلى العناصر المحذوفة"
+
+msgid ""
+"Moyasar could not confirm this action. Check the payment status and try "
+"again."
+msgstr "تعذّر على ميسر تأكيد هذا الإجراء. تحقق من حالة الدفع وحاول مرة أخرى."
+
+msgid ""
+"Moyasar could not confirm this payment. Try checking again from the ticket."
+msgstr "تعذّر على ميسر تأكيد هذا الدفع. حاول التحقق مرة أخرى من التذكرة."
+
+msgid "Moyasar has not confirmed payment yet."
+msgstr "لم يؤكد ميسر الدفع بعد."
+
+msgid "No action"
+msgstr "لا إجراء"
+
+msgid "None of your posts are held or removed."
+msgstr "لا توجد منشورات لك محجوزة أو محذوفة."
+
+msgid "Open dispute"
+msgstr "فتح نزاع"
+
+msgid "Our automatic check hid your post until a moderator reviews it."
+msgstr "أخفى فحصنا الآلي منشورك حتى يراجعه مشرف."
+
+msgid "Outcome"
+msgstr "النتيجة"
+
+msgid "Paid"
+msgstr "مدفوعة"
+
+#, python-format
+msgid "Paid amount: %(amount)s halalas (SAR)"
+msgstr "المبلغ المدفوع: %(amount)s هللة (ريال سعودي)"
+
+msgid "Partial refund"
+msgstr "استرداد جزئي"
+
+msgid "Partial refund (halalas)"
+msgstr "استرداد جزئي (هللة)"
+
+msgid "Payment confirmed by Moyasar."
+msgstr "أكّد ميسر الدفع."
+
+msgid "Payment outside HISN"
+msgstr "دفع خارج حصن"
+
+msgid "Personal data"
+msgstr "بيانات شخصية"
+
+msgid "Phishing"
+msgstr "تصيّد"
+
+msgid "Pre-screened before publishing"
+msgstr "فُحص قبل النشر"
+
+msgid "Public"
+msgstr "عام"
+
+msgid "Public reply"
+msgstr "رد علني"
+
+msgid "Publish"
+msgstr "نشر"
+
+msgid "Published"
+msgstr "منشور"
+
+msgid "Quarantine"
+msgstr "عزل"
+
+msgid "Quarantined"
+msgstr "معزولة"
+
+msgid "Quote (halalas)"
+msgstr "عرض السعر (هللة)"
+
+msgid "Quoted"
+msgstr "مسعّرة"
+
+msgid "Reason given:"
+msgstr "السبب المذكور:"
+
+msgid "Record outcome"
+msgstr "تسجيل النتيجة"
+
+#, python-format
+msgid "Refund requested: %(amount)s halalas (SAR)"
+msgstr "استرداد مطلوب: %(amount)s هللة (ريال سعودي)"
+
+msgid "Refunded"
+msgstr "مستردة"
+
+msgid "Release to consultant"
+msgstr "تحرير المبلغ للمستشار"
+
+msgid "Released"
+msgstr "مُفرج عنها"
+
+msgid "Report reason:"
+msgstr "سبب البلاغ:"
+
+msgid "Report this message"
+msgstr "الإبلاغ عن هذه الرسالة"
+
+msgid "Reported by a user"
+msgstr "أبلغ عنه مستخدم"
+
+msgid "Reported content"
+msgstr "محتوى مُبلّغ عنه"
+
+#, python-format
+msgid "Reported: %(kind)s"
+msgstr "مُبلّغ عنه: %(kind)s"
+
+msgid "Required to hide or delete. The author sees it."
+msgstr "مطلوب للإخفاء أو الحذف. يراه صاحب المنشور."
+
+msgid "Restore the content"
+msgstr "إعادة المحتوى"
+
+msgid "Review content"
+msgstr "مراجعة المحتوى"
+
+msgid "Review resolution"
+msgstr "مراجعة التسوية"
+
+msgid "Review ticket resolution"
+msgstr "مراجعة تسوية التذكرة"
+
+msgid "Sample mailbox"
+msgstr "صندوق بريد تجريبي"
+
+msgid "Save decision"
+msgstr "حفظ القرار"
+
+#, python-format
+msgid "Score %(score)s, suggested action: %(action)s."
+msgstr "الدرجة %(score)s، والإجراء المقترح: %(action)s."
+
+msgid "Send appeal"
+msgstr "إرسال الاعتراض"
+
+msgid "Send fixed quote"
+msgstr "إرسال عرض سعر ثابت"
+
+msgid "Send report"
+msgstr "إرسال البلاغ"
+
+msgid "Sexual content"
+msgstr "محتوى جنسي"
+
+msgid "Spam or ads"
+msgstr "رسائل مزعجة أو إعلانات"
+
+msgid "Stars"
+msgstr "النجوم"
+
+msgid "Submit rating"
+msgstr "إرسال التقييم"
+
+msgid "Submit reply"
+msgstr "إرسال الرد"
+
+msgid "Thanks. A moderator will review this."
+msgstr "شكرًا. سيراجع أحد المشرفين ذلك."
+
+msgid "The AI was not available, so this was held for a person."
+msgstr "لم يكن الذكاء الاصطناعي متاحًا، لذلك حُجز هذا لمراجعة بشرية."
+
+msgid "The content was deleted."
+msgstr "حُذف المحتوى."
+
+msgid "This decision can no longer be appealed."
+msgstr "لم يعد ممكنًا الاعتراض على هذا القرار."
+
+msgid "This item was already decided."
+msgstr "اتُّخذ قرار بشأن هذا العنصر مسبقًا."
+
+msgid "This ticket is unavailable for resolution."
+msgstr "هذه التذكرة غير متاحة للتسوية."
+
+msgid "Ticket message"
+msgstr "رسالة تذكرة"
+
+msgid "Timeliness"
+msgstr "الالتزام بالوقت"
+
+msgid "View decision"
+msgstr "عرض القرار"
+
+msgid "What is wrong with this content?"
+msgstr "ما المشكلة في هذا المحتوى؟"
+
+msgid "What is wrong with this message?"
+msgstr "ما المشكلة في هذه الرسالة؟"
+
+msgid "Why should this be restored?"
+msgstr "لماذا يجب إعادته؟"
+
+msgid "You can appeal once. A different moderator reviews it."
+msgstr "يمكنك الاعتراض مرة واحدة. يراجعه مشرف آخر."
+
+msgid "Your HISN appeal was decided"
+msgstr "صدر القرار بشأن اعتراضك في حصن"
+
+msgid "Your HISN post is hidden for review"
+msgstr "منشورك في حصن مخفي للمراجعة"
+
+msgid "Your HISN post was removed"
+msgstr "أُزيل منشورك في حصن"
+
+msgid "Your posts under review"
+msgstr "منشوراتك قيد المراجعة"
+
+msgid "address or domain"
+msgstr "العنوان أو النطاق"
+
+msgid "deep AI analysis"
+msgstr "تحليل معمّق بالذكاء الاصطناعي"

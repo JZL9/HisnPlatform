@@ -63,8 +63,9 @@ class AIRequest(models.Model):
         FAILED = "failed", "Failed"
         AMBIGUOUS = "ambiguous", "Ambiguous charge"
 
+    # Empty for platform-level purposes such as moderation, which belong to no workspace.
     organization = models.ForeignKey(
-        "organizations.Organization", on_delete=models.CASCADE, related_name="ai_requests"
+        "organizations.Organization", on_delete=models.CASCADE, related_name="ai_requests", null=True, blank=True
     )
     user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     purpose = models.CharField(max_length=30, default="finding_explain")
