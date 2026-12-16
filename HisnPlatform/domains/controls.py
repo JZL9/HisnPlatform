@@ -172,6 +172,13 @@ CONTROLS = {
             _("Open the control in the Microsoft Defender portal and follow its recommended action."),
         ),
         Control(
+            "web.scanner", "web", 3,
+            _("Scanner finding"),
+            _("Found by an automated scanner (OWASP ZAP) during a pentest you authorized. A HISN specialist confirms it before it counts."),
+            _("Automated scanners flag weaknesses attackers look for first, such as input that is reflected back unsafely."),
+            _("Follow the fix suggested with the evidence, then run the pentest again to confirm it is gone."),
+        ),
+        Control(
             "imported", "imported", 0,
             _("Imported assessment finding"),
             _("Imported from an assessment you supplied. HISN did not verify it."),
