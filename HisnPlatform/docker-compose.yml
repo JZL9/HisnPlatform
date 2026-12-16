@@ -45,11 +45,11 @@ services:
     <<: *app
     command: sh -c "python manage.py migrate && python manage.py createcachetable && python manage.py runserver 0.0.0.0:8000"
     ports:
-      - "8000:8000"
+      - "${HISN_WEB_PORT:-8000}:8000"
 
   worker:
     <<: *app
-    command: sh -c "python manage.py migrate --check || sleep 10; python manage.py run_worker"
+    command: sh -c "until python manage.py migrate --check >/dev/null 2>&1; do echo waiting for migrations; sleep 5; done; python manage.py run_worker"
     networks: [default, scan]
 
   # OWASP ZAP for real pentests (PENTEST_ENGINE=zap). Start with: docker compose --profile pentest up -d
