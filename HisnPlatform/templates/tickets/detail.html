@@ -6,6 +6,13 @@
   <div class="row"><div class="col-xl-8">
     <h1 class="h3 text-break">{{ ticket.title }}</h1>
     <p><span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span></p>
+    {% if ticket.quote_halalas %}
+      <p>{% blocktranslate with amount=ticket.quote_halalas %}Fixed quote: {{ amount }} halalas (SAR){% endblocktranslate %}</p>
+    {% endif %}
+    {% if ticket.refund %}
+      <p>{{ ticket.refund.get_status_display }} · {% blocktranslate with amount=ticket.refund.amount_halalas %}{{ amount }} halalas (SAR){% endblocktranslate %}</p>
+    {% endif %}
+    {% if ticket.dispute_reason %}<p class="text-break">{{ ticket.dispute_reason|linebreaksbr }}</p>{% endif %}
     {% if ticket.stuck_reason %}
       <div class="alert alert-warning">
         <strong>{% translate "Customer service is reviewing this ticket." %}</strong>
@@ -15,12 +22,21 @@
     {% if user.is_company and ticket.finding.organization_id == workspace.pk %}
       <p>{% translate "Related finding" %} <a href="{% url 'findings:detail' ticket.finding_id %}">{{ ticket.finding }}</a></p>
     {% endif %}
-    {% if actions %}
+    {% if actions or can_pay or can_cancel %}
       <form method="post" class="d-flex flex-wrap gap-2 mb-4">
         {% csrf_token %}
         {% for action, label in actions %}
           <button class="btn {% if action == 'decline' or action == 'reopen' %}btn-outline-secondary{% else %}btn-primary{% endif %}" name="action" value="{{ action }}">{{ label }}</button>
         {% endfor %}
+        {% if can_pay %}
+          <button class="btn btn-primary" name="action" value="pay">{% translate "Accept quote and pay" %}</button>
+          {% if ticket.payment %}
+            <button class="btn btn-outline-secondary" name="action" value="refresh_payment">{% translate "Check payment status" %}</button>
+          {% endif %}
+        {% endif %}
+        {% if can_cancel %}
+          <button class="btn btn-outline-secondary" name="action" value="cancel">{% translate "Cancel ticket" %}</button>
+        {% endif %}
       </form>
     {% endif %}
     <h2 class="h5">{% translate "Conversation" %}</h2>
@@ -32,15 +48,36 @@
             · <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at }}</time>
           </p>
           <p class="text-break mb-0">{{ entry.body|linebreaksbr }}</p>
+          {% if can_report and entry.author_id != request.user.pk %}
+            <details class="mt-2 small" data-report-message="{{ entry.pk }}">
+              <summary>{% translate "Report this message" %}</summary>
+              <form method="post" action="{% url 'moderation:report' 'tickets.ticketmessage' entry.pk %}" class="mt-2">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <label class="form-label" for="report-{{ entry.pk }}">{% translate "What is wrong with this message?" %}</label>
+                <textarea class="form-control form-control-sm mb-2" id="report-{{ entry.pk }}" name="reason" rows="2" maxlength="500" required></textarea>
+                <button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Send report" %}</button>
+              </form>
+            </details>
+          {% endif %}
         </li>
       {% endfor %}
     </ol>
-    {% if message_form %}
-      <form method="post">
-        {% csrf_token %}
-        {% include "partials/_form.html" with form=message_form %}
-        <button class="btn btn-primary" name="action" value="message">{% translate "Send message" %}</button>
-      </form>
+    {% if rating %}
+      <h2 class="h5">{% translate "Rating" %}</h2>
+      <p>{% blocktranslate with stars=rating.stars %}{{ stars }} out of 5 stars{% endblocktranslate %} · {{ rating.get_visibility_display }}</p>
+      <p class="text-break">{{ rating.comment|linebreaksbr }}</p>
+      {% if reply %}
+        <h3 class="h6">{% translate "Consultant reply" %}</h3>
+        <p class="text-break">{{ reply.body|linebreaksbr }}</p>
+      {% endif %}
     {% endif %}
+    {% for action, form, label in action_forms %}
+      <form method="post" class="mb-4">
+        {% csrf_token %}
+        {% include "partials/_form.html" %}
+        <button class="btn btn-primary" name="action" value="{{ action }}">{{ label }}</button>
+      </form>
+    {% endfor %}
   </div></div>
 {% endblock %}

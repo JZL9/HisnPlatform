@@ -11,5 +11,7 @@ participant_patterns = [
 
 urlpatterns = [
     path("new/<int:consultant_pk>/", views.open_ticket, name="open"),
+    path("<int:pk>/payment-return/", views.payment_return, name="payment_return"),
+    path("support/<int:pk>/resolution/", views.resolution, name="resolution"),
     *participant_patterns,
 ]

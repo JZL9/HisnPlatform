@@ -6,6 +6,7 @@ from accounts.models import AccountType
 from core.testing import make_user, make_workspace, use_workspace
 from staff.models import QueueItem, StaffAuditEvent
 from staff.tests.helpers import make_staff, sign_in
+from tickets.models import Rating, Ticket
 
 from .models import ConsultantProfile
 
@@ -56,20 +57,26 @@ class MarketplaceProfileTests(TestCase):
     def test_cn2_public_and_workspace_filters_and_weighted_sort(self):
         fields = {**PROFILE_DATA, "status": ConsultantProfile.Status.VERIFIED}
         for name, stars, count, overrides in [
-            ("Established", "4.70", 50, {}),
-            ("New", "5.00", 1, {}),
-            ("Different specialty", "5.00", 50, {"specialties": "Governance"}),
-            ("Different language", "5.00", 50, {"languages": "French"}),
-            ("Unverified", "5.00", 50, {"status": ConsultantProfile.Status.PENDING}),
+            ("Established", 5, 50, {}),
+            ("New", 5, 1, {}),
+            ("Different specialty", 5, 10, {"specialties": "Governance"}),
+            ("Different language", 5, 10, {"languages": "French"}),
+            ("Unverified", 5, 10, {"status": ConsultantProfile.Status.PENDING}),
             ("Unrated", 0, 0, {}),
         ]:
             user = make_user(name.lower().replace(" ", "-"))
             user.account_type = AccountType.CONSULTANT
             user.save(update_fields=["account_type"])
-            ConsultantProfile.objects.create(
-                user=user, rating_average=stars, rating_count=count,
-                **{**fields, "display_name": name, **overrides},
-            )
+            profile = ConsultantProfile.objects.create(user=user, **{**fields, "display_name": name, **overrides})
+            for index in range(count):
+                ticket = Ticket.objects.create(
+                    consultant=profile, organization=self.organization, title="Closed consultation",
+                    status=Ticket.Status.CLOSED,
+                )
+                Rating.objects.create(
+                    ticket=ticket, author=self.owner, stars=stars - int(name == "Established" and index < 15),
+                    expertise=stars, communication=stars, timeliness=stars, visibility=Rating.Visibility.PUBLIC,
+                )
         filters = {"specialty": "cloud", "language": "arabic", "min_rating": "3", "sort": "rating"}
         response = self.client.get(reverse("consultants:directory"), filters)
         self.assertEqual([p.display_name for p in response.context["page"]], ["Established", "New"])

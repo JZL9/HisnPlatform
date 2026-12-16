@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import ROUND_HALF_UP
 from functools import partial
 
 from django.conf import settings
@@ -7,23 +8,24 @@ from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _
 
 from accounts.models import AccountType
 from core.flags import flag_enabled
 from organizations.models import Role
 from organizations.tenancy import audit
+from staff.models import QueueItem
 from staff.services import create_item
 from staff.settings_registry import get_setting
 
-from .models import Ticket, TicketMessage
+from .models import Payout, Ticket, TicketMessage
 
 
 SUPPORT_KIND = "stalled_consultation"
+DISPUTE_KIND = "disputed_consultation"
 
 TRANSITIONS = {
     (Ticket.Status.REQUESTED, True): {
-        "accept": (Ticket.Status.IN_PROGRESS, _("Accept")),
         "decline": (Ticket.Status.DECLINED, _("Decline")),
     },
     (Ticket.Status.IN_PROGRESS, True): {"resolve": (Ticket.Status.RESOLVED, _("Mark resolved"))},
@@ -49,13 +51,50 @@ def add_message(ticket, actor, by_consultant, body):
 
 def transition(ticket, actor, by_consultant, action):
     next_status, _label = TRANSITIONS[ticket.status, by_consultant][action]
+    change_status(ticket, actor, next_status, action)
+    if next_status == Ticket.Status.CLOSED and ticket.is_paid:
+        record_payout(ticket, actor, ticket.quote_halalas)
+
+
+def change_status(ticket, actor, next_status, action, **detail):
     previous = ticket.status
     ticket.status = next_status
     ticket.updated_at = ticket.waiting_since = timezone.now()
     ticket.waiting_for_consultant = next_status == Ticket.Status.IN_PROGRESS
     ticket.stuck_reason = ""
     ticket.save(update_fields=["status", "updated_at", "waiting_since", "waiting_for_consultant", "stuck_reason"])
-    audit(ticket.organization, actor, f"marketplace.ticket.{action}", ticket.pk, previous=previous, status=next_status)
+    audit(ticket.organization, actor, f"marketplace.ticket.{action}", ticket.pk,
+          previous=previous, status=next_status, **detail)
+
+
+def record_payout(ticket, actor, gross):
+    commission = int((gross * get_setting("commission_percent") / 100).quantize(1, rounding=ROUND_HALF_UP))
+    payout = Payout.objects.create(
+        ticket=ticket, gross_halalas=gross, commission_halalas=commission, net_halalas=gross - commission,
+    )
+    audit(ticket.organization, actor, "marketplace.payout.recorded", ticket.pk,
+          gross_halalas=gross, commission_halalas=commission, net_halalas=payout.net_halalas, currency="SAR")
+
+
+def open_dispute(ticket, actor, reason):
+    ticket.dispute_reason = reason
+    ticket.save(update_fields=["dispute_reason"])
+    change_status(ticket, actor, Ticket.Status.DISPUTED, "disputed", reason=reason)
+    ticket.support_item = _support_item(ticket, DISPUTE_KIND, _("Disputed consultation"))
+    ticket.save(update_fields=["support_item"])
+    change_status(ticket, actor, Ticket.Status.ESCALATED, "escalated", queue_item=ticket.support_item_id)
+    if not ticket.organization.is_demo:
+        _notify_escalation(ticket, _("A party opened a dispute."))
+
+
+def _support_item(ticket, kind, title):
+    item = ticket.support_item
+    if item and item.status in QueueItem.ACTIVE:
+        item.kind = kind
+        item.title = title
+        item.save(update_fields=["kind", "title"])
+        return item
+    return create_item(kind, title, subject=ticket, organization=ticket.organization)
 
 
 def escalate_stuck_tickets(now=None):
@@ -82,18 +121,18 @@ def escalate_stuck_tickets(now=None):
                 reason = Ticket.StuckReason.CONSULTANT
             else:
                 reason = Ticket.StuckReason.COMPANY
+            if ticket.is_paid:
+                change_status(ticket, None, Ticket.Status.ESCALATED, "escalated", reason=reason)
             ticket.stuck_reason = reason
-            ticket.support_item = create_item(
-                SUPPORT_KIND, reason.label, subject=ticket, organization=ticket.organization,
-            )
+            ticket.support_item = _support_item(ticket, SUPPORT_KIND, reason.label)
             ticket.save(update_fields=["stuck_reason", "support_item"])
             if not ticket.organization.is_demo:
-                _notify_escalation(ticket)
+                _notify_escalation(ticket, reason.label)
             count += 1
     return count
 
 
-def _notify_escalation(ticket):
+def _notify_escalation(ticket, reason):
     members = ticket.organization.memberships.filter(
         role__in=[Role.OWNER, Role.ANALYST], user__is_active=True, user__account_type=AccountType.COMPANY,
     )
@@ -106,7 +145,7 @@ def _notify_escalation(ticket):
     ]
     for route, emails in recipients:
         body = _("%(reason)s\n\nView the ticket: %(url)s") % {
-            "reason": ticket.get_stuck_reason_display(),
+            "reason": reason,
             "url": settings.SITE_URL.rstrip("/") + reverse(route, args=[ticket.pk]),
         }
         for email in sorted(emails):

@@ -73,6 +73,19 @@ def fetch_payment(provider_id):
     return _request("GET", f"/payments/{provider_id}")
 
 
+def hosted_checkout(method, checkout_id=None, *, payload=None, cancel=False):
+    path = "/checkouts" if checkout_id is None else f"/checkouts/{checkout_id}"
+    if cancel:
+        path += "/cancel"
+    try:
+        data = _request(method, path, json=payload)
+    except ValueError as error:
+        raise MoyasarError("invalid_response") from error
+    if not isinstance(data, dict):
+        raise MoyasarError("invalid_response")
+    return data
+
+
 def checkout_url_for(data):
     for key in ("url", "checkout_url", "transaction_url"):
         value = data.get(key)

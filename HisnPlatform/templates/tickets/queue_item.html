@@ -4,6 +4,11 @@
   {% with ticket=item.subject %}
     {% if ticket %}
       <p class="text-break"><strong>{% translate "Ticket" %}</strong> {{ ticket.title }} · {{ ticket.get_status_display }}</p>
+      {% if ticket.status == "escalated" and ticket.is_paid %}
+        {% if is_lead or item.assignee_id == user.pk %}
+          <a class="btn btn-outline-primary mb-3" href="{% url 'tickets:resolution' item.pk %}">{% translate "Review resolution" %}</a>
+        {% endif %}
+      {% endif %}
     {% endif %}
   {% endwith %}
   {{ block.super }}

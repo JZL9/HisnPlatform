@@ -6,7 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Case, F, FloatField, Value, When
+from django.db.models import Avg, Case, Count, F, FloatField, Prefetch, Q, Value, When
 from django.db.models.functions import Cast
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -19,6 +19,7 @@ from organizations.tenancy import workspace_required
 from staff import permissions, services
 from staff.decorators import staff_required
 from staff.models import QueueItem, StaffGroup
+from tickets.models import Rating, RatingReply, Ticket
 
 from .decorators import consultant_required
 from .forms import DecisionForm, DirectoryForm, ProfileForm
@@ -64,12 +65,19 @@ def home(request):
 
 def _directory(request, workspace=False):
     form = DirectoryForm(request.GET or None)
+    public = Q(ticket__rating__visibility=Rating.Visibility.PUBLIC)
     profiles = ConsultantProfile.public().annotate(
+        public_rating_count=Count("ticket__rating", filter=public),
+        public_rating_average=Avg("ticket__rating__stars", filter=public),
+    ).annotate(
         weighted_rating=Case(
-            When(rating_count=0, then=Value(None)),
-            default=(Cast("rating_average", FloatField()) * F("rating_count") + Value(30.0)) / (F("rating_count") + Value(10.0)),
+            When(public_rating_count=0, then=Value(None)),
+            default=(Cast("public_rating_average", FloatField()) * F("public_rating_count") + Value(30.0))
+            / (F("public_rating_count") + Value(10.0)),
             output_field=FloatField(),
         ),
+    ).prefetch_related(
+        Prefetch("ticket_set", queryset=_recent_rated_tickets(), to_attr="recent_reviews"),
     )
     order = F("weighted_rating").desc(nulls_last=True)
     if form.is_valid():
@@ -82,12 +90,19 @@ def _directory(request, workspace=False):
             profiles = profiles.filter(weighted_rating__gte=filters["min_rating"])
         if filters["sort"] == "experience":
             order = F("years_experience").desc()
-    page = Paginator(profiles.order_by(order, "-rating_count", "display_name", "pk"), 20).get_page(request.GET.get("page"))
+    page = Paginator(profiles.order_by(order, "-public_rating_count", "display_name", "pk"), 20).get_page(request.GET.get("page"))
     can_open = workspace and request.membership.role in {Role.OWNER, Role.ANALYST}
     return render(request, "consultants/directory.html", {
         "form": form, "page": page, "in_workspace": workspace, "can_open": can_open,
         "shell": "app_base.html" if workspace else "base.html",
     })
+
+
+def _recent_rated_tickets():
+    return Ticket.objects.filter(rating__visibility=Rating.Visibility.PUBLIC).select_related("rating").prefetch_related(
+        Prefetch("rating__reply", queryset=RatingReply.objects.filter(visibility=Rating.Visibility.PUBLIC),
+                 to_attr="public_reply"),
+    ).order_by("-rating__created_at", "-pk")[:5]
 
 
 @flag_required("marketplace")

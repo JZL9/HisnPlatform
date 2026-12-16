@@ -48,3 +48,7 @@ register_kind(QueueKind(
     "stalled_consultation", "customer_service", _("Stalled consultation"),
     feature_flag="marketplace", detail_template="tickets/queue_item.html",
 ))
+register_kind(QueueKind(
+    "disputed_consultation", "customer_service", _("Disputed consultation"),
+    feature_flag="marketplace", detail_template="tickets/queue_item.html",
+))

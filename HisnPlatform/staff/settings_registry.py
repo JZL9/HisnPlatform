@@ -23,6 +23,8 @@ class SettingSpec:
             value = Decimal(str(raw)) if self.kind is Decimal else int(str(raw).strip())
         except (InvalidOperation, ValueError, TypeError):
             raise InvalidSetting(self.key) from None
+        if self.kind is Decimal and not value.is_finite():
+            raise InvalidSetting(self.key)
         if value < self.minimum or (self.maximum is not None and value > self.maximum):
             raise InvalidSetting(self.key)
         return value

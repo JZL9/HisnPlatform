@@ -1,0 +1,42 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+{% block title %}{% translate "Review ticket resolution" %}{% endblock %}
+{% block staff_content %}
+  <p><a href="{% url 'staff:queue_item' item.queue item.pk %}">{% translate "Back to queue item" %}</a></p>
+  <h1 class="h3 text-break">{{ ticket.title }}</h1>
+  <p>{% blocktranslate with amount=ticket.quote_halalas %}Paid amount: {{ amount }} halalas (SAR){% endblocktranslate %}</p>
+  {% if ticket.dispute_reason %}
+    <h2 class="h5">{% translate "Dispute reason" %}</h2>
+    <p class="text-break">{{ ticket.dispute_reason|linebreaksbr }}</p>
+  {% endif %}
+  {% if ticket.stuck_reason %}<p>{{ ticket.get_stuck_reason_display }}</p>{% endif %}
+  {% if refund %}
+    <p>{{ refund.get_status_display }}</p>
+    <p>{% blocktranslate with amount=refund.amount_halalas %}Refund requested: {{ amount }} halalas (SAR){% endblocktranslate %}</p>
+    <p class="text-break">{{ refund.reason|linebreaksbr }}</p>
+    {% if can_approve %}
+      <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-primary" name="action" value="approve">{% translate "Approve mock refund" %}</button>
+      </form>
+    {% endif %}
+  {% elif form %}
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/_form.html" %}
+      <button class="btn btn-primary" name="action" value="resolve">{% translate "Record outcome" %}</button>
+    </form>
+  {% endif %}
+  <h2 class="h5 mt-4">{% translate "Conversation" %}</h2>
+  <ol class="list-group">
+    {% for entry in ticket.messages.all %}
+      <li class="list-group-item">
+        <p class="small text-body-secondary">
+          {% if entry.by_consultant %}{{ ticket.consultant.display_name }}{% else %}{{ ticket.organization.name }}{% endif %}
+          · <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at }}</time>
+        </p>
+        <p class="text-break mb-0">{{ entry.body|linebreaksbr }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+{% endblock %}

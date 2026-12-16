@@ -24,14 +24,26 @@
       <span class="badge text-bg-success">{% translate "Verified" %}</span>
     </div>
     <p class="mb-2">{{ profile.specialties }} · {{ profile.languages }}</p>
-    {% if profile.rating_count %}
+    {% if profile.public_rating_count %}
       <p class="small text-body-secondary mb-2">
-        {% blocktranslate with score=profile.weighted_rating|floatformat:2 count count=profile.rating_count %}Weighted rating {{ score }} out of 5 from {{ count }} review{% plural %}Weighted rating {{ score }} out of 5 from {{ count }} reviews{% endblocktranslate %}
+        {% blocktranslate with score=profile.weighted_rating|floatformat:2 count count=profile.public_rating_count %}Weighted rating {{ score }} out of 5 from {{ count }} review{% plural %}Weighted rating {{ score }} out of 5 from {{ count }} reviews{% endblocktranslate %}
       </p>
     {% endif %}
     <details class="mb-2">
       <summary>{% translate "View profile" %}</summary>
       <div class="pt-2 text-break">{% include "consultants/_profile_details.html" %}</div>
+      {% for review in profile.recent_reviews %}
+        <div class="border-top pt-2 mt-2">
+          <p class="mb-1">{% blocktranslate with stars=review.rating.stars %}{{ stars }} out of 5 stars{% endblocktranslate %}</p>
+          <p class="small text-body-secondary mb-1">
+            {% blocktranslate with expertise=review.rating.expertise communication=review.rating.communication timeliness=review.rating.timeliness %}Expertise {{ expertise }}/5 · Communication {{ communication }}/5 · Timeliness {{ timeliness }}/5{% endblocktranslate %}
+          </p>
+          <p class="text-break">{{ review.rating.comment|linebreaksbr }}</p>
+          {% if review.rating.public_reply %}
+            <p class="text-break ms-3"><strong>{% translate "Consultant reply" %}</strong> {{ review.rating.public_reply.body|linebreaksbr }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
     </details>
     {% if can_open %}<a class="btn btn-outline-primary btn-sm" href="{% url 'tickets:open' profile.pk %}">{% translate "Open ticket" %}</a>{% endif %}
   </article>
