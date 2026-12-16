@@ -78,18 +78,49 @@ class TicketPayment(models.Model):
 
 
 class Payout(models.Model):
+    """What HISN owes a consultant for one ticket. Paid by manual bank transfer (decision D5)."""
+
+    class Status(models.TextChoices):
+        OWED = "recorded", _("Owed")
+        PAID = "paid", _("Paid")
+
     ticket = models.OneToOneField(Ticket, on_delete=models.PROTECT, related_name="payout")
     gross_halalas = models.PositiveIntegerField()
     commission_halalas = models.PositiveIntegerField()
     net_halalas = models.PositiveIntegerField()
-    status = models.CharField(max_length=12, default="recorded", editable=False)
+    status = models.CharField(max_length=12, choices=Status, default=Status.OWED, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True, editable=False)
+    paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                related_name="+", editable=False)
+    bank_reference = models.CharField(_("Bank transfer reference"), max_length=60, blank=True, editable=False)
+
+
+class PayoutAccount(models.Model):
+    """A consultant's bank details. The IBAN is encrypted at rest; only its last four digits are readable."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payout_account")
+    holder_name = models.CharField(_("Account holder name"), max_length=140)
+    bank_name = models.CharField(_("Bank"), max_length=80)
+    encrypted_iban = models.TextField(editable=False)
+    iban_last4 = models.CharField(max_length=4, editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    @property
+    def masked_iban(self):
+        return f"SA•• •••• •••• •••• •••• {self.iban_last4}"
+
+    def iban(self):
+        from integrations.crypto import decrypt
+
+        return decrypt(self.encrypted_iban)["iban"]
 
 
 class Refund(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", _("Awaiting platform admin approval")
         MOCKED = "mocked", _("Mock refund recorded")
+        REFUNDED = "refunded", _("Refunded through Moyasar")
 
     ticket = models.OneToOneField(Ticket, on_delete=models.PROTECT, related_name="refund")
     amount_halalas = models.PositiveIntegerField()

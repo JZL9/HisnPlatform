@@ -217,14 +217,24 @@ def resolution(request, pk):
             if request.POST.get("action") == "approve":
                 if not can_approve:
                     raise PermissionDenied
-                resolutions.approve(ticket, item, refund, request.user, request=request)
+                try:
+                    resolutions.approve(ticket, item, refund, request.user, request=request)
+                except moyasar.MoyasarError:
+                    transaction.set_rollback(True)
+                    return HttpResponse(_("Moyasar did not accept the refund. Nothing was changed; try again."),
+                                        status=502)
                 return redirect("staff:queue_item", queue=queue, pk=pk)
             if refund or request.POST.get("action") != "resolve":
                 return HttpResponse(_("This action is unavailable for the ticket."), status=409)
             if form.is_valid():
                 data = form.cleaned_data
-                resolutions.resolve(ticket, item, request.user, data["outcome"], data["reason"],
-                                    data["amount_halalas"], request=request)
+                try:
+                    resolutions.resolve(ticket, item, request.user, data["outcome"], data["reason"],
+                                        data["amount_halalas"], request=request)
+                except moyasar.MoyasarError:
+                    transaction.set_rollback(True)
+                    return HttpResponse(_("Moyasar did not accept the refund. Nothing was changed; try again."),
+                                        status=502)
                 return redirect("staff:queue_item", queue=queue, pk=pk)
         else:
             grant_customer_view(request.user, item, request=request)

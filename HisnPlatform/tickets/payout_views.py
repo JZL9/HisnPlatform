@@ -1,0 +1,74 @@
+from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.http import HttpResponse
+from django.shortcuts import redirect, render
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy, ngettext
+from django.views.decorators.http import require_http_methods, require_POST
+
+from consultants.decorators import consultant_required
+from consultants.forms import BootstrapFormMixin
+from core.flags import flag_required
+from staff.decorators import staff_required
+
+from . import payouts
+from .models import Payout, PayoutAccount
+
+
+class PayoutAccountForm(BootstrapFormMixin, forms.Form):
+    holder_name = forms.CharField(label=gettext_lazy("Account holder name"), max_length=140)
+    bank_name = forms.CharField(label=gettext_lazy("Bank"), max_length=80)
+    iban = forms.CharField(label=gettext_lazy("IBAN"), max_length=40,
+                           help_text=gettext_lazy("Saudi IBAN, SA followed by 22 digits. Stored encrypted."),
+                           widget=forms.TextInput(attrs={"autocomplete": "off", "dir": "ltr", "spellcheck": "false"}))
+
+    def clean_iban(self):
+        return payouts.normalize_iban(self.cleaned_data["iban"])
+
+
+@flag_required("marketplace")
+@consultant_required
+@require_http_methods(["GET", "POST"])
+def consultant_payouts(request):
+    account = PayoutAccount.objects.filter(user=request.user).first()
+    form = PayoutAccountForm(request.POST or None, initial={
+        "holder_name": account.holder_name, "bank_name": account.bank_name} if account else None)
+    if request.method == "POST" and form.is_valid():
+        payouts.save_account(request.user, form.cleaned_data["holder_name"], form.cleaned_data["bank_name"],
+                             form.cleaned_data["iban"])
+        messages.success(request, _("Bank details saved."))
+        return redirect("consultants:payouts")
+    rows = Payout.objects.filter(ticket__consultant__user=request.user).select_related("ticket").order_by("-created_at")
+    return render(request, "tickets/consultant_payouts.html", {"account": account, "form": form, "payouts": rows},
+                  status=400 if form.errors else 200)
+
+
+@flag_required("marketplace")
+@staff_required(platform_admin=True)
+@require_http_methods(["GET", "POST"])
+def staff_payouts(request):
+    if request.method == "POST":
+        try:
+            count = payouts.mark_paid(request.user, int(request.POST.get("consultant", 0)),
+                                      request.POST.get("bank_reference", ""))
+        except (ValidationError, ValueError) as error:
+            messages.error(request, " ".join(getattr(error, "messages", [_("Check the form and try again.")])))
+        else:
+            messages.success(request, ngettext("%(count)s payout marked as paid.", "%(count)s payouts marked as paid.",
+                                              count) % {"count": count})
+        return redirect("staff:payouts")
+    paid = Payout.objects.filter(status=Payout.Status.PAID).select_related(
+        "ticket__consultant", "paid_by").order_by("-paid_at")[:50]
+    return render(request, "tickets/staff_payouts.html", {"owed": payouts.owed_by_consultant(), "paid": paid})
+
+
+@flag_required("marketplace")
+@staff_required(platform_admin=True)
+@require_POST
+def staff_payouts_export(request):
+    response = HttpResponse(payouts.export_csv(request.user), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="hisn-payouts-{timezone.now():%Y%m%d}.csv"'
+    response["Cache-Control"] = "no-store"
+    return response

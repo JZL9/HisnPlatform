@@ -73,6 +73,11 @@ def fetch_payment(provider_id):
     return _request("GET", f"/payments/{provider_id}")
 
 
+def refund_payment(provider_id, amount_halalas):
+    """Refund part or all of a captured payment. Moyasar returns the payment with its refunded total."""
+    return _request("POST", f"/payments/{provider_id}/refund", json={"amount": int(amount_halalas)})
+
+
 def hosted_checkout(method, checkout_id=None, *, payload=None, cancel=False):
     path = "/checkouts" if checkout_id is None else f"/checkouts/{checkout_id}"
     if cancel:

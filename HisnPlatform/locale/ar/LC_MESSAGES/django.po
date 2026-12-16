@@ -7033,3 +7033,149 @@ msgstr "استرداد مطلوب: %(amount)s ريال"
 
 msgid "You are in the demo as a consultant. Everything here is sample data."
 msgstr "أنت في العرض التجريبي كمستشار. كل ما هنا بيانات تجريبية."
+
+msgid "Account holder name"
+msgstr "اسم صاحب الحساب"
+
+msgid ""
+"After a consultation closes, HISN keeps its commission and sends you the "
+"rest by bank transfer."
+msgstr "بعد إغلاق الاستشارة يحتفظ حصن بعمولته ويرسل لك الباقي بتحويل بنكي."
+
+msgid "Bank"
+msgstr "البنك"
+
+msgid "Bank details"
+msgstr "بيانات الحساب البنكي"
+
+msgid "Bank details saved."
+msgstr "حُفظت بيانات الحساب البنكي."
+
+msgid "Bank transfer reference"
+msgstr "مرجع التحويل البنكي"
+
+msgid "Check the form and try again."
+msgstr "راجع النموذج وحاول مرة أخرى."
+
+msgid "DNS answers are no longer within the pinned public addresses"
+msgstr "لم تعد إجابات DNS ضمن العناوين العامة المثبتة"
+
+msgid "Download transfer list (CSV)"
+msgstr "تنزيل قائمة التحويلات (CSV)"
+
+msgid "Earnings"
+msgstr "الأرباح"
+
+msgid "Enter a Saudi IBAN: SA followed by 22 digits."
+msgstr "أدخل آيبان سعوديًا: SA متبوعًا بـ 22 رقمًا."
+
+msgid "Enter the bank transfer reference."
+msgstr "أدخل مرجع التحويل البنكي."
+
+msgid "HISN commission"
+msgstr "عمولة حصن"
+
+#, python-format
+msgid ""
+"HISN sent your consultation earnings by bank transfer.\n"
+"\n"
+"Amount: %(amount)s SAR\n"
+"Transfer reference: %(reference)s\n"
+"\n"
+"It can take one to two working days to arrive."
+msgstr ""
+"أرسل حصن أرباح استشاراتك بتحويل بنكي.\n"
+"\n"
+"المبلغ: %(amount)s ريال\n"
+"مرجع التحويل: %(reference)s\n"
+"\n"
+"قد يستغرق وصوله يوم عمل إلى يومين."
+
+msgid "IBAN"
+msgstr "الآيبان"
+
+msgid "It contains full IBANs. Every download is logged."
+msgstr "تحتوي على أرقام الآيبان كاملة. يُسجَّل كل تنزيل."
+
+msgid "Mark paid"
+msgstr "تحديد كمدفوع"
+
+msgid "Moyasar did not accept the refund. Nothing was changed; try again."
+msgstr "لم يقبل ميسر الاسترداد. لم يتغير شيء؛ حاول مرة أخرى."
+
+msgid "No bank details yet"
+msgstr "لا توجد بيانات بنكية بعد"
+
+msgid "No earnings yet."
+msgstr "لا توجد أرباح بعد."
+
+msgid "Nothing is owed right now."
+msgstr "لا توجد مستحقات الآن."
+
+msgid "Owed"
+msgstr "مستحق"
+
+msgid "Owed to consultants"
+msgstr "المستحق للمستشارين"
+
+msgid "Paid by the company"
+msgstr "ما دفعته الشركة"
+
+msgid ""
+"Pay each consultant by bank transfer, then record the transfer reference "
+"here. The consultant is told by email."
+msgstr ""
+"ادفع لكل مستشار بتحويل بنكي ثم سجّل مرجع التحويل هنا. يُبلَّغ المستشار "
+"بالبريد."
+
+msgid "Payouts"
+msgstr "المدفوعات للمستشارين"
+
+msgid "Recently paid"
+msgstr "المدفوع مؤخرًا"
+
+msgid "Record transfer"
+msgstr "تسجيل التحويل"
+
+msgid "Refunded through Moyasar"
+msgstr "استُرد عبر ميسر"
+
+msgid "Replace bank details"
+msgstr "استبدال البيانات البنكية"
+
+msgid "SAR"
+msgstr "ريال"
+
+msgid "Saudi IBAN, SA followed by 22 digits. Stored encrypted."
+msgstr "آيبان سعودي: SA متبوعًا بـ 22 رقمًا. يُحفظ مشفرًا."
+
+msgid "Save bank details"
+msgstr "حفظ البيانات البنكية"
+
+msgid "The scan engine failed"
+msgstr "تعطل محرك الفحص"
+
+msgid "The scanner reached an address outside the signed scope"
+msgstr "وصل الفاحص إلى عنوان خارج النطاق الموقّع"
+
+msgid "This IBAN's check digits are wrong. Copy it again from your bank."
+msgstr "أرقام التحقق في هذا الآيبان غير صحيحة. انسخه من بنكك مرة أخرى."
+
+msgid "Transfer reference"
+msgstr "مرجع التحويل"
+
+msgid "Your HISN payout was sent"
+msgstr "أُرسلت مستحقاتك من حصن"
+
+msgid "Your share"
+msgstr "حصتك"
+
+#, python-format
+msgid "%(count)s payout marked as paid."
+msgid_plural "%(count)s payouts marked as paid."
+msgstr[0] "لم تُحدَّد أي دفعة كمدفوعة."
+msgstr[1] "حُددت دفعة واحدة كمدفوعة."
+msgstr[2] "حُددت دفعتان كمدفوعتين."
+msgstr[3] "حُددت %(count)s دفعات كمدفوعة."
+msgstr[4] "حُددت %(count)s دفعة كمدفوعة."
+msgstr[5] "حُددت %(count)s دفعة كمدفوعة."

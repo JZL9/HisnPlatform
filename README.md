@@ -237,15 +237,17 @@ The step-by-step runbook (settings, first start, releases, backups and restore, 
 | --- | --- | --- |
 | 0 | Foundations: AI gateway, account types, staff console with 2FA, queues, plan gating, feature flags | ✅ Done |
 | 0.5 | Experience: landing and pricing, sign-up for companies and consultants, role-based app shells | ✅ Done |
-| 1 | AI scan report for websites | Planned |
-| 2–3 | Consultant marketplace, then payments for consultant work | Planned |
-| 4 | Content moderation | Planned |
-| 5–6 | Email protection for Microsoft 365 and Google, then phishing simulation, lookalike domains and breach alerts | Planned |
-| 7 | Pentest agent with a mock engine first | Planned |
+| 1 | AI scan report for websites | ✅ Done |
+| 2–3 | Consultant marketplace, then paid consultations with Moyasar, refunds and manual bank-transfer payouts | ✅ Done |
+| 4 | Content moderation with an AI pre-screen and appeals | ✅ Done |
+| 5–6 | Email protection for Microsoft 365 and Google, report-phish, phishing simulation, lookalike domains and breach alerts (Have I Been Pwned) | ✅ Done |
+| 7 | Pentest agent: signed rules of engagement, kill switch, OWASP ZAP engine in its own container | ✅ Done |
 
 ### Known limitations
 
-- Moyasar, Microsoft 365, Cloudflare, Telegram and DeepSeek are built and tested with mocks; none has been proven with live credentials yet. Until they are configured, HISN shows them as unavailable and never fakes a success.
+- Moyasar, Microsoft 365, Google Workspace, Cloudflare, Telegram, DeepSeek, Have I Been Pwned and OWASP ZAP are built and tested against mocks; none has been proven with live credentials yet. Until they are configured, HISN shows them as unavailable and never fakes a success. Demo workspaces always use the mocks.
+- Consultant payouts are paid by hand: a platform admin downloads the transfer list, pays by bank transfer and records the reference. VAT and ZATCA invoicing still need legal review.
+- Pentests on CDN-hosted sites may stop early, because any DNS answer outside the addresses pinned at the start ends the run.
 - PDF export needs the Pango libraries included in the Docker image; on Windows without them the report page offers printing instead.
 
 ## Contributing

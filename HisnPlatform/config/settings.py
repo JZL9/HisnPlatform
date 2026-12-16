@@ -361,5 +361,16 @@ MAILGUARD_REPORT_DOMAIN = os.getenv("MAILGUARD_REPORT_DOMAIN", "report.hisn.loca
 MAILGUARD_INBOUND_SECRET = os.getenv("MAILGUARD_INBOUND_SECRET", "")
 # Lookalike watch (F2b): Certificate Transparency search through crt.sh, off until enabled.
 BRANDWATCH_CT_ENABLED = os.getenv("BRANDWATCH_CT_ENABLED", "false").lower() == "true"
-# Breached-address alerts (F2d). Provider is open decision D9; only "mock" exists today.
+# Breached-address alerts (F2d, decision D9): "mock" or "hibp" (Have I Been Pwned domain search).
 BREACH_PROVIDER = os.getenv("BREACH_PROVIDER", "mock")
+HIBP_API_KEY = os.getenv("HIBP_API_KEY", "")
+HIBP_USER_AGENT = os.getenv("HIBP_USER_AGENT", "HISN-breach-check")
+# Pentest engine (F1b, decision D3): "mock" or "zap" (OWASP ZAP container, reached only through its API).
+PENTEST_ENGINE = os.getenv("PENTEST_ENGINE", "mock")
+ZAP_API_URL = os.getenv("ZAP_API_URL", "http://zap:8080")
+ZAP_API_KEY = os.getenv("ZAP_API_KEY", "")
+ZAP_MAX_MINUTES = int(os.getenv("ZAP_MAX_MINUTES", "30"))
+if PENTEST_ENGINE not in ("mock", "zap"):
+    raise ImproperlyConfigured("PENTEST_ENGINE must be 'mock' or 'zap'.")
+if PENTEST_ENGINE == "zap" and not ZAP_API_KEY:
+    raise ImproperlyConfigured("ZAP_API_KEY is required when PENTEST_ENGINE is 'zap'.")

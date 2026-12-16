@@ -1,5 +1,7 @@
 from django.urls import path
 
+from tickets.payout_views import staff_payouts, staff_payouts_export
+
 from . import views
 
 app_name = "staff"
@@ -20,4 +22,6 @@ urlpatterns = [
     path("admin/invitations/<int:pk>/revoke/", views.admin_revoke_invitation, name="admin_revoke_invitation"),
     path("admin/settings/", views.admin_settings, name="admin_settings"),
     path("admin/audit/", views.admin_audit, name="admin_audit"),
+    path("admin/payouts/", staff_payouts, name="payouts"),
+    path("admin/payouts/export/", staff_payouts_export, name="payouts_export"),
 ]

@@ -1,3 +1,5 @@
+import logging
+
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
@@ -12,8 +14,9 @@ from notifications.services import notify
 from organizations.models import Organization
 
 from .models import Breach, BreachExposure
-from .providers import get_provider
+from .providers import BreachProviderError, get_provider
 
+logger = logging.getLogger(__name__)
 JOB_KIND = "breach_check"
 FLAG = "brandwatch"
 
@@ -51,11 +54,15 @@ def breach_check(job):
     if not flag_enabled(FLAG) or not job.organization_id:
         return
 
-    provider = get_provider()
+    provider = get_provider(job.organization)
     organization = job.organization
     domains = organization.domains.filter(status=Domain.Status.VERIFIED)
     for domain_id, domain in domains.values_list("pk", "name"):
-        records = provider.search_domain(domain)
+        try:
+            records = provider.search_domain(domain)
+        except BreachProviderError as error:
+            logger.warning("Breach check failed for domain %s (%s)", domain_id, error.code)
+            continue
         with transaction.atomic():
             # Verification can lapse while a provider request is in flight.
             if domains.select_for_update().filter(pk=domain_id, name=domain).first() is None:

@@ -12,6 +12,7 @@
         <a class="nav-link{% if request.resolver_match.url_name == 'admin_staff' %} active{% endif %}" href="{% url 'staff:admin_staff' %}">{% translate "Staff" %}</a>
         <a class="nav-link{% if request.resolver_match.url_name == 'admin_settings' %} active{% endif %}" href="{% url 'staff:admin_settings' %}">{% translate "Settings" %}</a>
         <a class="nav-link{% if request.resolver_match.url_name == 'admin_audit' %} active{% endif %}" href="{% url 'staff:admin_audit' %}">{% translate "Audit" %}</a>
+        <a class="nav-link{% if request.resolver_match.url_name == 'payouts' %} active{% endif %}" href="{% url 'staff:payouts' %}">{% translate "Payouts" %}</a>
       {% endif %}
     </nav>
   {% endif %}

@@ -50,6 +50,24 @@ services:
   worker:
     <<: *app
     command: sh -c "python manage.py migrate --check || sleep 10; python manage.py run_worker"
+    networks: [default, scan]
+
+  # OWASP ZAP for real pentests (PENTEST_ENGINE=zap). Start with: docker compose --profile pentest up -d
+  # It sits on its own network: only the worker can reach its API, and it cannot reach the database
+  # or mail server. Its port is not published on the host.
+  zap:
+    image: zaproxy/zap-stable
+    profiles: [pentest]
+    environment:
+      ZAP_API_KEY: ${ZAP_API_KEY:-}
+    command: >-
+      sh -c 'test -n "$$ZAP_API_KEY" || { echo "Set ZAP_API_KEY in .env" >&2; exit 1; };
+      exec zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.key="$$ZAP_API_KEY"
+      -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true'
+    networks: [scan]
+
+networks:
+  scan: {}
 
 volumes:
   postgres_data:

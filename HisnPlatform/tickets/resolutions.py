@@ -61,10 +61,10 @@ def approve(ticket, item, refund, actor, request=None):
 
 
 def _apply_refund(ticket, item, refund, actor, request=None):
-    refund_adapter.refund_payment(ticket.payment.provider_payment_id, refund.amount_halalas)
-    refund.status = Refund.Status.MOCKED
+    result = refund_adapter.refund_payment(ticket.payment.provider_payment_id, refund.amount_halalas)
+    refund.status = Refund.Status.REFUNDED if result == "refunded" else Refund.Status.MOCKED
     refund.save(update_fields=["status", "approved_by"])
-    audit(ticket.organization, actor, "marketplace.refund.mocked", ticket.pk,
+    audit(ticket.organization, actor, f"marketplace.refund.{result}", ticket.pk,
           refund_id=refund.pk, amount_halalas=refund.amount_halalas, currency="SAR")
     retained = ticket.quote_halalas - refund.amount_halalas
     if retained:

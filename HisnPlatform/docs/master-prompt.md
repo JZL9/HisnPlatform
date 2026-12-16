@@ -387,13 +387,13 @@ Order: low risk and high value first. Work that depends on external permissions 
 | --- | --- | --- |
 | D1 | May full email bodies be sent to the AI provider when the org opts in? Which provider and region? | Features only; opt-in available but off |
 | D2 | AI budget per plan and per org | Keep the global cap; email triage uses heuristics only when the budget is spent |
-| D3 | Which pentest engine, and where it runs (same host vs separate runner) | Mock engine only |
+| D3 | Which pentest engine, and where it runs (same host vs separate runner) | **[DECIDED 2026-12-16]** OWASP ZAP (Apache-2.0) as a separate `zap` container reached only through its API, with the scope, pinning and kill switch already built. Mock engine stays for demo and tests |
 | D4 | Commission rate and who pays the gateway fees | 15%, platform pays fees |
-| D5 | Holding funds and payouts, VAT and ZATCA invoicing | Payments mocked; payouts recorded, not sent |
+| D5 | Holding funds and payouts, VAT and ZATCA invoicing | **[DECIDED 2026-12-16]** Manual bank transfer: HISN records what is owed, a platform admin pays by bank transfer and marks it paid with the transfer reference. VAT and ZATCA invoicing still need legal review |
 | D6 | Stuck-ticket timers | 48 h consultant reply, 7 days company confirmation |
 | D7 | Public "teaser" scan for unverified domains on the home page | Off |
 | D8 | Final plan gating and prices | Table in section 8 |
-| D9 | Breach data provider | Mocked |
+| D9 | Breach data provider | **[DECIDED 2026-12-16]** Have I Been Pwned domain search (paid API key; each domain also verified on HIBP). Mock stays for demo and tests |
 | D10 | Yearly prices and discount | Monthly only; the yearly switch stays hidden |
 
 ## 12. How you work (agent operating rules)
