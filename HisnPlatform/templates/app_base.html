@@ -4,12 +4,20 @@
 {% block body %}
   <div class="app-shell">
     <nav class="app-sidebar" aria-label="{% if user.is_consultant %}{% translate 'Consultant' %}{% else %}{% translate 'Workspace' %}{% endif %}">
+      <button type="button" class="jump-button mb-3" data-quick-jump-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+        {% include "partials/_icon.html" with name="scan" %}<span>{% translate "Search or jump" %}</span><kbd dir="ltr">Ctrl K</kbd>
+      </button>
       {% if user.is_consultant %}{% include "partials/_nav_consultant.html" %}{% else %}{% include "partials/_nav_company.html" %}{% endif %}
     </nav>
     <div class="app-main">
-      <button class="btn btn-outline-secondary menu-button mb-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#appNavOffcanvas" aria-controls="appNavOffcanvas">
-        {% include "partials/_icon.html" with name="menu" %}{% translate "Menu" %}
-      </button>
+      <div class="menu-row mb-3">
+        <button class="btn btn-outline-secondary menu-button" type="button" data-bs-toggle="offcanvas" data-bs-target="#appNavOffcanvas" aria-controls="appNavOffcanvas">
+          {% include "partials/_icon.html" with name="menu" %}{% translate "Menu" %}
+        </button>
+        <button class="btn btn-outline-secondary menu-button" type="button" data-quick-jump-open aria-haspopup="dialog">
+          {% include "partials/_icon.html" with name="scan" %}{% translate "Search or jump" %}
+        </button>
+      </div>
       {% if workspace.is_demo %}
         <p class="demo-ribbon" role="note">{% translate "Demo workspace: all results are labeled sample data. No network checks, external messages, AI calls or charges happen here." %}</p>
       {% endif %}
@@ -26,4 +34,18 @@
       {% if user.is_consultant %}{% include "partials/_nav_consultant.html" %}{% else %}{% include "partials/_nav_company.html" with nav_id="Mobile" %}{% endif %}
     </div>
   </div>
+  <dialog class="quick-jump" id="quickJump" aria-labelledby="quickJumpTitle" data-quick-jump
+          data-findings-url="{% url 'findings:index' %}" data-findings-label="{% translate 'Search findings for' %}"
+          data-domains-url="{% url 'domains:index' %}" data-domains-label="{% translate 'Search domains for' %}"
+          data-theme-label="{% translate 'Switch between light and dark' %}" data-empty="{% translate 'No matches. Try another word.' %}">
+    <h2 class="visually-hidden" id="quickJumpTitle">{% translate "Search or jump" %}</h2>
+    <div class="quick-jump-field">
+      {% include "partials/_icon.html" with name="scan" %}
+      <input type="text" role="combobox" aria-expanded="true" aria-controls="quickJumpList" aria-autocomplete="list"
+             aria-label="{% translate 'Go to a page or search' %}" placeholder="{% translate 'Go to a page or search' %}" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="quick-jump-list" id="quickJumpList" role="listbox" aria-label="{% translate 'Results' %}"></ul>
+    <p class="quick-jump-hint" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> {% translate "to move" %}<span><kbd>Enter</kbd> {% translate "to open" %}</span></p>
+  </dialog>
 {% endblock %}

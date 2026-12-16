@@ -2,7 +2,7 @@
 {% if messages %}
   <div class="mb-3" role="status" aria-live="polite">
     {% for message in messages %}
-      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show"{% if message.tags == 'success' or message.tags == 'info' %} data-autohide{% endif %} role="alert">
         {{ message }}
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{% translate 'Close' %}"></button>
       </div>

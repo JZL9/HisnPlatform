@@ -8132,3 +8132,33 @@ msgstr[2] "نجمتان"
 msgstr[3] "%(count)s نجوم"
 msgstr[4] "%(count)s نجمة"
 msgstr[5] "%(count)s نجمة"
+
+msgid "Back to top"
+msgstr "العودة إلى الأعلى"
+
+msgid "Go to a page or search"
+msgstr "انتقل إلى صفحة أو ابحث"
+
+msgid "No matches. Try another word."
+msgstr "لا نتائج. جرّب كلمة أخرى."
+
+msgid "Results"
+msgstr "النتائج"
+
+msgid "Search domains for"
+msgstr "ابحث في النطاقات عن"
+
+msgid "Search findings for"
+msgstr "ابحث في الملاحظات عن"
+
+msgid "Search or jump"
+msgstr "ابحث أو انتقل"
+
+msgid "Switch between light and dark"
+msgstr "التبديل بين الوضع الفاتح والداكن"
+
+msgid "to move"
+msgstr "للتنقل"
+
+msgid "to open"
+msgstr "للفتح"

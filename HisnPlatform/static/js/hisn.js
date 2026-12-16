@@ -189,3 +189,280 @@
     }
   }
 })();
+
+// Quality-of-life helpers: quick jump, busy buttons, unsaved-text guard, self-clearing notices, back to top.
+(function () {
+  var still = function () {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  };
+
+  // ---- Quick jump: Ctrl/Cmd+K or "/" opens a search over the sidebar's pages plus a few actions.
+  function fold(text) {
+    // Case, Arabic diacritics and letter variants should not stop a match.
+    return (text || "").toLowerCase().normalize("NFKD")
+      .replace(/[̀-ًͯ-ٰٟـ]/g, "")
+      .replace(/[آأإ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").trim();
+  }
+
+  function setUpQuickJump() {
+    var dialog = document.querySelector("[data-quick-jump]");
+    if (!dialog || typeof dialog.showModal !== "function") {
+      return;
+    }
+    var input = dialog.querySelector("input");
+    var list = dialog.querySelector("ul");
+    var sprite = (document.querySelector("svg.icon use") || {}).getAttribute
+      ? document.querySelector("svg.icon use").getAttribute("href").split("#")[0] : "";
+    var pages = [];
+    var seen = {};
+    document.querySelectorAll(".app-sidebar a[href]").forEach(function (link) {
+      var label = link.textContent.replace(/\s+/g, " ").trim();
+      var href = link.getAttribute("href");
+      if (!label || seen[href] || href.charAt(0) === "#") {
+        return;
+      }
+      seen[href] = true;
+      var use = link.querySelector("svg use");
+      pages.push({ label: label, href: href, icon: use ? use.getAttribute("href").split("#")[1] : "arrow" });
+    });
+    var results = [];
+    var active = 0;
+
+    function icon(name) {
+      return '<svg class="icon" aria-hidden="true" focusable="false"><use href="' + sprite + "#" + name + '"></use></svg>';
+    }
+
+    function render() {
+      var query = input.value.trim();
+      var wanted = fold(query);
+      results = pages.filter(function (page) {
+        return !wanted || fold(page.label).indexOf(wanted) !== -1;
+      });
+      if (query) {
+        results.push({ label: dialog.dataset.findingsLabel + " “" + query + "”", icon: "alert",
+                       href: dialog.dataset.findingsUrl + "?q=" + encodeURIComponent(query) });
+        results.push({ label: dialog.dataset.domainsLabel + " “" + query + "”", icon: "globe",
+                       href: dialog.dataset.domainsUrl + "?q=" + encodeURIComponent(query) });
+      }
+      if (!wanted || fold(dialog.dataset.themeLabel).indexOf(wanted) !== -1) {
+        results.push({ label: dialog.dataset.themeLabel, icon: "moon", action: "theme" });
+      }
+      active = Math.min(active, Math.max(results.length - 1, 0));
+      list.innerHTML = "";
+      if (!results.length) {
+        var empty = document.createElement("li");
+        empty.className = "quick-jump-empty";
+        empty.textContent = dialog.dataset.empty;
+        list.appendChild(empty);
+      }
+      results.forEach(function (item, index) {
+        var option = document.createElement("li");
+        option.id = "quickJumpOption" + index;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", index === active ? "true" : "false");
+        option.innerHTML = icon(item.icon) + "<span></span>";
+        option.querySelector("span").textContent = item.label;
+        option.addEventListener("mousemove", function () {
+          if (active !== index) {
+            active = index;
+            mark();
+          }
+        });
+        option.addEventListener("click", function () {
+          choose(index);
+        });
+        list.appendChild(option);
+      });
+      mark();
+    }
+
+    function mark() {
+      list.querySelectorAll("[role=option]").forEach(function (option, index) {
+        option.setAttribute("aria-selected", index === active ? "true" : "false");
+        if (index === active) {
+          input.setAttribute("aria-activedescendant", option.id);
+          option.scrollIntoView({ block: "nearest" });
+        }
+      });
+      if (!results.length) {
+        input.removeAttribute("aria-activedescendant");
+      }
+    }
+
+    function choose(index) {
+      var item = results[index];
+      if (!item) {
+        return;
+      }
+      dialog.close();
+      if (item.action === "theme") {
+        var toggle = document.querySelector("[data-theme-toggle]");
+        if (toggle) {
+          toggle.click();
+        }
+        return;
+      }
+      window.location.href = item.href;
+    }
+
+    function open() {
+      if (dialog.open) {
+        return;
+      }
+      input.value = "";
+      active = 0;
+      render();
+      dialog.showModal();
+      input.focus();
+    }
+
+    document.querySelectorAll("[data-quick-jump-open]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var drawer = document.querySelector(".offcanvas.show");
+        if (drawer && window.bootstrap) {
+          window.bootstrap.Offcanvas.getOrCreateInstance(drawer).hide();
+        }
+        open();
+      });
+    });
+    input.addEventListener("input", function () {
+      active = 0;
+      render();
+    });
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (results.length) {
+          active = (active + (event.key === "ArrowDown" ? 1 : -1) + results.length) % results.length;
+          mark();
+        }
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        choose(active);
+      }
+    });
+    dialog.addEventListener("click", function (event) {
+      if (event.target === dialog) {
+        dialog.close();  // a click on the backdrop
+      }
+    });
+    document.addEventListener("keydown", function (event) {
+      var typing = /^(input|textarea|select)$/i.test(event.target.tagName) || event.target.isContentEditable;
+      if ((event.key === "k" || event.key === "K") && (event.ctrlKey || event.metaKey) && !event.altKey) {
+        event.preventDefault();
+        if (dialog.open) {
+          dialog.close();
+        } else {
+          open();
+        }
+      } else if (event.key === "/" && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        open();
+      }
+    });
+  }
+
+  // ---- Busy buttons: a sent form shows a spinner on its button and ignores a second click.
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    if (event.defaultPrevented || (form.getAttribute("method") || "get").toLowerCase() !== "post" ||
+        form.hasAttribute("hx-post") || form.hasAttribute("data-no-busy") || form.target === "_blank") {
+      return;
+    }
+    if (form.hasAttribute("data-busy")) {
+      event.preventDefault();
+      return;
+    }
+    form.setAttribute("data-busy", "");
+    form.removeAttribute("data-dirty");
+    var button = event.submitter;
+    if (button) {
+      button.classList.add("is-busy");
+      button.setAttribute("aria-busy", "true");
+    }
+    // A file download never leaves the page, so the form wakes up again.
+    window.setTimeout(function () {
+      settle(form);
+    }, 8000);
+  });
+
+  function settle(form) {
+    form.removeAttribute("data-busy");
+    form.querySelectorAll(".is-busy").forEach(function (button) {
+      button.classList.remove("is-busy");
+      button.removeAttribute("aria-busy");
+    });
+  }
+
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+      document.querySelectorAll("form[data-busy]").forEach(settle);
+    }
+  });
+
+  // ---- Unsaved text: leaving a page with a typed but unsent comment or message asks first.
+  document.addEventListener("input", function (event) {
+    var form = event.target.form;
+    if (event.target.tagName === "TEXTAREA" && form && (form.getAttribute("method") || "").toLowerCase() === "post") {
+      if (event.target.value.trim() && event.target.value !== event.target.defaultValue) {
+        form.setAttribute("data-dirty", "");
+      } else {
+        form.removeAttribute("data-dirty");
+      }
+    }
+  });
+  window.addEventListener("beforeunload", function (event) {
+    if (document.querySelector("form[data-dirty]")) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    setUpQuickJump();
+
+    // ---- Notices: success and info notes clear themselves when their timer bar runs out.
+    // Hover or focus pauses the bar; errors and warnings stay until closed.
+    document.querySelectorAll(".alert[data-autohide]").forEach(function (alert) {
+      if (still()) {
+        alert.removeAttribute("data-autohide");
+        return;
+      }
+      alert.addEventListener("animationend", function (event) {
+        if (event.pseudoElement === "::after" && window.bootstrap) {
+          window.bootstrap.Alert.getOrCreateInstance(alert).close();
+        }
+      });
+    });
+
+    // ---- Back to top: appears once a full screen has scrolled by.
+    var top = document.querySelector("[data-to-top]");
+    if (top) {
+      var ticking = false;
+      var update = function () {
+        ticking = false;
+        var show = window.scrollY > window.innerHeight;
+        if (show && top.hidden) {
+          top.hidden = false;
+        } else if (!show && !top.hidden) {
+          top.hidden = true;
+        }
+      };
+      window.addEventListener("scroll", function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      }, { passive: true });
+      top.addEventListener("click", function (event) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: still() ? "auto" : "smooth" });
+        var main = document.getElementById("main");
+        if (main) {
+          main.focus({ preventScroll: true });
+        }
+      });
+      update();
+    }
+  });
+})();
