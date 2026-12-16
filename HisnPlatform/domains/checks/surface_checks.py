@@ -15,6 +15,7 @@ EXPOSURE_DELAY_SECONDS = 0.4
 EXPOSURE_READ_BYTES = 4096
 
 SESSION_NAME = re.compile(r"sess|sid|auth|token|login|jwt", re.I)
+SCRIPT_READABLE_COOKIE = re.compile(r"csrf|xsrf", re.I)
 
 # A fixed list. Each entry: path, severity, and a test on (status, headers, body)
 # that must recognise the real file, so a catch-all 200 page is not reported.
@@ -70,9 +71,10 @@ def cookie_result(cookies):
             "samesite": flags.get("samesite", "")[:10],
         }
         seen.append(entry)
-        if not entry["secure"] or (not entry["httponly"] and SESSION_NAME.search(name)):
+        session_cookie = SESSION_NAME.search(name) and not SCRIPT_READABLE_COOKIE.search(name)
+        if session_cookie and (not entry["secure"] or not entry["httponly"]):
             worst = "medium"
-        elif not entry["samesite"] and worst is None:
+        elif (not entry["secure"] or not entry["samesite"]) and worst is None:
             worst = "low"
     if worst:
         return failed("web.cookies", worst, cookies=seen)
@@ -89,7 +91,7 @@ def _outdated(banner):
 
 def tech_result(headers, body):
     banners = {}
-    for key in ("server", "x-powered-by", "x-aspnet-version", "x-generator"):
+    for key in ("server", "x-powered-by", "x-aspnet-version", "x-aspnetmvc-version", "x-generator"):
         if headers.get(key):
             banners[key] = headers[key][:120]
     match = GENERATOR.search(body or b"")

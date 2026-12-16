@@ -35,7 +35,7 @@ A small business owner should be able to answer three questions without a securi
 
 | | |
 | --- | --- |
-| **Domain checks** | Ownership proved with a DNS TXT record before any check runs. Eleven read-only checks: HTTPS, redirect, HSTS, security headers, TLS trust and expiry, SPF, DMARC, DKIM, DNSSEC and domain registration expiry, with MX context |
+| **Domain checks** | Ownership proved with a DNS TXT record before any check runs. Read-only checks cover HTTPS, redirects, TLS, security headers, cookies, version disclosure, mixed content, public file exposure, security.txt, SPF, DMARC, DKIM, MTA-STS, DNSSEC, CAA and domain registration expiry, with MX context |
 | **Overview** | One security score with its evidence coverage and your next three actions |
 | **Findings** | Evidence, plain-language fixes, assignment, due dates, comments, recheck and time-limited risk acceptance |
 | **Connected services** | Read-only Cloudflare and Microsoft 365, credentials encrypted with AES-256-GCM |

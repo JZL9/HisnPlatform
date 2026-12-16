@@ -1,6 +1,6 @@
 from domains.controls import SCORED_CONTROLS
 
-SCORE_VERSION = "2026.12-2"
+SCORE_VERSION = "2026.12-3"
 MIN_COVERAGE_PERCENT = 60
 
 

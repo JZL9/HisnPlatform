@@ -12,6 +12,7 @@ def _base(today):
         failed("email.dmarc", "high", record=None, mx=["mail.example.com"]),
         unknown("email.dkim", "no_selector", mx=["mail.example.com"]),
         failed("dns.dnssec", "low", ds_present=False),
+        failed("dns.caa", "low", found_at=None, issuers=[]),
         passed("web.https", reachable=True, status=200, tls_version="TLSv1.3"),
         passed("web.redirect", status=301, permanent=True),
         passed("web.tls_trust", trusted=True, issuer="Example Trust CA"),

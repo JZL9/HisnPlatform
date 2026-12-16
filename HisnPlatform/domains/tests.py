@@ -8,7 +8,7 @@ from django.utils import timezone
 
 from core.testing import make_domain, make_workspace, use_workspace
 from domains.checks import netguard
-from domains.checks.dns_checks import check_dmarc, check_spf
+from domains.checks.dns_checks import check_caa, check_dmarc, check_spf
 from domains.forms import normalize_domain
 from domains.models import CheckRun, Domain, Observation
 from domains.runner import execute_run
@@ -75,6 +75,58 @@ class DnsRuleTests(SimpleTestCase):
             self.assertEqual(check_dmarc("acme.example").result, "fail")
         with self._txt(["v=DMARC1; p=reject"]):
             self.assertEqual(check_dmarc("acme.example").result, "pass")
+
+
+class CaaCheckTests(SimpleTestCase):
+    def _caa(self, tag, value):
+        return mock.Mock(tag=tag, value=value)
+
+    def _resolver(self, side_effect):
+        patcher = mock.patch("domains.checks.dns_checks.dns.resolver.Resolver")
+        resolver = patcher.start()
+        self.addCleanup(patcher.stop)
+        resolver.return_value.resolve.side_effect = side_effect
+        return resolver.return_value.resolve
+
+    def test_record_on_the_domain_passes(self):
+        self._resolver([[self._caa(b"issue", b"letsencrypt.org")]])
+        result = check_caa("acme.example")
+        self.assertEqual(result.result, "pass")
+        self.assertEqual(result.observed["issuers"], ["letsencrypt.org"])
+
+    def test_parent_record_also_counts(self):
+        resolve = self._resolver([dns_no_answer(), [self._caa(b"issue", b"digicert.com; cansignhttpexchanges=yes")]])
+        result = check_caa("shop.acme.example")
+        self.assertEqual((result.result, result.observed["found_at"]), ("pass", "acme.example"))
+        self.assertEqual(result.observed["issuers"], ["digicert.com"])
+        self.assertEqual(resolve.call_count, 2)
+
+    def test_no_record_anywhere_fails_low(self):
+        self._resolver([dns_no_answer(), dns_no_answer(), dns_no_answer()])
+        result = check_caa("shop.acme.example")
+        self.assertEqual((result.result, result.severity), ("fail", "low"))
+
+    def test_record_without_issue_tag_fails(self):
+        self._resolver([[self._caa(b"iodef", b"mailto:security@acme.example")]])
+        self.assertEqual(check_caa("acme.example").result, "fail")
+
+    def test_wildcard_only_record_does_not_restrict_this_hostname(self):
+        self._resolver([[self._caa(b"issuewild", b"letsencrypt.org")]])
+        self.assertEqual(check_caa("acme.example").result, "fail")
+
+    def test_dns_timeout_is_unknown(self):
+        self._resolver([dns_timeout()])
+        self.assertEqual(check_caa("acme.example").result, "unknown")
+
+
+def dns_no_answer():
+    from domains.checks.dns_checks import dns
+    return dns.resolver.NoAnswer()
+
+
+def dns_timeout():
+    from domains.checks.dns_checks import dns
+    return dns.exception.Timeout()
 
 
 class ScoringTests(SimpleTestCase):
@@ -146,6 +198,8 @@ class CheckRequestTests(TestCase):
         run = CheckRun.objects.create(organization=self.organization, domain=domain)
         with mock.patch("domains.runner.email_results", side_effect=RuntimeError), \
                 mock.patch("domains.runner.check_dnssec", side_effect=RuntimeError), \
+                mock.patch("domains.runner.check_caa", side_effect=RuntimeError), \
+                mock.patch("domains.runner.surface_results", side_effect=RuntimeError), \
                 mock.patch("domains.runner.web_results", side_effect=RuntimeError), \
                 mock.patch("domains.runner.check_domain_expiry", side_effect=RuntimeError):
             execute_run(run.pk)

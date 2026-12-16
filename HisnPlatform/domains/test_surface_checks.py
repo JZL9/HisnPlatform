@@ -36,6 +36,14 @@ class CookieTests(SimpleTestCase):
         result = cookie_result(["theme=dark; Secure"])
         self.assertEqual((result.result, result.severity), ("fail", "low"))
 
+    def test_csrf_cookie_can_be_readable_by_scripts(self):
+        result = cookie_result(["csrftoken=x; Secure; SameSite=Lax"])
+        self.assertEqual(result.result, "pass")
+
+    def test_non_session_cookie_without_secure_is_low(self):
+        result = cookie_result(["theme=dark; SameSite=Lax"])
+        self.assertEqual((result.result, result.severity), ("fail", "low"))
+
     def test_well_set_cookie_passes(self):
         self.assertEqual(cookie_result(["sid=x; Secure; HttpOnly; SameSite=Strict"]).result, "pass")
 
@@ -54,6 +62,10 @@ class TechBannerTests(SimpleTestCase):
         body = b'<html><head><meta name="generator" content="WordPress 5.8.1"></head></html>'
         result = tech_result({}, body)
         self.assertEqual(result.observed["outdated"], ["wordpress"])
+
+    def test_aspnet_mvc_version_is_detected(self):
+        result = tech_result({"x-aspnetmvc-version": "5.2"}, b"")
+        self.assertEqual((result.result, result.severity), ("fail", "low"))
 
     def test_banner_without_version_passes(self):
         self.assertEqual(tech_result({"server": "cloudflare"}, b"").result, "pass")

@@ -39,6 +39,13 @@ CONTROLS = {
             _("Turn on DKIM signing in your mail service and publish the TXT record it gives you at <selector>._domainkey.<domain>."),
         ),
         Control(
+            "dns.caa", "dns", 3,
+            _("Certificate authority restriction (CAA)"),
+            _("Shows whether a CAA record limits which certificate authorities may issue certificates for this domain."),
+            _("Without CAA, any public certificate authority may issue a certificate for your domain, so a mistake or fraud at one of them is easier to exploit."),
+            _("Ask your DNS host to add a CAA record such as 0 issue \"letsencrypt.org\" for each certificate authority you use."),
+        ),
+        Control(
             "dns.dnssec", "dns", 5,
             _("DNSSEC signing"),
             _("Shows whether a DS record exists at the parent zone and whether the resolver reported validation."),
