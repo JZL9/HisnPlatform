@@ -13,6 +13,28 @@
   </div>
   <p class="text-body-secondary mb-4">{% blocktranslate with used=active_count limit=limit %}{{ used }} of {{ limit }} monitored domains used{% endblocktranslate %}</p>
 
+  {% if has_any_domain %}
+    <form method="get" class="row g-2 mb-3" role="search" data-domain-filter>
+      <div class="col-12 col-md">
+        <label class="visually-hidden" for="domainSearch">{% translate "Search domains" %}</label>
+        <input class="form-control" id="domainSearch" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="{% translate 'Search by domain or label' %}">
+      </div>
+      <div class="col-12 col-sm-6 col-md-3">
+        <label class="visually-hidden" for="domainStatus">{% translate "Status" %}</label>
+        <select class="form-select" id="domainStatus" name="status">
+          <option value="">{% translate "All statuses" %}</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-sm-6 col-md-auto d-flex gap-2">
+        <button class="btn btn-outline-primary flex-grow-1" type="submit">{% translate "Search" %}</button>
+        {% if is_filtered %}<a class="btn btn-outline-secondary" href="{% url 'domains:index' %}">{% translate "Clear" %}</a>{% endif %}
+      </div>
+    </form>
+  {% endif %}
+
   {% if rows %}
     <ul class="list-group">
       {% for row in rows %}
@@ -38,6 +60,23 @@
         </li>
       {% endfor %}
     </ul>
+
+    {% if page_obj.has_other_pages %}
+      <nav class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3" aria-label="{% translate 'Pages' %}" data-pagination>
+        <span class="text-body-secondary small">
+          {% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages found=page_obj.paginator.count %}Page {{ number }} of {{ total }} · domains found: {{ found }}{% endblocktranslate %}
+        </span>
+        <div class="d-flex gap-2">
+          {% if page_obj.has_previous %}<a class="btn btn-outline-secondary" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+          {% if page_obj.has_next %}<a class="btn btn-outline-secondary" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+        </div>
+      </nav>
+    {% endif %}
+  {% elif is_filtered %}
+    {% translate "No matching domains" as empty_title %}
+    {% translate "Try another word or clear the filters." as empty_text %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+    <a class="btn btn-outline-secondary mt-3" href="{% url 'domains:index' %}">{% translate "Clear filters" %}</a>
   {% else %}
     {% translate "No domains yet" as empty_title %}
     {% translate "Add your company domain and prove ownership with a DNS TXT record before any check runs." as empty_text %}

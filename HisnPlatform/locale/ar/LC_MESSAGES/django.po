@@ -5002,3 +5002,28 @@ msgid ""
 "access."
 msgstr ""
 "لا يسمح حسابك أو دورك بفتحها. اطلب الصلاحية من مالك مساحة العمل إذا احتجتها."
+
+msgid "All statuses"
+msgstr "كل الحالات"
+
+msgid "Clear"
+msgstr "مسح"
+
+msgid "Clear filters"
+msgstr "مسح عوامل التصفية"
+
+msgid "No matching domains"
+msgstr "لا توجد نطاقات مطابقة"
+
+#, python-format
+msgid "Page %(number)s of %(total)s · domains found: %(found)s"
+msgstr "الصفحة %(number)s من %(total)s · النطاقات المطابقة: %(found)s"
+
+msgid "Search by domain or label"
+msgstr "ابحث باسم النطاق أو الوصف"
+
+msgid "Search domains"
+msgstr "البحث في النطاقات"
+
+msgid "Try another word or clear the filters."
+msgstr "جرّب كلمة أخرى أو امسح عوامل التصفية."

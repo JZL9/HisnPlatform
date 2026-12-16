@@ -1,6 +1,6 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -32,17 +32,40 @@ def _latest_run(domain):
     return domain.runs.filter(status__in=[CheckRun.Status.COMPLETE, CheckRun.Status.PARTIAL]).first()
 
 
+PAGE_SIZE = 10
+
+
 @workspace_required()
 def index(request):
-    domains = request.organization.domains.prefetch_related(
+    all_domains = request.organization.domains.all()
+    query = request.GET.get("q", "").strip()[:100]
+    status = request.GET.get("status", "")
+    domains = all_domains
+    if query:
+        domains = domains.filter(Q(name__icontains=query) | Q(label__icontains=query))
+    if status in Domain.Status.values:
+        domains = domains.filter(status=status)
+    else:
+        status = ""
+    page_obj = Paginator(domains.order_by("name", "pk"), PAGE_SIZE).get_page(request.GET.get("page"))
+    on_page = Domain.objects.filter(pk__in=[domain.pk for domain in page_obj]).order_by("name", "pk").prefetch_related(
         Prefetch("runs", queryset=CheckRun.objects.order_by("-created_at"))
     )
     rows = []
-    for domain in domains:
+    for domain in on_page:
         finished = [run for run in domain.runs.all() if run.is_finished_ok]
         rows.append({"domain": domain, "run": finished[0] if finished else None})
+    filters = request.GET.copy()
+    filters.pop("page", None)
     context = {
         "rows": rows,
+        "page_obj": page_obj,
+        "query": query,
+        "status": status,
+        "status_choices": Domain.Status.choices,
+        "is_filtered": bool(query or status),
+        "has_any_domain": all_domains.exists(),
+        "filter_query": filters.urlencode(),
         "limit": entitlements.domain_limit(request.organization),
         "active_count": entitlements.active_domain_count(request.organization),
         "can_add": entitlements.can_add_domain(request.organization),
