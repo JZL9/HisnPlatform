@@ -158,7 +158,7 @@
               <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-2">
                 <div>
                   <a class="fw-semibold" href="{% url 'findings:detail' finding.pk %}">{{ finding.title }}</a>
-                  <p class="small text-muted-hisn mb-0"><bdi dir="ltr">{{ finding.asset }}</bdi>{% if finding.assignee %} · {{ finding.assignee.get_username }}{% endif %}{% if finding.is_overdue %} · <span class="tone-critical">{% translate "Overdue" %}</span>{% endif %}</p>
+                  <p class="small text-muted-hisn mb-0"><bdi dir="ltr">{{ finding.asset }}</bdi>{% if finding.assignee %} · {{ finding.assignee|person }}{% endif %}{% if finding.is_overdue %} · <span class="tone-critical">{% translate "Overdue" %}</span>{% endif %}</p>
                 </div>
                 <div>{% severity_badge finding.severity %}</div>
               </li>

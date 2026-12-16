@@ -35,7 +35,7 @@
               </td>
               <td>{% severity_badge finding.severity %}</td>
               <td><span class="badge {% status_class finding.status %}">{{ finding.get_status_display }}</span></td>
-              <td>{{ finding.assignee.get_username|default:"—" }}</td>
+              <td>{{ finding.assignee|person|default:"—" }}</td>
               <td>{% if finding.due_date %}<span class="{% if finding.is_overdue %}text-danger fw-semibold{% endif %}">{{ finding.due_date|date:"Y-m-d" }}</span>{% if finding.is_overdue %} <span class="visually-hidden">{% translate "Overdue" %}</span>{% endif %}{% else %}—{% endif %}</td>
             </tr>
           {% endfor %}

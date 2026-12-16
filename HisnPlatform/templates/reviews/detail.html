@@ -11,7 +11,7 @@
   <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <div>
       <h1 class="h3 mb-1"><bdi dir="ltr">{{ case.reference }}</bdi> · {{ case.get_kind_display }}</h1>
-      <p class="text-body-secondary mb-0">{{ case.created_at|date:"Y-m-d H:i" }} · {{ case.get_status_display }}{% if case.assignee %} · {{ case.assignee.get_username }}{% endif %}</p>
+      <p class="text-body-secondary mb-0">{{ case.created_at|date:"Y-m-d H:i" }} · {{ case.get_status_display }}{% if case.assignee %} · {{ case.assignee|person }}{% endif %}</p>
     </div>
     <span class="badge fs-6 {% if case.verdict == 'suspicious' %}text-bg-danger{% elif case.verdict == 'inconclusive' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ verdict_label }}</span>
   </div>
@@ -41,7 +41,7 @@
       <h2 class="h5">{% translate "History" %}</h2>
       <ol class="list-unstyled border-start ps-3">
         {% for event in events %}
-          <li class="mb-2"><span class="fw-semibold">{{ event_kinds|lookup:event.kind|default:event.kind }}</span> <span class="small text-body-secondary">· {{ event.created_at|date:"Y-m-d H:i" }}{% if event.actor %} · {{ event.actor.get_username }}{% endif %}</span>{% if event.note %}<div class="small">{{ event.note }}</div>{% endif %}</li>
+          <li class="mb-2"><span class="fw-semibold">{{ event_kinds|lookup:event.kind|default:event.kind }}</span> <span class="small text-body-secondary">· {{ event.created_at|date:"Y-m-d H:i" }}{% if event.actor %} · {{ event.actor|person }}{% endif %}</span>{% if event.note %}<div class="small">{{ event.note }}</div>{% endif %}</li>
         {% endfor %}
       </ol>
     </div>

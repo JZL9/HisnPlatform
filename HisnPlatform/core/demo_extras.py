@@ -73,7 +73,7 @@ def seed_consultant(password=None):
 
     user, _created = get_user_model().objects.update_or_create(
         username=DEMO_CONSULTANT,
-        defaults={"email": "consultant@demo.example", "first_name": "Demo", "last_name": "Consultant",
+        defaults={"email": "yousef@anazi-security.example", "first_name": "Yousef", "last_name": "Al-Anazi",
                   "is_active": True, "email_verified_at": timezone.now(), "account_type": AccountType.CONSULTANT},
     )
     if password:
@@ -82,10 +82,12 @@ def seed_consultant(password=None):
         user.set_unusable_password()
     user.save()
     ConsultantProfile.objects.update_or_create(user=user, defaults=dict(
-        display_name="Sample consultant (demo)", bio="Sample profile for the demo. Web and email security reviews "
-        "for small businesses.", bio_ar="ملف تجريبي للعرض. مراجعات أمن المواقع والبريد للشركات الصغيرة.",
-        specialties="Web security, Email security", languages="Arabic, English", years_experience=8,
-        availability="Sunday to Thursday", status=ConsultantProfile.Status.VERIFIED,
+        display_name="Yousef Al-Anazi", bio="Independent security consultant in Riyadh. Ten years hardening websites, "
+        "email and Microsoft 365 for small businesses and clinics. Plain-language reports, fixed prices.",
+        bio_ar="مستشار أمن مستقل في الرياض. عشر سنوات في تأمين المواقع والبريد وMicrosoft 365 للمنشآت الصغيرة "
+        "والعيادات. تقارير بلغة واضحة وأسعار ثابتة.",
+        specialties="Web security, Email security, Microsoft 365", languages="Arabic, English", years_experience=10,
+        availability="Sunday to Thursday, 9am to 6pm", status=ConsultantProfile.Status.VERIFIED,
     ))
     return user
 

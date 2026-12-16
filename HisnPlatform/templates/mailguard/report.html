@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 {% block title %}{% translate "Reported email" %}{% endblock %}
 {% block app_content %}
   <p><a href="{% url 'mailguard:reports' %}">{% translate "Back to reported emails" %}</a></p>
@@ -11,7 +11,7 @@
     <dt class="col-sm-3">{% translate "Sender" %}</dt><dd class="col-sm-9"><bdi dir="ltr">{{ report.sender }}</bdi></dd>
     <dt class="col-sm-3">{% translate "Received" %}</dt><dd class="col-sm-9">{{ report.created_at|date:"Y-m-d H:i" }}</dd>
     {% if report.status == "confirmed" %}<dt class="col-sm-3">{% translate "Copies quarantined" %}</dt><dd class="col-sm-9" data-copies="{{ report.copies_quarantined }}">{{ report.copies_quarantined }} / {{ report.copies_found }}</dd>{% endif %}
-    {% if report.decided_at %}<dt class="col-sm-3">{% translate "Decided" %}</dt><dd class="col-sm-9">{% if report.decided_by %}{{ report.decided_by.get_username }}{% else %}{% translate "Automatic check" %}{% endif %} · {{ report.decided_at|date:"Y-m-d H:i" }}</dd>{% endif %}
+    {% if report.decided_at %}<dt class="col-sm-3">{% translate "Decided" %}</dt><dd class="col-sm-9">{% if report.decided_by %}{{ report.decided_by|person }}{% else %}{% translate "Automatic check" %}{% endif %} · {{ report.decided_at|date:"Y-m-d H:i" }}</dd>{% endif %}
   </dl>
   <h2 class="h6">{% translate "Why" %}</h2>
   {% if reasons %}<ul>{% for reason in reasons %}<li data-reason="{{ reason.code }}">{{ reason.text }}</li>{% endfor %}</ul>{% else %}<p>{% translate "No warning signs were found." %}</p>{% endif %}

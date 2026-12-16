@@ -108,3 +108,11 @@ def sar(halalas):
     except (TypeError, ValueError):
         return ""
     return f"{value // 100:,}.{value % 100:02d}"
+
+
+@register.filter
+def person(user):
+    """How people are named on screen: their full name, else their sign-in name."""
+    if not user:
+        return ""
+    return user.get_full_name() or user.get_username()

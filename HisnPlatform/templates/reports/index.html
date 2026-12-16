@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 
 {% block title %}{% translate "Reports" %}{% endblock %}
 
@@ -14,7 +14,7 @@
       {% for report in page %}
         <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
           <a href="{% url 'reports:detail' report.pk %}">{{ report.title }}</a>
-          <span class="small text-body-secondary">{{ report.get_kind_display }}{% if report.created_by %} · {{ report.created_by.get_username }}{% endif %}</span>
+          <span class="small text-body-secondary">{{ report.get_kind_display }}{% if report.created_by %} · {{ report.created_by|person }}{% endif %}</span>
         </li>
       {% endfor %}
     </ul>

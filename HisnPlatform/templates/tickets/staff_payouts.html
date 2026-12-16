@@ -30,6 +30,6 @@
   {% else %}<p>{% translate "Nothing is owed right now." %}</p>{% endif %}
   {% if paid %}
     <h2 class="h5 mt-4">{% translate "Recently paid" %}</h2>
-    <ul class="list-group">{% for p in paid %}<li class="list-group-item small">{{ p.ticket.consultant.display_name }} · <bdi>{{ p.net_halalas|sar }}</bdi> {% translate "SAR" %} · {{ p.paid_at|date:"Y-m-d" }} · <bdi dir="ltr">{{ p.bank_reference }}</bdi> · {{ p.paid_by.get_username }}</li>{% endfor %}</ul>
+    <ul class="list-group">{% for p in paid %}<li class="list-group-item small">{{ p.ticket.consultant.display_name }} · <bdi>{{ p.net_halalas|sar }}</bdi> {% translate "SAR" %} · {{ p.paid_at|date:"Y-m-d" }} · <bdi dir="ltr">{{ p.bank_reference }}</bdi> · {{ p.paid_by|person }}</li>{% endfor %}</ul>
   {% endif %}
 {% endblock %}

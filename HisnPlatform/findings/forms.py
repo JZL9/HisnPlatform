@@ -41,6 +41,7 @@ class AssignForm(BootstrapFormMixin, forms.Form):
         self.fields["assignee"].queryset = get_user_model().objects.filter(
             memberships__organization=organization, memberships__role__in=["owner", "analyst"]
         ).order_by("username")
+        self.fields["assignee"].label_from_instance = lambda user: user.get_full_name() or user.get_username()
 
     def clean_due_date(self):
         due = self.cleaned_data.get("due_date")

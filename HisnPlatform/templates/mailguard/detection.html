@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 {% block title %}{% translate "Scored message" %}{% endblock %}
 {% block app_content %}
   <p><a href="{% url 'mailguard:index' %}">{% translate "Back to email protection" %}</a></p>
@@ -9,7 +9,7 @@
     <dt class="col-sm-3">{% translate "Sender" %}</dt><dd class="col-sm-9"><bdi dir="ltr">{{ item.sender }}</bdi></dd>
     <dt class="col-sm-3">{% translate "Mailbox" %}</dt><dd class="col-sm-9"><bdi dir="ltr">{{ item.mailbox }}</bdi></dd>
     <dt class="col-sm-3">{% translate "Received" %}</dt><dd class="col-sm-9">{{ item.received_at|default:item.created_at|date:"Y-m-d H:i" }}</dd>
-    {% if item.released_by %}<dt class="col-sm-3">{% translate "Released by" %}</dt><dd class="col-sm-9">{{ item.released_by.get_username }} · {{ item.released_at|date:"Y-m-d H:i" }}</dd>{% endif %}
+    {% if item.released_by %}<dt class="col-sm-3">{% translate "Released by" %}</dt><dd class="col-sm-9">{{ item.released_by|person }} · {{ item.released_at|date:"Y-m-d H:i" }}</dd>{% endif %}
   </dl>
   <h2 class="h6">{% translate "Why" %}</h2>
   {% if reasons %}

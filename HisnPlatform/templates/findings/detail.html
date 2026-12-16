@@ -91,7 +91,7 @@
           {% for event in events %}
             <li class="mb-2">
               <span class="fw-semibold">{{ event.get_kind_display }}</span>
-              <span class="small text-body-secondary">· {{ event.created_at|date:"Y-m-d H:i" }}{% if event.actor %} · {{ event.actor.get_username }}{% endif %}</span>
+              <span class="small text-body-secondary">· {{ event.created_at|date:"Y-m-d H:i" }}{% if event.actor %} · {{ event.actor|person }}{% endif %}</span>
               {% if event.note %}<div class="small">{{ event.note }}</div>{% endif %}
             </li>
           {% endfor %}
@@ -102,7 +102,7 @@
     <div class="col-xl-5">
       <section class="card mb-3"><div class="card-body">
         <h2 class="h6">{% translate "Responsible" %}</h2>
-        <p class="mb-2">{{ finding.assignee.get_username|default:_("Nobody yet") }}{% if finding.due_date %} · {% translate "due" %} <span class="{% if finding.is_overdue %}text-danger fw-semibold{% endif %}">{{ finding.due_date|date:"Y-m-d" }}</span>{% endif %}</p>
+        <p class="mb-2">{{ finding.assignee|person|default:_("Nobody yet") }}{% if finding.due_date %} · {% translate "due" %} <span class="{% if finding.is_overdue %}text-danger fw-semibold{% endif %}">{{ finding.due_date|date:"Y-m-d" }}</span>{% endif %}</p>
         {% if assign_form and finding.is_open %}
           <form method="post" action="{% url 'findings:assign' finding.pk %}" novalidate>
             {% csrf_token %}

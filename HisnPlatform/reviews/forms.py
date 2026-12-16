@@ -77,6 +77,7 @@ class ReviewAssignForm(BootstrapFormMixin, forms.Form):
         self.fields["assignee"].queryset = get_user_model().objects.filter(
             memberships__organization=organization, memberships__role__in=["owner", "analyst"]
         ).order_by("username")
+        self.fields["assignee"].label_from_instance = lambda user: user.get_full_name() or user.get_username()
 
 
 class VerificationForm(BootstrapFormMixin, forms.Form):

@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 
 {% block title %}{% translate "Check result" %}{% endblock %}
 
@@ -10,7 +10,7 @@
     <li class="breadcrumb-item active" aria-current="page">{{ run.created_at|date:"Y-m-d H:i" }}</li>
   </ol></nav>
   <h1 class="h3">{% blocktranslate with when=run.created_at|date:"Y-m-d H:i" %}Check from {{ when }}{% endblocktranslate %}</h1>
-  <p class="text-body-secondary">{{ run.get_status_display }} · {{ run.get_source_display }}{% if run.requested_by %} · {{ run.requested_by.get_username }}{% endif %}</p>
+  <p class="text-body-secondary">{{ run.get_status_display }} · {{ run.get_source_display }}{% if run.requested_by %} · {{ run.requested_by|person }}{% endif %}</p>
   {% if run.is_active %}{% include "domains/_run_status.html" %}{% endif %}
   {% if observations %}
     <div class="card mb-4"><div class="card-body">{% include "domains/_score.html" %}</div></div>

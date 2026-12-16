@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n hisn %}
 <header class="site-header">
   <nav class="navbar navbar-expand-md" aria-label="{% translate 'Main' %}">
     <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
@@ -41,7 +41,7 @@
           <span class="visually-hidden" data-theme-label-dark hidden>{% translate "Light theme" %}</span>
         </button>
         {% if user.is_authenticated %}
-          <a class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" href="{% url 'accounts:profile' %}">{% include "partials/_icon.html" with name="user" %}<span>{{ user.get_username }}</span></a>
+          <a class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-2" href="{% url 'accounts:profile' %}">{% include "partials/_icon.html" with name="user" %}<span>{{ user|person }}</span></a>
           <form action="{% url 'accounts:logout' %}" method="post">
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-outline-danger icon-btn" title="{% translate 'Sign out' %}">{% include "partials/_icon.html" with name="logout" dir=True %}<span class="visually-hidden">{% translate "Sign out" %}</span></button>

@@ -31,7 +31,7 @@
               <td><a href="{% url 'reviews:detail' case.pk %}"><bdi dir="ltr">{{ case.reference }}</bdi></a></td>
               <td>{{ case.get_kind_display }}</td>
               <td><span class="badge {% if case.verdict == 'suspicious' %}text-bg-danger{% elif case.verdict == 'inconclusive' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">{{ verdicts|lookup:case.verdict }}</span></td>
-              <td>{{ case.get_status_display }}{% if case.assignee %} · {{ case.assignee.get_username }}{% endif %}</td>
+              <td>{{ case.get_status_display }}{% if case.assignee %} · {{ case.assignee|person }}{% endif %}</td>
               <td>{{ case.created_at|date:"Y-m-d" }}</td>
             </tr>
           {% endfor %}

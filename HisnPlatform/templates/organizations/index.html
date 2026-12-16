@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 
 {% block title %}{% translate "Team" %}{% endblock %}
 
@@ -16,7 +16,7 @@
       <tbody>
         {% for member in members %}
           <tr>
-            <td>{{ member.user.get_username }}<br><span class="small text-body-secondary"><bdi dir="ltr">{{ member.user.email }}</bdi></span></td>
+            <td>{{ member.user|person }}<br><span class="small text-body-secondary"><bdi dir="ltr">{{ member.user.email }}</bdi></span></td>
             <td>
               {% if workspace_role == "owner" %}
                 <form method="post" action="{% url 'organizations:change_role' member.pk %}" class="d-flex gap-2">
