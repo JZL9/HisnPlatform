@@ -133,6 +133,22 @@ class ExtensionTests(TestCase):
         self.assertIn('"http://testserver"', archive.read("config.js").decode())
         self.assertIn("icons/128.png", archive.namelist())
 
+    @override_settings(DEBUG=True, EXTENSION_CHROME_STORE_URL="", EXTENSION_EDGE_STORE_URL="")
+    def test_workspace_offers_local_setup_without_a_download(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "manifest.json").write_text("{}", encoding="utf-8")
+            with override_settings(EXTENSION_LOCAL_PATH=folder):
+                page = self.client.get(reverse("extension:index"), HTTP_USER_AGENT="Edg/140.0")
+                self.assertContains(page, "Add to browser")
+                self.assertContains(page, "edge://extensions")
+                self.assertContains(page, str(Path(folder).resolve()))
+                self.assertNotContains(page, f'href="{reverse("extension:download")}"')
+                remote_page = self.client.get(reverse("extension:index"), REMOTE_ADDR="192.0.2.1")
+                self.assertNotContains(remote_page, str(Path(folder).resolve()))
+
     def test_api_works_without_cookies_or_csrf(self):
         from django.test import Client
 
@@ -180,3 +196,43 @@ class StoreInstallTests(TestCase):
                        "run_at": "document_idle"}, manifest["content_scripts"])
         with self.assertRaises(CommandError):
             call_command("build_extension", origin="http://insecure.example", out="unused.zip")
+
+
+class CrxBuildTests(SimpleTestCase):
+    def test_crx_contains_a_signed_archive_and_reuses_its_key(self):
+        import struct
+        import tempfile
+        from hashlib import sha256
+        from pathlib import Path
+
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding
+        from django.core.management import call_command
+
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "guard.crx"
+            call_command("build_extension", origin="http://localhost:8000", out=str(out), stdout=io.StringIO())
+            private_key = out.with_suffix(".pem").read_bytes()
+            call_command("build_extension", origin="http://localhost:8000", out=str(out), stdout=io.StringIO())
+            self.assertEqual(out.with_suffix(".pem").read_bytes(), private_key)
+            contents = out.read_bytes()
+
+        magic, version, header_size = struct.unpack_from("<4sII", contents)
+        self.assertEqual((magic, version), (b"Cr24", 3))
+        header = contents[12:12 + header_size]
+        archive = contents[12 + header_size:]
+        public = serialization.load_pem_private_key(private_key, password=None).public_key()
+        public_der = public.public_bytes(serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo)
+        self.assertIn(public_der, header)
+        signed_data = header[-18:]
+        self.assertEqual(signed_data, b"\x0a\x10" + sha256(public_der).digest()[:16])
+        signature_end = len(header) - 22  # Field 10000's three-byte tag, length, and 18-byte message.
+        signature = header[signature_end - public.key_size // 8:signature_end]
+        public.verify(
+            signature, b"CRX3 SignedData\0" + struct.pack("<I", len(signed_data)) + signed_data + archive,
+            padding.PKCS1v15(), hashes.SHA256(),
+        )
+        with zipfile.ZipFile(io.BytesIO(archive)) as package:
+            manifest = json.loads(package.read("manifest.json"))
+            self.assertEqual(manifest["host_permissions"], ["http://localhost:8000/*"])
+            self.assertIsNone(package.testzip())

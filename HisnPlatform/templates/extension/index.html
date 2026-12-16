@@ -22,6 +22,17 @@
             </ol>
             <a href="{% url 'extension:download' %}">{% translate "Download the extension" %}</a>
           </details>
+        {% elif local_extension_path %}
+          <details>
+            <summary class="btn btn-primary">{% translate "Add to browser" %}</summary>
+            <ol class="mt-2 mb-0">
+              <li>{% blocktranslate with address=browser_extensions_page %}Open <code dir="ltr">{{ address }}</code> in your browser.{% endblocktranslate %}</li>
+              <li>{% translate "Turn on Developer mode, choose Load unpacked, then select this folder." %}
+                <code class="d-block user-select-all text-break" dir="ltr">{{ local_extension_path }}</code>
+              </li>
+              <li>{% translate "Return here and reload this page to activate the extension." %}</li>
+            </ol>
+          </details>
         {% else %}
           <ol class="mb-3">
             <li>{% translate "Download the extension and unzip it." %}</li>

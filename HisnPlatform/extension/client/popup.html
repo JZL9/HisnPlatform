@@ -2,28 +2,55 @@
 <html>
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
   <title>HISN Site Guard</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header><strong>HISN</strong> <span data-t="title"></span></header>
-  <section id="activate" hidden>
-    <p data-t="activateHelp"></p>
-    <form id="activateForm">
-      <label for="key" data-t="key"></label>
-      <input id="key" required autocomplete="off" spellcheck="false" dir="ltr" placeholder="HISN-XXXXX-XXXXX-XXXXX-XXXXX">
-      <label for="label" data-t="device"></label>
-      <input id="label" maxlength="120">
-      <button type="submit" data-t="activateButton"></button>
-    </form>
-    <p id="error" class="error" role="alert"></p>
-  </section>
-  <section id="active" hidden>
-    <div id="verdict" class="verdict"></div>
-    <ul id="reasons"></ul>
-    <p class="meta"><span data-t="workspace"></span> <b id="workspace"></b><br><span data-t="until"></span> <b id="until"></b></p>
-    <button id="deactivate" class="link" data-t="deactivate"></button>
-  </section>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-safe" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-caution" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5l9.5 16.5h-19z"/><path d="M12 10v4.5M12 17.2v.01"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24"><path d="M8.2 3h7.6L21 8.2v7.6L15.8 21H8.2L3 15.8V8.2z"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+    <symbol id="i-unknown" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9S14.5 18.4 12 21c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></symbol>
+  </svg>
+
+  <header class="brand">
+    <img src="icons/32.png" width="28" height="28" alt="">
+    <span class="brand-name"><strong data-t="brand"></strong> <span data-t="title"></span></span>
+  </header>
+
+  <main>
+    <section id="activate" class="pane" hidden>
+      <h1 data-t="activateTitle"></h1>
+      <p class="muted" data-t="activateHelp"></p>
+      <form id="activateForm">
+        <label for="key" data-t="key"></label>
+        <input id="key" required autocomplete="off" spellcheck="false" dir="ltr" placeholder="HISN-XXXXX-XXXXX-XXXXX-XXXXX">
+        <label for="label" data-t="device"></label>
+        <input id="label" maxlength="120">
+        <button type="submit" class="primary" data-t="activateButton"></button>
+      </form>
+      <p id="error" class="error" role="alert"></p>
+    </section>
+
+    <section id="active" hidden>
+      <div id="verdict" class="pane verdict" data-level="unknown" aria-live="polite">
+        <span class="verdict-icon"><svg aria-hidden="true"><use id="verdictIcon" href="#i-unknown"/></svg></span>
+        <div class="verdict-text">
+          <p id="verdictLabel" class="verdict-label"></p>
+          <p id="verdictHost" class="verdict-host" dir="ltr"></p>
+        </div>
+        <ul id="reasons" class="reasons"></ul>
+      </div>
+      <dl class="meta">
+        <div><dt data-t="workspace"></dt><dd id="workspace"></dd></div>
+        <div><dt data-t="until"></dt><dd id="until"></dd></div>
+      </dl>
+      <a href="test-warnings.html" class="quiet test-link" data-t="testWarnings">Test warnings</a>
+      <button id="deactivate" type="button" class="quiet" data-t="deactivate"></button>
+    </section>
+  </main>
   <script src="popup.js"></script>
 </body>
 </html>

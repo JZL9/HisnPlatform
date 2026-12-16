@@ -1,15 +1,13 @@
 /* HISN Site Guard: checks the site in each tab with HISN and colours the icon.
    Only the site's origin (scheme and host) is sent to HISN, never the page path or contents. */
-importScripts("config.js");
-
-const SERVER = self.HISN_CONFIG.server;
+importScripts("config.js", "api-client.js");
 const CACHE_MS = 60 * 60 * 1000;
 const BADGE = {
-  safe: { text: "", color: "#1f7a4d" },
-  caution: { text: "!", color: "#b58100" },
-  warning: { text: "!!", color: "#d0621b" },
-  danger: { text: "X", color: "#c62828" },
-  off: { text: "OFF", color: "#6c757d" },
+  safe: { text: "", color: "#13804a" },
+  caution: { text: "!", color: "#a66d00" },
+  warning: { text: "!!", color: "#c4561a" },
+  danger: { text: "X", color: "#c3262a" },
+  off: { text: "OFF", color: "#66736e" },
 };
 const cache = new Map();
 
@@ -25,17 +23,6 @@ async function deactivate(reason, message) {
 
 function isActive(s) {
   return Boolean(s.token) && Date.parse(s.expiresAt || 0) > Date.now();
-}
-
-async function api(path, body, token) {
-  const headers = { "Content-Type": "application/json" };
-  if (token) headers.Authorization = "Bearer " + token;
-  const response = await fetch(SERVER + "/api/extension/" + path + "/", {
-    method: "POST", headers, body: JSON.stringify({ ...body, lang: navigator.language }),
-    credentials: "omit", cache: "no-store",
-  });
-  const data = await response.json().catch(() => ({}));
-  return { ok: response.ok, status: response.status, data };
 }
 
 function setBadge(tabId, level) {

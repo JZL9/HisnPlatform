@@ -20,6 +20,15 @@ CLIENT = Path(__file__).resolve().parent / "client"
 TEXT_FILES = {".js", ".json", ".html", ".css"}
 
 
+def _local_extension_path(request):
+    if not settings.DEBUG or request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}:
+        return None
+    if not settings.EXTENSION_LOCAL_PATH:
+        return None
+    path = (settings.BASE_DIR / settings.EXTENSION_LOCAL_PATH).resolve()
+    return path if (path / "manifest.json").is_file() else None
+
+
 @flag_required("extension")
 @workspace_required()
 @require_safe
@@ -36,6 +45,8 @@ def index(request):
     store = settings.EXTENSION_EDGE_STORE_URL if edge else settings.EXTENSION_CHROME_STORE_URL
     return render(request, "extension/index.html", {
         "store_url": store, "store_name": "Edge" if edge else "Chrome",
+        "local_extension_path": _local_extension_path(request),
+        "browser_extensions_page": "edge://extensions" if edge else "chrome://extensions",
         "seats": seats, "key": key, "devices": services.active_devices(organization),
         "until": services.entitled_until(organization), "is_owner": request.membership.is_owner,
     })

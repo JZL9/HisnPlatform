@@ -1,12 +1,14 @@
 const AR = navigator.language.startsWith("ar");
 const TEXT = AR ? {
-  title: "حارس المواقع", activateHelp: "أدخل مفتاح التفعيل من مساحة عمل حصن الخاصة بشركتك.", key: "مفتاح التفعيل",
-  device: "اسم هذا الجهاز (اختياري)", activateButton: "تفعيل", workspace: "مساحة العمل:", until: "مفعّل حتى:",
-  deactivate: "إيقاف التفعيل على هذا المتصفح", unknown: "افتح موقعًا لفحصه.",
+  brand: "حصن", title: "حارس المواقع", activateTitle: "فعّل الحماية",
+  activateHelp: "أدخل مفتاح التفعيل من مساحة عمل حصن الخاصة بشركتك.", key: "مفتاح التفعيل",
+  device: "اسم هذا الجهاز (اختياري)", activateButton: "تفعيل", workspace: "مساحة العمل", until: "مفعّل حتى",
+  deactivate: "إيقاف التفعيل على هذا المتصفح", unknown: "افتح موقعًا لفحصه.", testWarnings: "اختبار التحذيرات",
 } : {
-  title: "Site Guard", activateHelp: "Enter the activation key from your company's HISN workspace.", key: "Activation key",
-  device: "Name for this device (optional)", activateButton: "Activate", workspace: "Workspace:", until: "Active until:",
-  deactivate: "Deactivate on this browser", unknown: "Open a website to check it.",
+  brand: "HISN", title: "Site Guard", activateTitle: "Turn on protection",
+  activateHelp: "Enter the activation key from your company's HISN workspace.", key: "Activation key",
+  device: "Name for this device (optional)", activateButton: "Activate", workspace: "Workspace", until: "Active until",
+  deactivate: "Deactivate on this browser", unknown: "Open a website to check it.", testWarnings: "Test warnings",
 };
 document.documentElement.lang = AR ? "ar" : "en";
 document.documentElement.dir = AR ? "rtl" : "ltr";
@@ -27,15 +29,15 @@ async function render() {
   const box = document.getElementById("verdict");
   const list = document.getElementById("reasons");
   list.replaceChildren();
-  if (!verdict) {
-    box.className = "verdict unknown";
-    box.textContent = TEXT.unknown;
-    return;
-  }
-  box.className = "verdict " + verdict.level;
-  box.textContent = verdict.label + " · " + verdict.host;
+  const level = verdict ? verdict.level : "unknown";
+  box.dataset.level = level;
+  document.getElementById("verdictIcon").setAttribute("href", "#i-" + level);
+  document.getElementById("verdictLabel").textContent = verdict ? verdict.label : TEXT.unknown;
+  document.getElementById("verdictHost").textContent = verdict ? verdict.host : "";
+  if (!verdict) return;
   for (const reason of verdict.reasons) {
     const item = document.createElement("li");
+    item.dir = "auto";
     item.textContent = reason.text;
     list.append(item);
   }
