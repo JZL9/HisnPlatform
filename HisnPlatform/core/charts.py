@@ -94,3 +94,42 @@ def score_trend(domain_runs, weeks=12, width=600, height=150, pad_x=8, pad_top=1
         "width": width, "height": height, "points": points, "line": line, "area": area, "grid": grid,
         "first": first, "last": last, "change": last["value"] - first["value"],
     }
+
+
+def fortress(score, width=400, rows=5, row_height=20, gap=3, merlons=7):
+    """The score as a wall: five rows of stones, two points per stone (a half stone is one point).
+
+    Stones fill from the bottom row up, so the wall is an exact unit chart of the score. Battlements
+    appear on top once the score reads as Strong. Rows alternate full and offset courses like real masonry.
+    """
+    if score is None:
+        return None
+    stone = width / 10
+    merlon_height = 16
+    top = merlon_height + gap
+    height = top + rows * (row_height + gap)
+    stones, points = [], 0
+    for row in range(rows):
+        y = height - (row + 1) * (row_height + gap)
+        if row % 2 == 0:
+            pieces = [(index * stone, stone, 2) for index in range(10)]
+        else:
+            half = stone / 2
+            pieces = [(0, half, 1)] + [(half + index * stone, stone, 2) for index in range(9)] + [(width - half, half, 1)]
+        for column, (x, w, value) in enumerate(pieces):
+            filled = max(0, min(value, score - points))
+            points += value
+            inner = w - gap
+            stones.append({
+                "x": f"{x + gap / 2:.1f}", "y": f"{y:.1f}", "w": f"{inner:.1f}", "h": row_height,
+                "on": filled == value, "row": row, "col": min(column, 9), "value": value,
+                # A stone the score only half reaches is drawn half filled, so every score is exact.
+                "part_w": f"{inner * filled / value:.1f}" if 0 < filled < value else "",
+            })
+    merlon_width = 32
+    spacing = (width - merlons * merlon_width) / (merlons - 1)
+    battlements = [{"x": f"{index * (merlon_width + spacing):.1f}", "w": merlon_width} for index in range(merlons)]
+    return {
+        "width": width, "height": f"{height:.0f}", "stones": stones, "merlons": battlements,
+        "merlon_height": merlon_height, "crowned": score >= 80,
+    }

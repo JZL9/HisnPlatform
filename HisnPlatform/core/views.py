@@ -205,6 +205,7 @@ def _dashboard_charts(organization, domains, counts, score, phishing):
     return {
         "score_tone": charts.tone(score["value"]) if score else None,
         "score_width": charts.meter(score["value"]) if score else 0,
+        "fortress": charts.fortress(score["value"]) if score else None,
         "trend": charts.score_trend(runs),
         "split": charts.severity_split(counts),
         "domain_meters": domain_meters,

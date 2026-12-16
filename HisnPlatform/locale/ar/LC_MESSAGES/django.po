@@ -7650,3 +7650,285 @@ msgstr "عرض كجدول"
 #. Django's own Arabic catalogue does not translate this yet.
 msgid "- Select an option -"
 msgstr "- اختر خيارًا -"
+
+msgid ""
+"Add an include: for every other service that sends email as your domain, "
+"such as a newsletter or invoicing tool. Their help pages give the exact "
+"value."
+msgstr ""
+"أضف include: لكل خدمة أخرى ترسل بريدًا باسم نطاقك، مثل أداة النشرات البريدية"
+" أو الفواتير. تجد القيمة الدقيقة في صفحات المساعدة لديها."
+
+msgid ""
+"Add both CNAME records, then return to Defender and turn on Sign messages "
+"for this domain with DKIM signatures."
+msgstr ""
+"أضف سجلَّي CNAME كليهما، ثم ارجع إلى Defender وفعّل خيار Sign messages for "
+"this domain with DKIM signatures."
+
+msgid "Add one record for each certificate authority you use."
+msgstr "أضف سجلًا لكل جهة شهادات تستخدمها."
+
+msgid "Add the record your email service shows, exactly as given."
+msgstr "أضف السجل الذي تعرضه خدمة البريد كما هو تمامًا."
+
+msgid "Another provider"
+msgstr "مزوّد آخر"
+
+msgid "Check again"
+msgstr "افحص مرة أخرى"
+
+msgid "Choose Add New Record."
+msgstr "اختر Add New Record."
+
+msgid "Choose Add Record in the right section."
+msgstr "اختر Add Record في القسم المناسب."
+
+msgid "Choose Add standard."
+msgstr "اختر Add standard."
+
+msgid ""
+"Choose CAA as the type. Some panels ask for the flag (0), the tag (issue) "
+"and the value separately."
+msgstr ""
+"اختر النوع CAA. بعض اللوحات تطلب العلامة (0) والوسم (issue) والقيمة كلًا في "
+"حقل منفصل."
+
+msgid "Choose Create record."
+msgstr "اختر Create record."
+
+msgid ""
+"Choose Generate new record and copy the TXT value it shows for "
+"google._domainkey."
+msgstr ""
+"اختر Generate new record وانسخ قيمة TXT التي تظهر لـ google._domainkey."
+
+msgid "Choose Recordsets, then Add."
+msgstr "اختر Recordsets ثم Add."
+
+msgid "Choose where your domain's DNS is managed to see the exact steps."
+msgstr "اختر الجهة التي تدير DNS نطاقك لتظهر لك الخطوات بالضبط."
+
+msgid ""
+"Choose your domain and copy the two CNAME records it shows (selector1 and "
+"selector2)."
+msgstr "اختر نطاقك وانسخ سجلَّي CNAME الظاهرين (selector1 و selector2)."
+
+msgid ""
+"Cloudflare adds the records for its own certificate authorities "
+"automatically once you add one CAA record."
+msgstr ""
+"تضيف Cloudflare سجلات جهات الشهادات التابعة لها تلقائيًا بمجرد إضافة سجل CAA"
+" واحد."
+
+msgid "Come back and check again."
+msgstr "ارجع هنا وافحص مرة أخرى."
+
+msgid "Copied"
+msgstr "تم النسخ"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid ""
+"Copy the DS record Cloudflare shows and add it at the company where you "
+"registered the domain."
+msgstr ""
+"انسخ سجل DS الذي تعرضه Cloudflare وأضفه لدى الجهة التي سجّلت عندها النطاق."
+
+msgid ""
+"Copy the DS record it gives you and add it at the company where you "
+"registered the domain."
+msgstr "انسخ سجل DS الذي يظهر لك وأضفه لدى الجهة التي سجّلت عندها النطاق."
+
+msgid "DNS changes usually show within minutes, but can take up to an hour."
+msgstr "تظهر تغييرات DNS عادةً خلال دقائق، وقد تستغرق حتى ساعة."
+
+msgid "DNS provider"
+msgstr "مزوّد DNS"
+
+msgid "Fill in the record like this, then save:"
+msgstr "املأ السجل هكذا ثم احفظ:"
+
+msgid "Find the DNS or Zone editor and add a new record."
+msgstr "افتح محرر DNS أو المنطقة (Zone) وأضف سجلًا جديدًا."
+
+msgid "Find the DNSSEC setting and turn it on."
+msgstr "ابحث عن إعداد DNSSEC وفعّله."
+
+msgid "Fix it step by step"
+msgstr "أصلحها خطوة بخطوة"
+
+msgid ""
+"For .sa domains the DS record is added through your SaudiNIC registrar."
+msgstr "لنطاقات ‎.sa يُضاف سجل DS عن طريق المسجِّل المعتمد لدى SaudiNIC."
+
+#, python-format
+msgid "Full name: %(name)s"
+msgstr "الاسم الكامل: %(name)s"
+
+msgid "Go to DNS, then Records, and choose Add record."
+msgstr "اذهب إلى DNS ثم Records واختر Add record."
+
+msgid "Go to DNS, then Settings, and choose Enable DNSSEC."
+msgstr "اذهب إلى DNS ثم Settings واختر Enable DNSSEC."
+
+msgid "Go to SSL/TLS, then Edge Certificates, and choose Enable HSTS."
+msgstr "اذهب إلى SSL/TLS ثم Edge Certificates واختر Enable HSTS."
+
+msgid ""
+"Go to SSL/TLS, then Edge Certificates, and set Minimum TLS Version to TLS "
+"1.2."
+msgstr ""
+"اذهب إلى SSL/TLS ثم Edge Certificates واجعل Minimum TLS Version هو TLS 1.2."
+
+msgid "Go to SSL/TLS, then Edge Certificates, and turn on Always Use HTTPS."
+msgstr "اذهب إلى SSL/TLS ثم Edge Certificates وفعّل Always Use HTTPS."
+
+msgid "Go to SSL/TLS, then Overview, and choose Full (strict)."
+msgstr "اذهب إلى SSL/TLS ثم Overview واختر Full (strict)."
+
+msgid ""
+"If Full (strict) shows errors, ask your web host to install a free "
+"certificate on the server."
+msgstr ""
+"إن ظهرت أخطاء مع Full (strict) فاطلب من مستضيف موقعك تثبيت شهادة مجانية على "
+"الخادم."
+
+msgid ""
+"If a TXT record starting with v=spf1 already exists, edit it instead of "
+"adding a second one. A domain may have only one."
+msgstr ""
+"إن كان هناك سجل TXT يبدأ بـ v=spf1 فعدّله بدل إضافة سجل ثانٍ؛ فالنطاق لا "
+"يقبل إلا سجلًا واحدًا."
+
+msgid "In your email service's admin settings, find DKIM and turn it on."
+msgstr "في إعدادات المشرف لخدمة بريدك ابحث عن DKIM وفعّله."
+
+msgid "Name (or Host)"
+msgstr "الاسم (أو Host)"
+
+#, python-format
+msgid "Now: %(value)s"
+msgstr "الحالي: %(value)s"
+
+#, python-format
+msgid "Open %(provider)s"
+msgstr "افتح %(provider)s"
+
+msgid "Open Advanced DNS and choose Add New Record."
+msgstr "افتح Advanced DNS واختر Add New Record."
+
+msgid "Open Apps, Google Workspace, Gmail, then Authenticate email."
+msgstr "افتح Apps ثم Google Workspace ثم Gmail ثم Authenticate email."
+
+msgid "Open DNS / Nameservers and add the record in the form at the top."
+msgstr "افتح DNS / Nameservers وأضف السجل من النموذج في الأعلى."
+
+msgid ""
+"Open Email & collaboration, Policies & rules, Threat policies, then Email "
+"authentication settings, DKIM."
+msgstr ""
+"افتح Email & collaboration ثم Policies & rules ثم Threat policies ثم Email "
+"authentication settings ثم DKIM."
+
+msgid ""
+"Paste it as a TXT record named google._domainkey, then return to Google and "
+"choose Start authentication."
+msgstr ""
+"الصقها في سجل TXT باسم google._domainkey، ثم ارجع إلى Google واختر Start "
+"authentication."
+
+msgid "Policy file"
+msgstr "ملف السياسة"
+
+msgid ""
+"Publish the policy file at the address shown, over HTTPS. Your web host can "
+"add the mta-sts subdomain."
+msgstr ""
+"انشر ملف السياسة على العنوان الظاهر عبر HTTPS. يستطيع مستضيف موقعك إضافة "
+"النطاق الفرعي mta-sts."
+
+msgid ""
+"Reports go to the rua address. Create that mailbox, or change it to another "
+"address at your domain. After a few weeks of clean reports, change "
+"p=quarantine to p=reject."
+msgstr ""
+"تصل التقارير إلى عنوان rua. أنشئ هذا الصندوق البريدي أو غيّره إلى عنوان آخر "
+"على نطاقك. بعد بضعة أسابيع من التقارير السليمة غيّر p=quarantine إلى "
+"p=reject."
+
+msgid ""
+"Set Max Age to at least 6 months. Turn on Include subdomains only if every "
+"subdomain works over HTTPS."
+msgstr ""
+"اجعل Max Age ستة أشهر على الأقل. ولا تفعّل Include subdomains إلا إذا كانت "
+"كل النطاقات الفرعية تعمل عبر HTTPS."
+
+msgid "Show steps"
+msgstr "اعرض الخطوات"
+
+msgid "Sign in to Cloudflare and open your domain."
+msgstr "سجّل الدخول إلى Cloudflare وافتح نطاقك."
+
+msgid ""
+"Sign in to GoDaddy, open My Products, and choose DNS next to your domain."
+msgstr "سجّل الدخول إلى GoDaddy وافتح My Products واختر DNS بجانب نطاقك."
+
+msgid ""
+"Sign in to Google Cloud, open Cloud DNS, and choose your domain's zone."
+msgstr "سجّل الدخول إلى Google Cloud وافتح Cloud DNS واختر منطقة نطاقك."
+
+msgid ""
+"Sign in to Namecheap, open Domain List, and choose Manage next to your "
+"domain."
+msgstr "سجّل الدخول إلى Namecheap وافتح Domain List واختر Manage بجانب نطاقك."
+
+msgid ""
+"Sign in to Wix, open Domains, and choose Manage DNS Records next to your "
+"domain."
+msgstr ""
+"سجّل الدخول إلى Wix وافتح Domains واختر Manage DNS Records بجانب نطاقك."
+
+msgid "Sign in to hPanel, open Domains, and choose your domain."
+msgstr "سجّل الدخول إلى hPanel وافتح Domains واختر نطاقك."
+
+msgid ""
+"Sign in to the AWS console, open Route 53, then Hosted zones, and choose "
+"your domain."
+msgstr ""
+"سجّل الدخول إلى AWS Console وافتح Route 53 ثم Hosted zones واختر نطاقك."
+
+msgid "Sign in to the Azure portal, open DNS zones, and choose your domain."
+msgstr "سجّل الدخول إلى بوابة Azure وافتح DNS zones واختر نطاقك."
+
+msgid "Sign in to the Google Admin console."
+msgstr "سجّل الدخول إلى Google Admin console."
+
+msgid "Sign in to the Microsoft Defender portal."
+msgstr "سجّل الدخول إلى بوابة Microsoft Defender."
+
+msgid ""
+"Sign in where your domain's DNS is managed. That is the company your "
+"nameservers point to, often your web host."
+msgstr ""
+"سجّل الدخول لدى الجهة التي تدير DNS نطاقك، وهي الجهة التي تشير إليها خوادم "
+"الأسماء، وغالبًا مستضيف موقعك."
+
+msgid ""
+"Start in testing mode. After a few weeks without problems, change mode to "
+"enforce and raise the id."
+msgstr ""
+"ابدأ بوضع testing. وبعد بضعة أسابيع دون مشكلات غيّر mode إلى enforce وارفع "
+"قيمة id."
+
+msgid ""
+"We could not tell which authority issued your certificate. Replace "
+"letsencrypt.org with yours, or ask your web host."
+msgstr ""
+"لم نتمكن من معرفة الجهة التي أصدرت شهادتك. استبدل letsencrypt.org بجهتك أو "
+"اسأل مستضيف موقعك."
+
+#, python-format
+msgid "Your domain's DNS is managed at %(provider)s."
+msgstr "يُدار DNS نطاقك لدى %(provider)s."

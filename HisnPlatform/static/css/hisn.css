@@ -834,3 +834,106 @@ details > summary { cursor: pointer; }
   box-shadow: var(--glass-shadow);
 }
 .glass.pane > h2:first-child, article.pane .h5 { margin-block-end: 0.25rem; }
+
+/* Fix-it guide: numbered steps, the record to paste, and a check at the end. */
+.fix-guide { border-inline-start: 4px solid var(--hisn-oasis); }
+.guide-provider { margin-block-end: 1.25rem; }
+.guide-steps { counter-reset: step; list-style: none; padding: 0; margin: 0 0 1rem; }
+.guide-steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-inline-start: 2.75rem;
+  padding-block: 0.15rem 1.1rem;
+}
+.guide-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--hisn-oasis);
+  background: color-mix(in srgb, var(--hisn-oasis) 14%, transparent);
+}
+.guide-steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.95rem;
+  top: 2.1rem;
+  bottom: 0.2rem;
+  border-inline-start: 2px solid color-mix(in srgb, var(--hisn-oasis) 22%, transparent);
+}
+.record-card {
+  margin: 0.6rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bs-body-bg) 70%, transparent);
+  border: 1px solid var(--glass-edge);
+  text-align: left;
+}
+.record-row { display: grid; grid-template-columns: 9rem 1fr; gap: 0.25rem 1rem; padding-block: 0.4rem; }
+.record-row + .record-row { border-block-start: 1px solid color-mix(in srgb, var(--bs-body-color) 10%, transparent); }
+.record-row dt { font-weight: 600; font-size: 0.85rem; color: var(--bs-secondary-color); }
+.record-row dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; min-width: 0; }
+.record-row code, .record-file { font-size: 0.92rem; color: var(--bs-body-color); overflow-wrap: anywhere; }
+.record-value { flex: 1 1 16rem; }
+.record-full { flex-basis: 100%; font-size: 0.8rem; color: var(--bs-secondary-color); overflow-wrap: anywhere; }
+.record-file { margin: 0 0 0.5rem; white-space: pre-wrap; }
+.btn-copy {
+  padding: 0.2rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
+  color: var(--hisn-oasis);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--hisn-oasis) 45%, transparent);
+}
+.btn-copy:hover, .btn-copy.is-copied { color: #fff; background: var(--hisn-oasis); border-color: var(--hisn-oasis); }
+[data-bs-theme="dark"] .btn-copy:hover, [data-bs-theme="dark"] .btn-copy.is-copied { color: #062019; }
+.guide-note {
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--status-warning, #fbb315) 14%, transparent);
+  font-size: 0.92rem;
+}
+@media (max-width: 575.98px) { .record-row { grid-template-columns: 1fr; } }
+
+/* The fortress: the score as a wall, two points a stone, built from the bottom up. */
+.score-pane:has(.fortress-wall)::after { display: none; }
+.fortress-wall { display: block; inline-size: 100%; block-size: auto; max-block-size: 9rem; margin-block: 0.25rem 0; overflow: visible; }
+[dir="rtl"] .fortress-wall { transform: scaleX(-1); }
+.fortress-wall .stone, .fortress-wall .merlon { fill: var(--chart-track); }
+.wall-good .on, .wall-good.is-crowned .merlon { fill: var(--status-good); }
+.wall-warning .on { fill: var(--status-warning); }
+.wall-serious .on { fill: var(--status-serious); }
+.wall-critical .on { fill: var(--status-critical); }
+.fortress-wall .r0 { --r: 0; } .fortress-wall .r1 { --r: 1; } .fortress-wall .r2 { --r: 2; }
+.fortress-wall .r3 { --r: 3; } .fortress-wall .r4 { --r: 4; }
+.fortress-wall .c0 { --c: 0; } .fortress-wall .c1 { --c: 1; } .fortress-wall .c2 { --c: 2; } .fortress-wall .c3 { --c: 3; }
+.fortress-wall .c4 { --c: 4; } .fortress-wall .c5 { --c: 5; } .fortress-wall .c6 { --c: 6; } .fortress-wall .c7 { --c: 7; }
+.fortress-wall .c8 { --c: 8; } .fortress-wall .c9 { --c: 9; }
+@media (prefers-reduced-motion: no-preference) {
+  .fortress-wall .on {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hisn-stone 460ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+    animation-delay: calc(var(--r) * 170ms + var(--c) * 28ms + 120ms);
+  }
+  .fortress-wall.is-crowned .merlon {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: hisn-merlon 420ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+    animation-delay: 1.15s;
+  }
+}
+@keyframes hisn-stone { from { opacity: 0; transform: translateY(-18px) scaleY(0.6); } }
+@keyframes hisn-merlon { from { opacity: 0; transform: scaleY(0); } }
+@media (forced-colors: active) {
+  .fortress-wall .stone, .fortress-wall .merlon { fill: Canvas; stroke: CanvasText; }
+  .fortress-wall .on, .fortress-wall.is-crowned .merlon { fill: CanvasText; }
+}

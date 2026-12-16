@@ -14,11 +14,11 @@
     <section class="glass pane score-pane span-5" aria-labelledby="scoreTitle" data-workspace-score>
       <h2 class="pane-title" id="scoreTitle">{% translate "Security score" %}</h2>
       {% if score %}
-        <p class="score-figure"><span class="num"><bdi>{{ score.value }}</bdi></span><span class="of">/ 100</span></p>
+        <p class="score-figure"><span class="num"><bdi data-count-up="{{ score.value }}">{{ score.value }}</bdi></span><span class="of">/ 100</span></p>
         <p class="score-verdict tone-{{ score_tone.tone }}">{{ score_tone.label }}</p>
-        <svg class="meter" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{% blocktranslate with value=score.value %}Score {{ value }} out of 100{% endblocktranslate %}">
-          <rect class="track" width="100" height="10"/>
-          <rect class="fill-{{ score_tone.tone }}" width="{{ score_width|stringformat:'s' }}" height="10" rx="5"/>
+        <svg class="fortress-wall wall-{{ score_tone.tone }}{% if fortress.crowned %} is-crowned{% endif %}" viewBox="0 0 {{ fortress.width }} {{ fortress.height }}" role="img" aria-label="{% blocktranslate with value=score.value %}Score {{ value }} out of 100{% endblocktranslate %}" data-fortress>
+          {% for merlon in fortress.merlons %}<rect class="merlon" x="{{ merlon.x }}" y="0" width="{{ merlon.w }}" height="{{ fortress.merlon_height }}" rx="2"/>{% endfor %}
+          {% for stone in fortress.stones %}<rect class="stone r{{ stone.row }} c{{ stone.col }}{% if stone.on %} on{% endif %}" x="{{ stone.x }}" y="{{ stone.y }}" width="{{ stone.w }}" height="{{ stone.h }}" rx="3"/>{% if stone.part_w %}<rect class="stone part r{{ stone.row }} c{{ stone.col }} on" x="{{ stone.x }}" y="{{ stone.y }}" width="{{ stone.part_w }}" height="{{ stone.h }}" rx="3"/>{% endif %}{% endfor %}
         </svg>
         <p class="small text-muted-hisn mt-3 mb-0">{% blocktranslate count n=score.domains with coverage=score.coverage %}Across {{ n }} domain, {{ coverage }}% of checks had enough evidence.{% plural %}Across {{ n }} domains, {{ coverage }}% of checks had enough evidence.{% endblocktranslate %}</p>
       {% else %}

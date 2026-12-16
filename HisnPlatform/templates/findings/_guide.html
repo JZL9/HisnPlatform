@@ -1,0 +1,78 @@
+{% load i18n %}
+<section class="glass pane fix-guide mb-4" aria-labelledby="fix-guide-title" data-fix-guide>
+  <h2 class="h4 mb-1" id="fix-guide-title">{% translate "Fix it step by step" %}</h2>
+  <p class="text-body-secondary mb-3">
+    {% if guide.detected %}
+      {% blocktranslate with provider=guide.provider.name %}Your domain's DNS is managed at {{ provider }}.{% endblocktranslate %}
+    {% else %}
+      {% translate "Choose where your domain's DNS is managed to see the exact steps." %}
+    {% endif %}
+  </p>
+
+  <form method="get" class="guide-provider">
+    <label class="form-label small mb-1" for="dns-provider">{% translate "DNS provider" %}</label>
+    <div class="d-flex flex-wrap gap-2">
+      <select class="form-select form-select-sm w-auto" id="dns-provider" name="dns">
+        {% for option in guide.providers %}
+          <option value="{{ option.key }}"{% if option.key == guide.provider.key %} selected{% endif %}>{{ option.name }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Show steps" %}</button>
+    </div>
+  </form>
+
+  <ol class="guide-steps">
+    {% for step in guide.steps %}<li>{{ step }}</li>{% endfor %}
+
+    {% for record in guide.records %}
+      <li>
+        {% translate "Fill in the record like this, then save:" %}
+        <dl class="record-card" dir="ltr">
+          <div class="record-row">
+            <dt>{% translate "Type" %}</dt>
+            <dd><code>{{ record.type }}</code></dd>
+          </div>
+          <div class="record-row">
+            <dt>{% translate "Name (or Host)" %}</dt>
+            <dd>
+              <code id="record-{{ forloop.counter }}-host">{{ record.host }}</code>
+              <button class="btn-copy" type="button" data-copy="record-{{ forloop.counter }}-host" data-copied="{% translate 'Copied' %}"><span data-copy-label>{% translate "Copy" %}</span></button>
+              <span class="record-full">{% blocktranslate with name=record.full_name %}Full name: {{ name }}{% endblocktranslate %}</span>
+            </dd>
+          </div>
+          <div class="record-row">
+            <dt>{% translate "Value" %}</dt>
+            <dd>
+              <code id="record-{{ forloop.counter }}-value" class="record-value">{{ record.value }}</code>
+              <button class="btn-copy" type="button" data-copy="record-{{ forloop.counter }}-value" data-copied="{% translate 'Copied' %}"><span data-copy-label>{% translate "Copy" %}</span></button>
+              {% if record.current %}<span class="record-full">{% blocktranslate with value=record.current %}Now: {{ value }}{% endblocktranslate %}</span>{% endif %}
+            </dd>
+          </div>
+        </dl>
+      </li>
+    {% endfor %}
+
+    {% for title, address, content in guide.files %}
+      <li>
+        {{ title }}: <bdi dir="ltr" class="text-break">{{ address }}</bdi>
+        <div class="record-card" dir="ltr">
+          <pre id="file-{{ forloop.counter }}" class="record-file">{{ content }}</pre>
+          <button class="btn-copy" type="button" data-copy="file-{{ forloop.counter }}" data-copied="{% translate 'Copied' %}"><span data-copy-label>{% translate "Copy" %}</span></button>
+        </div>
+      </li>
+    {% endfor %}
+
+    <li>
+      {% translate "Come back and check again." %} <span class="text-body-secondary">{{ guide.wait }}</span>
+      <form class="mt-2" method="post" action="{% url 'findings:recheck' finding.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-primary" type="submit" data-guide-recheck>{% translate "Check again" %}</button>
+      </form>
+    </li>
+  </ol>
+
+  {% if guide.note %}<p class="guide-note">{{ guide.note }}</p>{% endif %}
+  {% if guide.provider.console %}
+    <p class="mb-0 small"><a href="{{ guide.provider.console }}" target="_blank" rel="noopener noreferrer">{% blocktranslate with provider=guide.provider.name %}Open {{ provider }}{% endblocktranslate %}</a></p>
+  {% endif %}
+</section>

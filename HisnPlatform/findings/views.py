@@ -20,7 +20,7 @@ from domains.report import finding_explanation
 from domains.services import CheckRefused, request_check
 from organizations.tenancy import audit, owner_required, worker_required, workspace_required
 
-from . import services
+from . import guides, services
 from .forms import AssignForm, FindingFilterForm, NoteForm, RiskExceptionForm
 from .models import Finding
 
@@ -114,6 +114,7 @@ def detail(request, pk):
         "exception_form": RiskExceptionForm() if membership.is_owner else None,
         "active_exception": finding.active_exception,
         "explanation": finding_explanation(finding, get_language() or "ar"),
+        "guide": guides.build(finding, request.GET.get("dns", "")) if can_work else None,
     }
     return render(request, "findings/detail.html", context)
 

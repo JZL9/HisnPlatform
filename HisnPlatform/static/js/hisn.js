@@ -99,4 +99,68 @@
       target.classList.remove("is-waiting");
     }
   });
+
+  // Copy buttons: <button data-copy="id-of-element"> copies that element's text and says so.
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-copy]");
+    if (!button) {
+      return;
+    }
+    var source = document.getElementById(button.getAttribute("data-copy"));
+    if (!source) {
+      return;
+    }
+    var label = button.querySelector("[data-copy-label]");
+    var original = label ? label.textContent : "";
+    function flash(text) {
+      if (!label) {
+        return;
+      }
+      label.textContent = text;
+      button.classList.add("is-copied");
+      window.clearTimeout(button._hisnCopy);
+      button._hisnCopy = window.setTimeout(function () {
+        label.textContent = original;
+        button.classList.remove("is-copied");
+      }, 2000);
+    }
+    function selectSource() {
+      var range = document.createRange();
+      range.selectNodeContents(source);
+      var selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    var text = source.textContent.trim();
+    if (!navigator.clipboard) {
+      selectSource();
+      return;
+    }
+    navigator.clipboard.writeText(text).then(function () {
+      flash(button.getAttribute("data-copied") || original);
+    }, selectSource);
+  });
+
+  // The score counts up while the fortress wall builds, unless the person prefers less motion.
+  var counter = document.querySelector("[data-count-up]");
+  if (counter && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    var target = parseInt(counter.getAttribute("data-count-up"), 10);
+    if (target > 0) {
+      var started = null;
+      var duration = 1100;
+      counter.textContent = "0";
+      var step = function (now) {
+        if (started === null) {
+          started = now;
+        }
+        var progress = Math.min(1, (now - started) / duration);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        counter.textContent = String(Math.round(target * eased));
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+  }
 })();
