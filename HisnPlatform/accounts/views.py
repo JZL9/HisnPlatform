@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from organizations.models import Membership, Organization, Role
 from organizations.tenancy import SESSION_KEY, audit
 
-from . import onboarding, ratelimit, routing, verification
+from . import onboarding, ratelimit, routing, two_factor, verification
 from .forms import CompanySignUpForm, ConsultantSignUpForm, LoginForm, ProfileForm, username_from_email
 from .models import AccountType, User
 
@@ -114,6 +114,14 @@ class SignInView(auth_views.LoginView):
     def get_success_url(self):
         return routing.destination(self.request.user, self.get_redirect_url(), self.request)
 
+    def form_valid(self, form):
+        user = form.get_user()
+        if not user.is_platform_staff and two_factor.is_on(user):
+            # The password was right; the session starts only after the second step.
+            two_factor.hold(self.request, user, self.get_redirect_url())
+            return redirect("accounts:login_verify")
+        return super().form_valid(form)
+
 
 @login_required
 def after_login(request):
@@ -154,4 +162,12 @@ def profile(request):
             return redirect("accounts:profile")
     else:
         form = ProfileForm(instance=request.user)
-    return render(request, "accounts/profile.html", {"form": form})
+    from .two_factor_views import CodeForm
+
+    return render(request, "accounts/profile.html", {
+        "form": form,
+        "two_step_on": two_factor.is_on(request.user),
+        "two_step_blocked": two_factor.blocked_for(request.user),
+        "recovery_left": two_factor.recovery_left(request.user),
+        "code_form": CodeForm(auto_id="twoStep_%s"),
+    })

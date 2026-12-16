@@ -159,3 +159,25 @@ def send_test(request):
     else:
         messages.success(request, _("Test alert created and queued on your enabled channels."))
     return redirect("notifications:preferences")
+
+
+@workspace_required()
+def weekly_preview(request):
+    """The Sunday email as it would read now, rendered in the app (and the only way to see it in a demo)."""
+    from django.template.loader import render_to_string
+    from django.urls import reverse
+
+    from . import weekly
+
+    summary = weekly.build(request.organization)
+    context = {"summary": summary}
+    if summary is not None:
+        mail_context = {
+            **summary, "site_url": settings.SITE_URL,
+            "name": request.user.first_name or request.user.get_full_name() or request.user.get_username(),
+            "app_url": settings.SITE_URL + reverse("core:overview"),
+            "settings_url": settings.SITE_URL + reverse("notifications:preferences"),
+        }
+        context["subject"] = " ".join(render_to_string("emails/weekly_summary_subject.txt", mail_context).split())
+        context["body"] = render_to_string("emails/weekly_summary.txt", mail_context).strip()
+    return render(request, "notifications/weekly_preview.html", context)

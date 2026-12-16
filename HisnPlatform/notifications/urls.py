@@ -13,4 +13,5 @@ urlpatterns = [
     path("settings/telegram/confirm/", views.telegram_confirm, name="telegram_confirm"),
     path("settings/telegram/disconnect/", views.telegram_disconnect, name="telegram_disconnect"),
     path("settings/test/", views.send_test, name="send_test"),
+    path("settings/weekly/", views.weekly_preview, name="weekly_preview"),
 ]

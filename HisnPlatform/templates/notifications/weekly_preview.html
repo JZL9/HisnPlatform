@@ -1,0 +1,21 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Weekly summary" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-2">{% translate "Weekly summary" %}</h1>
+  <p class="text-body-secondary mb-4">{% translate "Owners and analysts get this email every Sunday morning. This is what it would say today." %}{% if workspace.is_demo %} {% translate "Demo workspaces never send it." %}{% endif %}</p>
+  {% if summary %}
+    <article class="glass pane weekly-preview" aria-labelledby="weeklySubject" data-weekly-preview>
+      <p class="small text-body-secondary mb-1">{% translate "Subject" %}</p>
+      <h2 class="h5 mb-3" id="weeklySubject">{{ subject }}</h2>
+      <div class="weekly-body">{{ body|linebreaksbr }}</div>
+    </article>
+  {% else %}
+    <div class="glass pane">
+      <p class="mb-0">{% translate "Nothing to summarize yet. The first email goes out on the Sunday after your first domain check." %}</p>
+    </div>
+  {% endif %}
+  <p class="mt-3"><a href="{% url 'notifications:preferences' %}">{% translate "Back to alert settings" %}</a></p>
+{% endblock %}

@@ -41,10 +41,14 @@ def schedule_due(now=None):
         enqueue("sync_connection", connection.organization, {"connection": connection.pk}, dedupe_key=f"sync:{connection.pk}")
         counts["syncs"] += 1
     if now.weekday() == 6:
+        counts["weekly_summaries"] = 0
         for organization in Organization.objects.filter(is_demo=False):
             if has_feature(organization, "scheduled_reports"):
                 enqueue("scheduled_report", organization, {}, dedupe_key=f"report:{organization.pk}:{day}")
                 counts["reports"] += 1
+            # Every plan gets the Sunday summary; it is how owners keep up without signing in.
+            enqueue("weekly_summary", organization, {}, dedupe_key=f"weekly:{organization.pk}:{day}")
+            counts["weekly_summaries"] += 1
     counts["exceptions"] = expire_exceptions(now) or 0
     enqueue("staff_expire_invitations", None, {}, dedupe_key=f"staff-invitations:{day}")
     if flag_enabled("mailguard"):

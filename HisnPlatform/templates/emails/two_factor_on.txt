@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate %}Hello {{ name }},{% endblocktranslate %}
+
+{% translate "Two-step sign-in was just turned on for your HISN account. Signing in now needs your password and a code from your authenticator app." %}
+
+{% translate "If this was not you, reset your password now and contact us:" %}
+{{ site_url }}/accounts/password/reset/

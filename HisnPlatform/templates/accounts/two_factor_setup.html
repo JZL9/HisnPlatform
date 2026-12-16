@@ -1,0 +1,38 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Turn on two-step sign-in" %}{% endblock %}
+
+{% block app_content %}
+  <h1 class="h3 mb-2">{% translate "Turn on two-step sign-in" %}</h1>
+  <p class="text-body-secondary mb-4">{% translate "After this, signing in needs your password and a code from your phone, so a stolen password is not enough." %}</p>
+  <div class="row g-4">
+    <section class="col-lg-7" aria-labelledby="stepsTitle">
+      <div class="glass pane">
+        <h2 class="visually-hidden" id="stepsTitle">{% translate "Steps" %}</h2>
+        <ol class="guide-steps">
+          <li>
+            <p class="fw-semibold mb-1">{% translate "Install an authenticator app" %}</p>
+            <p class="small text-body-secondary mb-0">{% translate "Google Authenticator, Microsoft Authenticator or any app that supports time-based codes." %}</p>
+          </li>
+          <li>
+            <p class="fw-semibold mb-2">{% translate "Scan this code with the app" %}</p>
+            <div class="totp-qr" role="img" aria-label="{% translate 'QR code for your authenticator app' %}">{{ qr|safe }}</div>
+            <p class="small text-body-secondary mt-2 mb-1">{% translate "Cannot scan? Type this key into the app instead:" %}</p>
+            <p class="mb-0"><code dir="ltr" id="totpSecret" class="totp-secret">{{ secret }}</code>
+              <button type="button" class="btn btn-sm btn-outline-secondary ms-2" data-copy="totpSecret" data-copied="{% translate 'Copied' %}"><span data-copy-label>{% translate "Copy" %}</span></button></p>
+          </li>
+          <li>
+            <p class="fw-semibold mb-2">{% translate "Enter the code the app shows" %}</p>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              {% include "partials/_form.html" %}
+              <button type="submit" class="btn btn-primary">{% translate "Turn on" %}</button>
+              <a class="btn btn-link" href="{% url 'accounts:profile' %}">{% translate "Not now" %}</a>
+            </form>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </div>
+{% endblock %}

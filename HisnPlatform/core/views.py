@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 from accounts import onboarding
 from billing import entitlements
 from billing.plans import PLANS, yearly_prices_exist
-from core import charts
+from core import charts, setup_checklist
 from core.flags import flag_enabled
 from domains.models import CheckRun
 from findings.models import Finding, FindingEvent
@@ -184,7 +184,11 @@ def overview(request):
     }
     context["phishing"] = _phishing_summary(request, organization)
     context["score"] = _workspace_score(domains)
-    context["next_actions"] = _next_actions(request, organization, domains, top)[:3]
+    context["setup"] = setup_checklist.checklist(request, organization)
+    actions = _next_actions(request, organization, domains, top)
+    if context["setup"]:
+        actions = [action for action in actions if action["kind"] not in setup_checklist.SETUP_KINDS]
+    context["next_actions"] = actions[:3]
     context.update(_dashboard_charts(organization, domains, counts, context["score"], context["phishing"]))
     return render(request, "core/overview.html", context)
 
@@ -264,3 +268,13 @@ def security_txt(request):
         f"Canonical: {request.build_absolute_uri('/.well-known/security.txt')}\n"
     )
     return HttpResponse(body, content_type="text/plain; charset=utf-8")
+
+
+@workspace_required(roles=("owner",))
+@require_POST
+def hide_setup(request):
+    organization = request.organization
+    organization.setup_hidden_at = timezone.now()
+    organization.save(update_fields=["setup_hidden_at"])
+    messages.info(request, _("The getting-started list is hidden. Everything on it is still in the menu."))
+    return redirect("core:overview")

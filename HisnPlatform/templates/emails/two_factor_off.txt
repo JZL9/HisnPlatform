@@ -1,0 +1,6 @@
+{% load i18n %}{% blocktranslate %}Hello {{ name }},{% endblocktranslate %}
+
+{% translate "Two-step sign-in was just turned off for your HISN account. Your password alone now signs you in." %}
+
+{% translate "If this was not you, reset your password now and contact us:" %}
+{{ site_url }}/accounts/password/reset/

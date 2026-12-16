@@ -105,3 +105,11 @@ Checklist with evidence: `docs/specs/production-readiness.md`.
 | Deployment runbook | written | `docs/deploy.md` | Test a backup restore once |
 | Production image on PostgreSQL (company and staff journeys, email, worker) | container-checked | December 2026, `docs/specs/production-readiness.md` item 16 | |
 | CI image smoke test | written, run locally | `.github/workflows/ci.yml` job `image` | First run on GitHub after commit |
+
+## Retention and account safety
+
+| Capability | Status | Evidence | What unblocks it |
+| --- | --- | --- | --- |
+| Two-step sign-in for company and consultant accounts (authenticator app, 10 recovery codes, email on change, 5 tries per 15 minutes, off for shared demo accounts) | fixture-tested, browser-checked | `accounts/test_two_factor.py`; setup and settings pages checked in Arabic at 1280 px, December 2026 | `CREDENTIALS_ENCRYPTION_KEY` set (the page explains when it is missing); SMTP for the change emails |
+| Weekly summary email (Sunday, owners and analysts, opt-out in alert settings, never twice in a week, never from demos) and in-app preview | fixture-tested, browser-checked | `notifications/test_weekly.py`; preview checked on the demo workspace | SMTP provider; worker running the scheduler |
+| Getting-started list on the overview (ticks itself off from real state; owners only; can be hidden) | fixture-tested, browser-checked | `core/test_setup_checklist.py`; Arabic, dark, 360 px and 1280 px | |

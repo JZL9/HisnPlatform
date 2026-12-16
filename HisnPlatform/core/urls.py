@@ -17,4 +17,5 @@ urlpatterns = [
     path("demo/", views.demo, name="demo"),
     path("demo/enter/", views.demo_login, name="demo_login"),
     path("app/", views.overview, name="overview"),
+    path("app/setup/hide/", views.hide_setup, name="hide_setup"),
 ]

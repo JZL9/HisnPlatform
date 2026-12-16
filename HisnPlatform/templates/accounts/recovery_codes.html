@@ -1,0 +1,22 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Save your recovery codes" %}{% endblock %}
+
+{% block app_content %}
+  <div class="glass pane recovery-pane">
+    {% if first_time %}
+      <p class="tone-good fw-semibold mb-2">{% include "partials/_icon.html" with name="check" %} {% translate "Two-step sign-in is on." %}</p>
+    {% endif %}
+    <h1 class="h3 mb-2">{% translate "Save your recovery codes" %}</h1>
+    <p>{% translate "If you lose your phone, each code lets you sign in once. They are shown only now: print them or keep them in a password manager." %}{% if not first_time %} {% translate "Your old codes no longer work." %}{% endif %}</p>
+    <ol class="recovery-codes" dir="ltr" id="recoveryCodes" data-recovery-codes>
+      {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+    </ol>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" class="btn btn-outline-primary" data-copy="recoveryCodes" data-copied="{% translate 'Copied' %}"><span data-copy-label>{% translate "Copy all" %}</span></button>
+      <button type="button" class="btn btn-outline-secondary" data-print>{% translate "Print" %}</button>
+      <a class="btn btn-primary" href="{% url 'accounts:profile' %}">{% translate "I saved them" %}</a>
+    </div>
+  </div>
+{% endblock %}

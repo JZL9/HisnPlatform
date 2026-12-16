@@ -29,6 +29,30 @@
       <div class="card">
         <div class="card-body">
           <h2 class="h5 mb-3">{% translate "Security" %}</h2>
+          <section class="two-step mb-4" aria-labelledby="twoStepTitle" data-two-step>
+            <h3 class="h6 mb-1" id="twoStepTitle">{% translate "Two-step sign-in" %}
+              {% if two_step_on %}<span class="badge text-bg-success ms-1">{% translate "On" %}</span>{% else %}<span class="badge text-bg-secondary ms-1">{% translate "Off" %}</span>{% endif %}
+            </h3>
+            {% if two_step_blocked == "demo" %}
+              <p class="small text-body-secondary mb-0">{% translate "Demo accounts are shared, so two-step sign-in stays off here." %}</p>
+            {% elif two_step_on %}
+              <p class="small text-body-secondary">{% blocktranslate count n=recovery_left %}Signing in needs a code from your phone. {{ n }} recovery code is left.{% plural %}Signing in needs a code from your phone. {{ n }} recovery codes are left.{% endblocktranslate %}</p>
+              <details class="small">
+                <summary>{% translate "Make new recovery codes or turn it off" %}</summary>
+                <form method="post" class="mt-2" novalidate>
+                  {% csrf_token %}
+                  {% include "partials/_form.html" with form=code_form %}
+                  <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-outline-primary" type="submit" formaction="{% url 'accounts:two_factor_recovery_codes' %}">{% translate "Make new recovery codes" %}</button>
+                    <button class="btn btn-sm btn-outline-danger" type="submit" formaction="{% url 'accounts:two_factor_off' %}">{% translate "Turn off two-step sign-in" %}</button>
+                  </div>
+                </form>
+              </details>
+            {% else %}
+              <p class="small text-body-secondary">{% translate "Ask for a code from your phone when you sign in, so a stolen password is not enough. Takes two minutes." %}</p>
+              <a class="btn btn-sm btn-primary" href="{% url 'accounts:two_factor_setup' %}">{% translate "Turn on two-step sign-in" %}</a>
+            {% endif %}
+          </section>
           <a class="btn btn-outline-primary" href="{% url 'accounts:password_change' %}">{% translate "Change password" %}</a>
           <a class="btn btn-outline-secondary" href="{% url 'notifications:preferences' %}">{% translate "Alert settings" %}</a>
         </div>

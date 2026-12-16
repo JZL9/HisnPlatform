@@ -1,0 +1,1 @@
+{% load i18n %}{% if change is None or change == 0 %}{% blocktranslate %}Your HISN week: score {{ score }}{% endblocktranslate %}{% elif change > 0 %}{% blocktranslate %}Your HISN week: score {{ score }}, up {{ change }}{% endblocktranslate %}{% else %}{% blocktranslate %}Your HISN week: score {{ score }}, down {{ drop }}{% endblocktranslate %}{% endif %}

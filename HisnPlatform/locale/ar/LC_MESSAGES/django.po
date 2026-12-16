@@ -8162,3 +8162,346 @@ msgstr "للتنقل"
 
 msgid "to open"
 msgstr "للفتح"
+
+#, python-format
+msgid "%(done)s of %(total)s done"
+msgstr "أُنجز %(done)s من %(total)s"
+
+msgid "A code from your phone, so a stolen password is not enough."
+msgstr "رمز من جوالك، حتى لا تكفي كلمة المرور المسروقة وحدها."
+
+#, python-format
+msgid "Add %(domain)s"
+msgstr "أضف %(domain)s"
+
+msgid ""
+"Ask for a code from your phone when you sign in, so a stolen password is not"
+" enough. Takes two minutes."
+msgstr ""
+"اطلب رمزًا من جوالك عند تسجيل الدخول، حتى لا تكفي كلمة المرور المسروقة "
+"وحدها. يستغرق دقيقتين."
+
+msgid ""
+"Add one DNS record at your domain provider. HISN only reads public records."
+msgstr "أضف سجل DNS واحدًا لدى مزوّد النطاق. حصن يقرأ السجلات العامة فقط."
+
+msgid ""
+"After this, signing in needs your password and a code from your phone, so a "
+"stolen password is not enough."
+msgstr ""
+"بعد ذلك يحتاج تسجيل الدخول إلى كلمة المرور ورمز من جوالك، فلا تكفي كلمة "
+"المرور المسروقة وحدها."
+
+msgid "Back to alert settings"
+msgstr "العودة إلى إعدادات التنبيهات"
+
+msgid "Cannot scan? Type this key into the app instead:"
+msgstr "لا يمكنك المسح؟ اكتب هذا المفتاح في التطبيق بدلًا من ذلك:"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Copy all"
+msgstr "نسخ الكل"
+
+msgid "Create your workspace"
+msgstr "أنشئ مساحة العمل"
+
+msgid "Demo accounts are shared, so two-step sign-in stays off here."
+msgstr "حسابات العرض مشتركة، لذلك يبقى التحقق بخطوتين متوقفًا هنا."
+
+msgid "Demo workspaces never send it."
+msgstr "مساحات العرض لا ترسله أبدًا."
+
+msgid ""
+"Enter one of the recovery codes you saved when you turned on two-step sign-"
+"in. Each code works once."
+msgstr ""
+"أدخل أحد رموز الاسترداد التي حفظتها عند تشغيل التحقق بخطوتين. كل رمز يعمل "
+"مرة واحدة."
+
+msgid "Enter the code the app shows"
+msgstr "أدخل الرمز الذي يعرضه التطبيق"
+
+msgid ""
+"Finish the getting-started steps first; your next actions appear here after "
+"the first check."
+msgstr "أكمل خطوات البدء أولًا؛ تظهر خطواتك التالية هنا بعد أول فحص."
+
+msgid "Get HISN watching your business"
+msgstr "اجعل حصن يراقب منشأتك"
+
+msgid ""
+"Google Authenticator, Microsoft Authenticator or any app that supports time-"
+"based codes."
+msgstr ""
+"Google Authenticator أو Microsoft Authenticator أو أي تطبيق يدعم الرموز "
+"المؤقتة."
+
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "مرحبًا %(name)s،"
+
+#, python-format
+msgid "Here is the week at %(org)s."
+msgstr "هذا ملخص الأسبوع في %(org)s."
+
+msgid "Hide this list"
+msgstr "إخفاء هذه القائمة"
+
+msgid "If this was not you, reset your password now and contact us:"
+msgstr "إن لم تكن أنت، فأعد تعيين كلمة المرور الآن وتواصل معنا:"
+
+msgid ""
+"If you lose your phone, each code lets you sign in once. They are shown only"
+" now: print them or keep them in a password manager."
+msgstr ""
+"إن فقدت جوالك، فكل رمز يتيح لك الدخول مرة واحدة. تظهر الآن فقط: اطبعها أو "
+"احفظها في مدير كلمات المرور."
+
+msgid "Install an authenticator app"
+msgstr "ثبّت تطبيق مصادقة"
+
+msgid ""
+"It starts by itself once the domain is verified and takes about a minute."
+msgstr "يبدأ تلقائيًا بعد التحقق من النطاق ويستغرق نحو دقيقة."
+
+msgid "Lost your phone?"
+msgstr "فقدت جوالك؟"
+
+msgid "Make new recovery codes"
+msgstr "إنشاء رموز استرداد جديدة"
+
+msgid "Make new recovery codes or turn it off"
+msgstr "إنشاء رموز استرداد جديدة أو إيقافه"
+
+msgid "Not now"
+msgstr "ليس الآن"
+
+msgid ""
+"Nothing is open. Keep the daily checks on and HISN will tell you if that "
+"changes."
+msgstr ""
+"لا توجد مشكلات مفتوحة. أبقِ الفحوص اليومية مفعّلة وسيخبرك حصن إن تغيّر ذلك."
+
+msgid ""
+"Nothing to summarize yet. The first email goes out on the Sunday after your "
+"first domain check."
+msgstr ""
+"لا يوجد ما يُلخَّص بعد. تصل أول رسالة يوم الأحد الذي يلي أول فحص لنطاقك."
+
+msgid "Off"
+msgstr "متوقف"
+
+msgid "On"
+msgstr "مفعّل"
+
+msgid "Open HISN:"
+msgstr "افتح حصن:"
+
+msgid ""
+"Open the link we emailed you. It keeps alerts and password resets reaching "
+"you."
+msgstr ""
+"افتح الرابط الذي أرسلناه إلى بريدك، ليصلك التنبيه ورابط استعادة كلمة المرور."
+
+msgid "Open your authenticator app and enter the code it shows for HISN."
+msgstr "افتح تطبيق المصادقة وأدخل الرمز الذي يعرضه لحصن."
+
+msgid ""
+"Owners and analysts get this email every Sunday morning. This is what it "
+"would say today."
+msgstr ""
+"تصل هذه الرسالة إلى الملّاك والمحللين صباح كل أحد. هذا ما ستقوله اليوم."
+
+msgid "Prove you own the domain"
+msgstr "أثبت ملكيتك للنطاق"
+
+msgid "QR code for your authenticator app"
+msgstr "رمز QR لتطبيق المصادقة"
+
+msgid "Scan this code with the app"
+msgstr "امسح هذا الرمز بالتطبيق"
+
+#, python-format
+msgid "Security score: %(score)s out of 100, down from %(before)s last week."
+msgstr "درجة الأمان: %(score)s من 100، بعد أن كانت %(before)s الأسبوع الماضي."
+
+#, python-format
+msgid "Security score: %(score)s out of 100, the same as last week."
+msgstr "درجة الأمان: %(score)s من 100، كما كانت الأسبوع الماضي."
+
+#, python-format
+msgid "Security score: %(score)s out of 100, up from %(before)s last week."
+msgstr "درجة الأمان: %(score)s من 100، ارتفاعًا من %(before)s الأسبوع الماضي."
+
+#, python-format
+msgid "Security score: %(score)s out of 100."
+msgstr "درجة الأمان: %(score)s من 100."
+
+msgid "See this week's summary"
+msgstr "عرض ملخص هذا الأسبوع"
+
+msgid "See your first security check"
+msgstr "اطّلع على أول فحص أمني"
+
+msgid "Sign in again to continue."
+msgstr "سجّل الدخول مرة أخرى للمتابعة."
+
+msgid "Sign in as someone else"
+msgstr "الدخول بحساب آخر"
+
+msgid ""
+"Sunday morning: your score, what was fixed and the next three things to do."
+msgstr "صباح الأحد: درجتك، وما أُصلح، وأهم ثلاث خطوات تالية."
+
+msgid "That code did not work. Nothing was changed."
+msgstr "لم ينجح هذا الرمز. لم يتغيّر شيء."
+
+msgid ""
+"The 6-digit code from your authenticator app, or one of your recovery codes."
+msgstr "الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد."
+
+msgid "The 6-digit code your authenticator app shows for HISN."
+msgstr "الرمز المكوّن من 6 أرقام الذي يعرضه تطبيق المصادقة لحصن."
+
+msgid "The domain your email and website use, such as yourcompany.sa."
+msgstr "النطاق الذي يستخدمه بريدك وموقعك، مثل yourcompany.sa."
+
+msgid ""
+"The getting-started list is hidden. Everything on it is still in the menu."
+msgstr "أُخفيت قائمة البدء. كل ما فيها ما زال في القائمة الجانبية."
+
+msgid "Turn off two-step sign-in"
+msgstr "إيقاف التحقق بخطوتين"
+
+msgid "Turn on two-step sign-in"
+msgstr "تشغيل التحقق بخطوتين"
+
+msgid "Two-step sign-in"
+msgstr "التحقق بخطوتين"
+
+msgid "Two-step sign-in is not available on this server yet."
+msgstr "التحقق بخطوتين غير متاح على هذا الخادم بعد."
+
+msgid "Two-step sign-in is off. Your password alone now signs you in."
+msgstr "أُوقف التحقق بخطوتين. كلمة المرور وحدها تكفي الآن للدخول."
+
+msgid "Two-step sign-in is on for your HISN account"
+msgstr "التحقق بخطوتين مفعّل لحسابك في حصن"
+
+msgid "Two-step sign-in is on."
+msgstr "التحقق بخطوتين مفعّل."
+
+msgid ""
+"Two-step sign-in was just turned off for your HISN account. Your password "
+"alone now signs you in."
+msgstr ""
+"أُوقف التحقق بخطوتين للتو في حسابك على حصن. كلمة المرور وحدها تكفي الآن "
+"للدخول."
+
+msgid ""
+"Two-step sign-in was just turned on for your HISN account. Signing in now "
+"needs your password and a code from your authenticator app."
+msgstr ""
+"فُعّل التحقق بخطوتين للتو في حسابك على حصن. يحتاج الدخول الآن إلى كلمة "
+"المرور ورمز من تطبيق المصادقة."
+
+msgid "Two-step sign-in was turned off for your HISN account"
+msgstr "أُوقف التحقق بخطوتين في حسابك على حصن"
+
+msgid "Weekly summary"
+msgstr "الملخص الأسبوعي"
+
+msgid "Whoever looks after your email or website can fix issues with you."
+msgstr "من يتولى بريدك أو موقعك يستطيع إصلاح المشكلات معك."
+
+msgid "Worth doing next:"
+msgstr "الأجدر بالعمل تاليًا:"
+
+msgid ""
+"You get this email every Sunday. To stop it, turn off the weekly summary in "
+"your alert settings:"
+msgstr ""
+"تصلك هذه الرسالة كل أحد. لإيقافها، أطفئ الملخص الأسبوعي من إعدادات "
+"التنبيهات:"
+
+#, python-format
+msgid ""
+"You used a recovery code. %(left)s are left; make new ones in Settings if "
+"you are running low."
+msgstr ""
+"استخدمت رمز استرداد. بقي %(left)s؛ أنشئ رموزًا جديدة من الإعدادات إن قاربت "
+"على النفاد."
+
+#, python-format
+msgid "Your HISN week: score %(score)s"
+msgstr "أسبوعك في حصن: الدرجة %(score)s"
+
+#, python-format
+msgid "Your HISN week: score %(score)s, down %(drop)s"
+msgstr "أسبوعك في حصن: الدرجة %(score)s، بانخفاض %(drop)s"
+
+#, python-format
+msgid "Your HISN week: score %(score)s, up %(change)s"
+msgstr "أسبوعك في حصن: الدرجة %(score)s، بارتفاع %(change)s"
+
+msgid "Your old codes no longer work."
+msgstr "رموزك القديمة لم تعد تعمل."
+
+msgid "done"
+msgstr "منجز"
+
+msgid "weekly summary email"
+msgstr "رسالة الملخص الأسبوعي"
+
+#, python-format
+msgid "%(n)s of them is urgent."
+msgid_plural "%(n)s of them are urgent."
+msgstr[0] "لا شيء منها عاجل."
+msgstr[1] "واحدة منها عاجلة."
+msgstr[2] "اثنتان منها عاجلتان."
+msgstr[3] "%(n)s منها عاجلة."
+msgstr[4] "%(n)s منها عاجلة."
+msgstr[5] "%(n)s منها عاجلة."
+
+#, python-format
+msgid "Fixed this week: %(n)s issue."
+msgid_plural "Fixed this week: %(n)s issues."
+msgstr[0] "أُصلح هذا الأسبوع: لا شيء."
+msgstr[1] "أُصلح هذا الأسبوع: مشكلة واحدة."
+msgstr[2] "أُصلح هذا الأسبوع: مشكلتان."
+msgstr[3] "أُصلح هذا الأسبوع: %(n)s مشكلات."
+msgstr[4] "أُصلح هذا الأسبوع: %(n)s مشكلة."
+msgstr[5] "أُصلح هذا الأسبوع: %(n)s مشكلة."
+
+#, python-format
+msgid "New this week: %(n)s issue."
+msgid_plural "New this week: %(n)s issues."
+msgstr[0] "جديد هذا الأسبوع: لا شيء."
+msgstr[1] "جديد هذا الأسبوع: مشكلة واحدة."
+msgstr[2] "جديد هذا الأسبوع: مشكلتان."
+msgstr[3] "جديد هذا الأسبوع: %(n)s مشكلات."
+msgstr[4] "جديد هذا الأسبوع: %(n)s مشكلة."
+msgstr[5] "جديد هذا الأسبوع: %(n)s مشكلة."
+
+#, python-format
+msgid "Still open: %(n)s issue."
+msgid_plural "Still open: %(n)s issues."
+msgstr[0] "ما زال مفتوحًا: لا شيء."
+msgstr[1] "ما زال مفتوحًا: مشكلة واحدة."
+msgstr[2] "ما زال مفتوحًا: مشكلتان."
+msgstr[3] "ما زال مفتوحًا: %(n)s مشكلات."
+msgstr[4] "ما زال مفتوحًا: %(n)s مشكلة."
+msgstr[5] "ما زال مفتوحًا: %(n)s مشكلة."
+
+#, python-format
+msgid "Signing in needs a code from your phone. %(n)s recovery code is left."
+msgid_plural ""
+"Signing in needs a code from your phone. %(n)s recovery codes are left."
+msgstr[0] "يحتاج الدخول إلى رمز من جوالك. لم يبقَ أي رمز استرداد."
+msgstr[1] "يحتاج الدخول إلى رمز من جوالك. بقي رمز استرداد واحد."
+msgstr[2] "يحتاج الدخول إلى رمز من جوالك. بقي رمزا استرداد."
+msgstr[3] "يحتاج الدخول إلى رمز من جوالك. بقيت %(n)s رموز استرداد."
+msgstr[4] "يحتاج الدخول إلى رمز من جوالك. بقي %(n)s رمز استرداد."
+msgstr[5] "يحتاج الدخول إلى رمز من جوالك. بقي %(n)s رمز استرداد."

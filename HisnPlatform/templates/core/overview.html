@@ -10,6 +10,33 @@
   </div>
 
   <div class="dash">
+    {% if setup %}
+      <section class="glass pane setup-pane span-12" aria-labelledby="setupTitle" data-setup-checklist>
+        <div class="setup-head">
+          <div>
+            <h2 class="pane-title mb-1" id="setupTitle">{% translate "Get HISN watching your business" %}</h2>
+            <p class="small text-muted-hisn mb-0" id="setupCount">{% blocktranslate with done=setup.done total=setup.total %}{{ done }} of {{ total }} done{% endblocktranslate %}</p>
+          </div>
+          <progress class="setup-progress" value="{{ setup.done }}" max="{{ setup.total }}" aria-labelledby="setupCount"></progress>
+        </div>
+        <ol class="setup-steps">
+          {% for step in setup.steps %}
+            <li class="{% if step.done %}is-done{% elif step.current %}is-current{% endif %}" data-step="{{ step.key }}"{% if step.current %} aria-current="step"{% endif %}>
+              <span class="setup-mark" aria-hidden="true">{% if step.done %}{% include "partials/_icon.html" with name="check" %}{% else %}{{ forloop.counter }}{% endif %}</span>
+              <div class="setup-text">
+                {% if step.done or not step.url %}
+                  <span class="setup-title">{{ step.text }}</span><span class="visually-hidden"> ({% translate "done" %})</span>
+                {% else %}
+                  <a class="setup-title" href="{{ step.url }}">{{ step.text }}</a>
+                  {% if step.current and step.hint %}<p class="small text-muted-hisn mb-0">{{ step.hint }}</p>{% endif %}
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+        <form method="post" action="{% url 'core:hide_setup' %}" class="setup-hide">{% csrf_token %}<button class="btn btn-link btn-sm p-0" type="submit">{% translate "Hide this list" %}</button></form>
+      </section>
+    {% endif %}
     {# The one bold element: the score. #}
     <section class="glass pane score-pane span-5" aria-labelledby="scoreTitle" data-workspace-score>
       <h2 class="pane-title" id="scoreTitle">{% translate "Security score" %}</h2>
@@ -39,7 +66,7 @@
           {% endfor %}
         </ol>
       {% else %}
-        <p class="text-muted-hisn mb-0">{% translate "Nothing needs your attention right now." %}</p>
+        <p class="text-muted-hisn mb-0">{% if setup %}{% translate "Finish the getting-started steps first; your next actions appear here after the first check." %}{% else %}{% translate "Nothing needs your attention right now." %}{% endif %}</p>
       {% endif %}
     </section>
 

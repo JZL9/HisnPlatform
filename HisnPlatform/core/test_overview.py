@@ -32,7 +32,9 @@ class OverviewTests(TestCase):
         use_workspace(self.client, owner, organization)
         response = self.client.get(reverse("core:overview"))
         self.assertIsNone(response.context["score"])
-        self.assertEqual([a["kind"] for a in response.context["next_actions"]], ["domain"])
+        # A new owner sees "add your domain" in the getting-started list, not twice.
+        self.assertEqual(response.context["next_actions"], [])
+        self.assertTrue(response.context["setup"]["steps"][2]["current"])
 
     def test_at_most_three_actions_most_severe_first(self):
         organization, owner = make_workspace("Acme")

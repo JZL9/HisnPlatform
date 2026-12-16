@@ -67,6 +67,8 @@ class NotificationPreference(models.Model):
     telegram_code = models.CharField(max_length=8, blank=True)
     telegram_code_expires_at = models.DateTimeField(null=True, blank=True)
     telegram_verified_at = models.DateTimeField(null=True, blank=True)
+    weekly_summary = models.BooleanField(_("weekly summary email"), default=True)
+    weekly_summary_sent_at = models.DateTimeField(null=True, blank=True)
 
     @property
     def telegram_ready(self):

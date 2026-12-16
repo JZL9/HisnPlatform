@@ -1,0 +1,19 @@
+{% load i18n %}{% blocktranslate %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate with org=organization.name %}Here is the week at {{ org }}.{% endblocktranslate %}
+
+{% if change is None %}{% blocktranslate %}Security score: {{ score }} out of 100.{% endblocktranslate %}{% elif change > 0 %}{% blocktranslate %}Security score: {{ score }} out of 100, up from {{ before }} last week.{% endblocktranslate %}{% elif change < 0 %}{% blocktranslate %}Security score: {{ score }} out of 100, down from {{ before }} last week.{% endblocktranslate %}{% else %}{% blocktranslate %}Security score: {{ score }} out of 100, the same as last week.{% endblocktranslate %}{% endif %}
+{% blocktranslate count n=fixed %}Fixed this week: {{ n }} issue.{% plural %}Fixed this week: {{ n }} issues.{% endblocktranslate %}
+{% blocktranslate count n=new %}New this week: {{ n }} issue.{% plural %}New this week: {{ n }} issues.{% endblocktranslate %}
+{% blocktranslate count n=open %}Still open: {{ n }} issue.{% plural %}Still open: {{ n }} issues.{% endblocktranslate %}{% if urgent %} {% blocktranslate count n=urgent %}{{ n }} of them is urgent.{% plural %}{{ n }} of them are urgent.{% endblocktranslate %}{% endif %}
+{% if next %}
+{% translate "Worth doing next:" %}
+{% for item in next %}{{ forloop.counter }}. {{ item.title }} ({{ item.severity }})
+   {{ site_url }}{{ item.path }}
+{% endfor %}{% else %}
+{% translate "Nothing is open. Keep the daily checks on and HISN will tell you if that changes." %}
+{% endif %}
+{% translate "Open HISN:" %} {{ app_url }}
+
+{% translate "You get this email every Sunday. To stop it, turn off the weekly summary in your alert settings:" %}
+{{ settings_url }}
