@@ -20,7 +20,8 @@ SYSTEM_PROMPT = (
     "Input: JSON with the report language, optional business context and a list of observations "
     "from a passive scan of their website and email domain, each with an id. "
     "Reply in {language} as JSON with keys: summary (3 sentences at most), risks (at most 5, "
-    "ranked by business impact, each with title, why_it_matters, fix_steps as 1 to 4 short strings "
+    "ranked by business impact, each with title, problem (what the check found), why_it_matters, "
+    "fix_steps as 1 to 4 short strings "
     "tailored to any software named in the observations, and observation_ids), and quick_wins "
     "(at most 3, each with text and observation_ids). "
     "Every risk and quick win must cite the ids of the observations it is based on. "
@@ -33,6 +34,7 @@ REPORT_SCHEMA = {
     "summary": {"type": "string", "max_length": 700},
     "risks": {"type": "list", "max_items": 5, "items": {"type": "object", "fields": {
         "title": {"type": "string", "max_length": 160},
+        "problem": {"type": "string", "required": False, "max_length": 400},
         "why_it_matters": {"type": "string", "max_length": 500},
         "fix_steps": {"type": "list", "max_items": 4, "items": {"type": "string", "max_length": 300}},
         "observation_ids": _IDS,
@@ -89,6 +91,10 @@ def build_payload(run, language):
     }
 
 
+def _problem_for(control):
+    return translation.gettext("The %(control)s check found a configuration issue.") % {"control": control.title}
+
+
 def fallback(payload):
     """The built-in report: catalog text for the worst failing controls, in the active language."""
     failing = [item for item in payload["observations"] if item["result"] == "fail"]
@@ -97,6 +103,7 @@ def fallback(payload):
         control = control_for(item["control"])
         risks.append({
             "title": str(control.title),
+            "problem": _problem_for(control),
             "why_it_matters": str(control.impact),
             "fix_steps": [str(control.remediation)],
             "observation_ids": [item["id"]],
@@ -146,7 +153,7 @@ def generate(run, organization, user, language):
 def get_or_build(run, organization, user, language):
     from .models import ScanReport
 
-    language = "ar" if language.startswith("ar") else "en"
+    language = _report_language(language)
     report = ScanReport.objects.filter(run=run, language=language).first()
     if report:
         return report
@@ -161,3 +168,32 @@ def get_or_build(run, organization, user, language):
             defaults={"organization": organization, "data": data, "source": source, "fallback_reason": ""},
         )
     return report
+
+
+def _report_language(language):
+    return "ar" if language.startswith("ar") else "en"
+
+
+def finding_explanation(finding, language):
+    """Reuse a report risk only when it refers solely to this finding's current evidence."""
+    from .models import ScanReport
+
+    observation = finding.latest_observation
+    if (finding.source != finding.Source.CHECK or finding.description_override or finding.remediation_override
+            or observation is None or observation.result != "fail"):
+        return None
+
+    if observation.run_id:
+        report = ScanReport.objects.filter(
+            run_id=observation.run_id, organization_id=finding.organization_id,
+            language=_report_language(language),
+        ).first()
+        for risk in report.data.get("risks", []) if report and report.is_ai else []:
+            if risk["observation_ids"] == [observation.pk] and risk["why_it_matters"] and risk["fix_steps"]:
+                return {**risk, "problem": risk.get("problem") or risk["title"], "by_ai": True}
+
+    return {
+        "problem": REASONS.get(observation.reason) or _problem_for(finding.control_info),
+        "why_it_matters": finding.impact,
+        "fix_steps": [finding.remediation],
+    }

@@ -10,6 +10,8 @@ from core.models import AIBudget
 from core.testing import make_domain, make_user, make_workspace, use_workspace
 from domains import report
 from domains.models import CheckRun, Observation, ScanReport
+from findings.models import Finding
+from organizations.models import Membership, Role
 
 
 def _response(content):
@@ -106,6 +108,45 @@ class ScanReportTests(TestCase):
         with mock.patch("core.ai_gateway.requests.post") as post:
             self.client.get(self.url)
         post.assert_not_called()
+
+    def test_saved_report_and_finding_show_the_same_three_part_explanation(self):
+        ai_response = self._good()
+        ai_response["risks"][0]["problem"] = "DMARC is missing."
+        observation = self.run.observations.get(pk=self.ids[0])
+        finding = Finding.objects.create(
+            organization=self.organization, domain=self.domain, asset=self.domain.name,
+            control=observation.control, fingerprint="test-dmarc", latest_observation=observation,
+        )
+        with mock.patch("core.ai_gateway.requests.post", return_value=_response(ai_response)) as post:
+            report_response = self.client.get(self.url)
+            finding_response = self.client.get(reverse("findings:detail", args=[finding.pk]))
+        self.assertEqual(post.call_count, 1)
+        for response in (report_response, finding_response):
+            for text in ("What is the problem?", "DMARC is missing.", "What can go wrong?",
+                         "Criminals can send invoices.", "How to solve it", "Publish DMARC"):
+                self.assertContains(response, text)
+
+        finding.description_override = "Analyst's assessment"
+        finding.save(update_fields=["description_override"])
+        edited_response = self.client.get(reverse("findings:detail", args=[finding.pk]))
+        self.assertContains(edited_response, "Analyst&#x27;s assessment")
+        self.assertNotContains(edited_response, "DMARC is missing.")
+
+    @override_settings(DEEPSEEK_ENABLED=False)
+    def test_viewer_can_read_report_without_seeing_raw_evidence(self):
+        viewer = make_user("viewer-acme")
+        Membership.objects.create(organization=self.organization, user=viewer, role=Role.VIEWER)
+        use_workspace(self.client, viewer, self.organization)
+        domain_url = reverse("domains:detail", args=[self.domain.pk])
+        history_url = reverse("domains:run_detail", args=[self.domain.pk, self.run.pk])
+        domain_response = self.client.get(domain_url)
+        self.assertContains(domain_response, "data-scan-report")
+        self.assertNotContains(domain_response, "Show technical results")
+        self.assertNotContains(domain_response, "PHPSESSID")
+        report_response = self.client.get(self.url, {"evidence": "page"})
+        self.assertContains(report_response, f'href="{history_url}#obs-{self.ids[0]}"')
+        self.assertContains(report_response, "What is the problem?")
+        self.assertNotContains(self.client.get(history_url), "PHPSESSID")
 
     def test_uncited_ai_answer_falls_back_to_built_in_text(self):
         bad = self._good()

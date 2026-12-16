@@ -1,0 +1,15 @@
+{% load i18n %}
+<dl class="mb-2">
+  <dt>{% translate "What is the problem?" %}</dt>
+  <dd><bdi>{% firstof explanation.problem explanation.title %}</bdi></dd>
+  <dt>{% translate "What can go wrong?" %}</dt>
+  <dd><bdi>{{ explanation.why_it_matters }}</bdi></dd>
+  {% if explanation.fix_steps %}
+    <dt>{% translate "How to solve it" %}</dt>
+    <dd>
+      <ol class="mb-0">
+        {% for step in explanation.fix_steps %}<li><bdi>{{ step }}</bdi></li>{% endfor %}
+      </ol>
+    </dd>
+  {% endif %}
+</dl>

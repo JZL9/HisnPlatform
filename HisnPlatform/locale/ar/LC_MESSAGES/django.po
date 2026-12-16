@@ -7231,3 +7231,19 @@ msgid ""
 msgstr ""
 "اطلب من مزوّد الـDNS إضافة سجل CAA مثل 0 issue \"letsencrypt.org\" لكل جهة "
 "إصدار شهادات تستخدمها."
+
+msgid "What is the problem?"
+msgstr "وش المشكلة؟"
+
+msgid "What can go wrong?"
+msgstr "وش الآثار السلبية؟"
+
+msgid "How to solve it"
+msgstr "طريقة الحل"
+
+msgid "Show technical results"
+msgstr "عرض النتائج التقنية"
+
+#, python-format
+msgid "The %(control)s check found a configuration issue."
+msgstr "أظهر فحص «%(control)s» مشكلة في الإعدادات."

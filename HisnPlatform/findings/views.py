@@ -9,12 +9,14 @@ from django.db.models import Case, IntegerField, Q, Value, When
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from core.jobs import enqueue
 from domains.controls import REASONS, SEVERITIES, SEVERITY_LABELS
+from domains.report import finding_explanation
 from domains.services import CheckRefused, request_check
 from organizations.tenancy import audit, owner_required, worker_required, workspace_required
 
@@ -111,15 +113,9 @@ def detail(request, pk):
         "note_form": NoteForm() if can_work else None,
         "exception_form": RiskExceptionForm() if membership.is_owner else None,
         "active_exception": finding.active_exception,
-        "ai_available": _ai_available(request),
+        "explanation": finding_explanation(finding, get_language() or "ar"),
     }
     return render(request, "findings/detail.html", context)
-
-
-def _ai_available(request):
-    from core.ai import ai_status
-
-    return ai_status(request.organization, request.membership)
 
 
 @worker_required

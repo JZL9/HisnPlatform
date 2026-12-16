@@ -19,20 +19,17 @@
     </p>
     <p class="lead fs-6">{{ report.data.summary }}</p>
 
+    {% if evidence_in_history %}{% url 'domains:run_detail' domain.pk run.pk as evidence_url %}{% endif %}
     {% if risks %}
       <h3 class="h6 mt-3">{% translate "Top risks, most serious first" %}</h3>
       <ol class="list-group list-group-numbered mb-3">
         {% for risk in risks %}
           <li class="list-group-item d-flex gap-2" data-risk>
             <div class="flex-grow-1">
-              <p class="fw-semibold mb-1">{{ risk.title }}</p>
-              <p class="mb-2 small">{{ risk.why_it_matters }}</p>
-              {% if risk.fix_steps %}
-                <p class="small fw-semibold mb-1">{% translate "How to fix" %}</p>
-                <ul class="small mb-2">{% for step in risk.fix_steps %}<li>{{ step }}</li>{% endfor %}</ul>
-              {% endif %}
+              {% if risk.problem %}<p class="fw-semibold mb-2">{{ risk.title }}</p>{% endif %}
+              {% include "domains/_explanation.html" with explanation=risk only %}
               <p class="small mb-0 text-body-secondary">{% translate "Evidence:" %}
-                {% for oid, control in risk.evidence %}<a href="#obs-{{ oid }}" data-evidence="{{ oid }}">{{ control|control_title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+                {% for oid, control in risk.evidence %}<a href="{{ evidence_url }}#obs-{{ oid }}" data-evidence="{{ oid }}">{{ control|control_title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
               </p>
             </div>
           </li>
@@ -45,7 +42,7 @@
       <ul class="small mb-0">
         {% for win in quick_wins %}
           <li data-quick-win>{{ win.text }}
-            <span class="text-body-secondary">({% for oid, control in win.evidence %}<a href="#obs-{{ oid }}">{{ control|control_title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %})</span>
+            <span class="text-body-secondary">({% for oid, control in win.evidence %}<a href="{{ evidence_url }}#obs-{{ oid }}">{{ control|control_title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %})</span>
           </li>
         {% endfor %}
       </ul>

@@ -113,6 +113,7 @@ def detail(request, pk):
         "latest": latest,
         "active": active,
         "observations": observations,
+        "show_technical": _can_see_technical(request, latest),
         "summary": summary,
         "controls": CONTROLS,
         "reasons": REASONS,
@@ -122,6 +123,10 @@ def detail(request, pk):
         "uptime": _uptime(domain),
     }
     return render(request, "domains/detail.html", context)
+
+
+def _can_see_technical(request, run):
+    return request.membership.can_work or (run is not None and run.requested_by_id == request.user.pk)
 
 
 def _uptime(domain):
@@ -273,7 +278,7 @@ def run_detail(request, pk, run_pk):
     return render(request, "domains/run_detail.html", {
         "domain": domain, "run": run, "observations": observations, "controls": CONTROLS,
         "reasons": REASONS, "summary": scoring.compute(observations),
-        "hide_evidence": request.membership.role == "viewer",
+        "hide_evidence": not _can_see_technical(request, run),
     })
 
 
@@ -291,7 +296,7 @@ def run_report(request, pk, run_pk):
             for win in report.data.get("quick_wins", [])]
     return render(request, "domains/_report.html", {
         "report": report, "run": run, "domain": domain, "risks": risks, "quick_wins": wins,
-        "evidence_on_page": request.GET.get("evidence") == "page",
+        "evidence_in_history": request.GET.get("evidence") == "page" and not _can_see_technical(request, run),
     })
 
 
