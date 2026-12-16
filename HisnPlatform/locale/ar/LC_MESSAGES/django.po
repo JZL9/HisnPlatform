@@ -6995,3 +6995,41 @@ msgstr[2] "عنوانان مكشوفان"
 msgstr[3] "%(count)s عناوين مكشوفة"
 msgstr[4] "%(count)s عنوانًا مكشوفًا"
 msgstr[5] "%(count)s عنوان مكشوف"
+
+#, python-format
+msgid "%(amount)s SAR"
+msgstr "%(amount)s ريال"
+
+msgid "Answer consultation tickets, send fixed quotes and reply to ratings."
+msgstr "رد على تذاكر الاستشارة وأرسل عروض أسعار ثابتة ورد على التقييمات."
+
+msgid "Enter as consultant"
+msgstr "الدخول كمستشار"
+
+msgid "Fixed price (SAR)"
+msgstr "السعر الثابت (ريال)"
+
+#, python-format
+msgid "Fixed quote: %(amount)s SAR"
+msgstr "عرض سعر ثابت: %(amount)s ريال"
+
+msgid ""
+"In a real workspace you would accept this quote and pay through Moyasar "
+"here. The demo never charges anything."
+msgstr ""
+"في مساحة عمل حقيقية تقبل هذا العرض وتدفع عبر ميسر من هنا. العرض التجريبي لا "
+"يحصّل أي مبلغ."
+
+#, python-format
+msgid "Paid amount: %(amount)s SAR"
+msgstr "المبلغ المدفوع: %(amount)s ريال"
+
+msgid "Partial refund (SAR)"
+msgstr "استرداد جزئي (ريال)"
+
+#, python-format
+msgid "Refund requested: %(amount)s SAR"
+msgstr "استرداد مطلوب: %(amount)s ريال"
+
+msgid "You are in the demo as a consultant. Everything here is sample data."
+msgstr "أنت في العرض التجريبي كمستشار. كل ما هنا بيانات تجريبية."

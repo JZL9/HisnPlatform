@@ -21,3 +21,21 @@ class DemoExtrasTests(TestCase):
         self.assertFalse(names & own)
         self.assertEqual(Breach.objects.count(), 1)
         self.assertEqual(Detection.objects.count(), 4)
+
+
+class DemoConsultantTests(TestCase):
+    @override_settings(DEMO_MODE_ENABLED=True, HISN_FLAGS_ON=["marketplace"])
+    def test_consultant_can_enter_the_demo_without_a_workspace(self):
+        from django.urls import reverse
+
+        from core.demo_extras import seed_consultant
+
+        seed_consultant()
+        response = self.client.post(reverse("core:demo_login"), {"role": "consultant"})
+        self.assertRedirects(response, reverse("consultants:home"), fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse("consultants:home")).status_code, 200)
+
+    def test_sar_filter(self):
+        from core.templatetags.hisn import sar
+
+        self.assertEqual([sar(50000), sar(1), sar(123456789), sar(None)], ["500.00", "0.01", "1,234,567.89", ""])

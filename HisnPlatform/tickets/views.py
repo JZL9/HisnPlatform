@@ -168,6 +168,7 @@ def detail(request, pk):
         "action_forms": [(name, form if name == action else form_class(), label)
                          for name, (form_class, label) in forms.items()],
         "can_pay": company_writer and ticket.status == Ticket.Status.QUOTED and not ticket.organization.is_demo,
+        "demo_payment": company_writer and ticket.status == Ticket.Status.QUOTED and ticket.organization.is_demo,
         "can_cancel": company_writer and ticket.status in (Ticket.Status.REQUESTED, Ticket.Status.QUOTED),
         "rating": rating, "reply": reply,
     }, status=400 if form is not None and form.errors else 200)

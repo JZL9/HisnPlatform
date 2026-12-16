@@ -33,3 +33,32 @@ def seed_extras(organization, owner):
         mail.finish_consent(connection, owner, {})
         mail.change_mode(connection, owner, Mode.QUARANTINE, True)
         mail.poll(connection)
+
+
+DEMO_CONSULTANT = "demo-consultant"
+
+
+def seed_consultant(password=None):
+    """A verified sample consultant so the marketplace can be tried from both sides."""
+    from django.contrib.auth import get_user_model
+
+    from accounts.models import AccountType
+    from consultants.models import ConsultantProfile
+
+    user, _created = get_user_model().objects.update_or_create(
+        username=DEMO_CONSULTANT,
+        defaults={"email": "consultant@demo.example", "first_name": "Demo", "last_name": "Consultant",
+                  "is_active": True, "email_verified_at": timezone.now(), "account_type": AccountType.CONSULTANT},
+    )
+    if password:
+        user.set_password(password)
+    else:
+        user.set_unusable_password()
+    user.save()
+    ConsultantProfile.objects.update_or_create(user=user, defaults=dict(
+        display_name="Sample consultant (demo)", bio="Sample profile for the demo. Web and email security reviews "
+        "for small businesses.", bio_ar="ملف تجريبي للعرض. مراجعات أمن المواقع والبريد للشركات الصغيرة.",
+        specialties="Web security, Email security", languages="Arabic, English", years_experience=8,
+        availability="Sunday to Thursday", status=ConsultantProfile.Status.VERIFIED,
+    ))
+    return user

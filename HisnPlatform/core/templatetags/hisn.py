@@ -98,3 +98,13 @@ def observed_items(observed):
     if not isinstance(observed, dict):
         return []
     return [(key, value) for key, value in observed.items() if value not in (None, "", [], {})]
+
+
+@register.filter
+def sar(halalas):
+    """Whole halalas to a riyal amount with two decimals, e.g. 50000 -> 500.00."""
+    try:
+        value = int(halalas)
+    except (TypeError, ValueError):
+        return ""
+    return f"{value // 100:,}.{value % 100:02d}"

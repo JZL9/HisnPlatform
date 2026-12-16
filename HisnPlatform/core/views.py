@@ -19,7 +19,8 @@ from domains.models import CheckRun
 from findings.models import Finding, FindingEvent
 from organizations.tenancy import SESSION_KEY, workspace_required
 
-DEMO_USERS = {"owner": "demo-owner", "analyst": "demo-analyst", "viewer": "demo-viewer"}
+DEMO_USERS = {"owner": "demo-owner", "analyst": "demo-analyst", "viewer": "demo-viewer",
+              "consultant": "demo-consultant"}
 
 
 def _pricing_context():
@@ -79,6 +80,10 @@ def demo_login(request):
     if user is None:
         messages.error(request, _("The demo data has not been loaded on this server."))
         return redirect("core:demo")
+    if user.account_type == "consultant":  # consultants have no workspace
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.info(request, _("You are in the demo as a consultant. Everything here is sample data."))
+        return redirect("consultants:home")
     membership = user.memberships.filter(organization__is_demo=True).select_related("organization").order_by("organization__created_at").first()
     if membership is None:
         messages.error(request, _("The demo data has not been loaded on this server."))

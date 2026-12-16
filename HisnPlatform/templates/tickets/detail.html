@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 {% block title %}{{ ticket.title }}{% endblock %}
 {% block app_content %}
   <p><a href="{% if user.is_consultant %}{% url 'consultants:consultant_tickets:index' %}{% else %}{% url 'tickets:index' %}{% endif %}">{% translate "Back to tickets" %}</a></p>
@@ -7,10 +7,11 @@
     <h1 class="h3 text-break">{{ ticket.title }}</h1>
     <p><span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span></p>
     {% if ticket.quote_halalas %}
-      <p>{% blocktranslate with amount=ticket.quote_halalas %}Fixed quote: {{ amount }} halalas (SAR){% endblocktranslate %}</p>
+      <p>{% blocktranslate with amount=ticket.quote_halalas|sar %}Fixed quote: {{ amount }} SAR{% endblocktranslate %}</p>
+      {% if demo_payment %}<p class="small text-body-secondary" data-demo-payment>{% translate "In a real workspace you would accept this quote and pay through Moyasar here. The demo never charges anything." %}</p>{% endif %}
     {% endif %}
     {% if ticket.refund %}
-      <p>{{ ticket.refund.get_status_display }} · {% blocktranslate with amount=ticket.refund.amount_halalas %}{{ amount }} halalas (SAR){% endblocktranslate %}</p>
+      <p>{{ ticket.refund.get_status_display }} · {% blocktranslate with amount=ticket.refund.amount_halalas|sar %}{{ amount }} SAR{% endblocktranslate %}</p>
     {% endif %}
     {% if ticket.dispute_reason %}<p class="text-break">{{ ticket.dispute_reason|linebreaksbr }}</p>{% endif %}
     {% if ticket.stuck_reason %}

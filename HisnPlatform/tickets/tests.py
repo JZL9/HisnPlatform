@@ -60,7 +60,7 @@ class TicketTests(TestCase):
         self.enterContext(patch("billing.moyasar._request", side_effect=AssertionError("Unexpected Moyasar request")))
 
     def quote(self, ticket, amount=20_000):
-        self.act(ticket, self.consultant, "accept", quote_halalas=amount)
+        self.act(ticket, self.consultant, "accept", quote_sar=f"{amount / 100:.2f}")
         self.assertEqual(ticket.status, Ticket.Status.QUOTED)
 
     def checkout(self, ticket):
@@ -193,8 +193,8 @@ class TicketTests(TestCase):
 
     def test_tk1_provider_verification_is_required_and_idempotent(self):
         ticket = self.open_ticket()
-        for amount in (0, 10_000_001):
-            self.act(ticket, self.consultant, "accept", 400, quote_halalas=amount)
+        for amount in ("0", "100000.01", "12.345"):
+            self.act(ticket, self.consultant, "accept", 400, quote_sar=amount)
         self.quote(ticket)
         self.act(ticket, self.consultant, "resolve", 409)
         self.act(ticket, self.viewer, "pay", 403)
@@ -289,8 +289,8 @@ class TicketTests(TestCase):
         self.assertEqual(self.client.post(reverse("staff:claim", args=["customer_service", ticket.support_item_id])).status_code, 302)
         fields = {"action": "resolve", "outcome": "partial_refund", "reason": "Agreed adjustment"}
         with patch("tickets.refund_adapter.refund_payment") as adapter:
-            self.assertEqual(self.client.post(url, {**fields, "amount_halalas": 200_000}).status_code, 400)
-            self.assertEqual(self.client.post(url, {**fields, "amount_halalas": 150_000}).status_code, 302)
+            self.assertEqual(self.client.post(url, {**fields, "amount_sar": "2000"}).status_code, 400)
+            self.assertEqual(self.client.post(url, {**fields, "amount_sar": "1500.00"}).status_code, 302)
             adapter.assert_not_called()
             self.assertEqual(Refund.objects.get(ticket=ticket).status, Refund.Status.PENDING)
             self.assertEqual(self.client.post(url, {"action": "approve"}).status_code, 403)

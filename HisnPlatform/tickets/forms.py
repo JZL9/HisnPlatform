@@ -1,10 +1,12 @@
+from decimal import Decimal
+
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from consultants.forms import BootstrapFormMixin
 from findings.models import Finding
 
-from .models import Rating, RatingReply, Ticket, TicketMessage
+from .models import MAX_QUOTE_HALALAS, MIN_QUOTE_HALALAS, Rating, RatingReply, Ticket, TicketMessage
 from .resolutions import OUTCOMES
 
 
@@ -31,14 +33,23 @@ class MessageForm(BootstrapFormMixin, forms.ModelForm):
         widgets = {"body": forms.Textarea(attrs={"rows": 4})}
 
 
-class QuoteForm(BootstrapFormMixin, forms.ModelForm):
-    class Meta:
-        model = Ticket
-        fields = ("quote_halalas",)
+def to_halalas(riyals):
+    return int((riyals * 100).to_integral_value())
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["quote_halalas"].required = True
+
+class QuoteForm(BootstrapFormMixin, forms.Form):
+    """Consultants type riyals; HISN stores whole halalas."""
+
+    quote_sar = forms.DecimalField(
+        label=_("Fixed price (SAR)"), max_digits=9, decimal_places=2,
+        min_value=Decimal(MIN_QUOTE_HALALAS) / 100, max_value=Decimal(MAX_QUOTE_HALALAS) / 100,
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        if cleaned.get("quote_sar") is not None:
+            cleaned["quote_halalas"] = to_halalas(cleaned["quote_sar"])
+        return cleaned
 
 
 class DisputeForm(BootstrapFormMixin, forms.Form):
@@ -61,7 +72,8 @@ class ReplyForm(BootstrapFormMixin, forms.ModelForm):
 
 class OutcomeForm(BootstrapFormMixin, forms.Form):
     outcome = forms.ChoiceField(label=_("Outcome"), choices=OUTCOMES)
-    amount_halalas = forms.IntegerField(label=_("Partial refund (halalas)"), min_value=1, required=False)
+    amount_sar = forms.DecimalField(label=_("Partial refund (SAR)"), max_digits=9, decimal_places=2,
+                                    min_value=Decimal("0.01"), required=False)
     reason = forms.CharField(label=_("Reason"), max_length=500, widget=forms.Textarea(attrs={"rows": 3}))
 
     def __init__(self, *args, quote_halalas, **kwargs):
@@ -70,7 +82,8 @@ class OutcomeForm(BootstrapFormMixin, forms.Form):
 
     def clean(self):
         cleaned = super().clean()
-        amount = cleaned.get("amount_halalas")
+        amount = to_halalas(cleaned["amount_sar"]) if cleaned.get("amount_sar") is not None else None
+        cleaned["amount_halalas"] = amount
         if cleaned.get("outcome") == "partial_refund" and (amount is None or amount >= self.quote_halalas):
-            self.add_error("amount_halalas", _("Enter an amount greater than zero and below the quote."))
+            self.add_error("amount_sar", _("Enter an amount greater than zero and below the quote."))
         return cleaned
