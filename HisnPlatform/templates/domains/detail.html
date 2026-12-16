@@ -82,6 +82,12 @@
       </p>
     </div></section>
 
+  <section class="mb-4" aria-labelledby="reportTitle" data-scan-report
+           hx-get="{% url 'domains:run_report' domain.pk latest.pk %}" hx-trigger="load" hx-swap="innerHTML">
+    <h2 class="h5" id="reportTitle">{% translate "Scan report" %}</h2>
+    <p class="text-body-secondary small" role="status">{% translate "Preparing the report…" %}</p>
+  </section>
+
     <div class="row g-4">
       <div class="col-xl-8">
         <h2 class="h5">{% translate "Latest results" %}</h2>

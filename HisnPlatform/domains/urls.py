@@ -16,6 +16,7 @@ urlpatterns = [
     path("<int:pk>/runs/", views.runs, name="runs"),
     path("<int:pk>/runs/<int:run_pk>/", views.run_detail, name="run_detail"),
     path("<int:pk>/runs/<int:run_pk>/status/", views.run_status, name="run_status"),
+    path("<int:pk>/runs/<int:run_pk>/report/", views.run_report, name="run_report"),
     path("<int:pk>/monitoring/", views.toggle_monitoring, name="toggle_monitoring"),
     path("<int:pk>/sample/", views.set_fixture, name="set_fixture"),
     path("<int:pk>/import/", views.import_view, name="import"),

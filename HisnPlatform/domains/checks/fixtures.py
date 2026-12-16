@@ -18,7 +18,17 @@ def _base(today):
         failed("web.tls_expiry", "high", expires_on=soon.isoformat(), days_left=12),
         failed("web.hsts", "low", max_age=0, header_present=False),
         passed("web.headers", **{"x-content-type-options": True, "frame-protection": True,
-                                  "referrer-policy": True, "content-security-policy": False}),
+                                  "referrer-policy": True, "content-security-policy": False,
+                                  "permissions-policy": False}),
+        failed("web.cookies", "medium", cookies=[{"name": "PHPSESSID", "secure": True, "httponly": False,
+                                                    "samesite": ""}]),
+        failed("web.tech_banner", "medium", banners={"server": "Apache/2.4.58", "x-powered-by": "PHP/7.4.33"},
+               outdated=["php"]),
+        passed("web.mixed_content", insecure_references=0),
+        passed("web.exposure", exposed=[], checked=6),
+        passed("web.tls_versions", legacy_accepted=[]),
+        failed("web.security_txt", "low", present=False),
+        failed("email.mta_sts", "low", record=None),
         unknown("domain.expiry", "registry_unsupported"),
     ]
 

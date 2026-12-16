@@ -5027,3 +5027,560 @@ msgstr "البحث في النطاقات"
 
 msgid "Try another word or clear the filters."
 msgstr "جرّب كلمة أخرى أو امسح عوامل التصفية."
+
+msgid "AI"
+msgstr "الذكاء الاصطناعي"
+
+msgid "AI (saved)"
+msgstr "الذكاء الاصطناعي (محفوظ)"
+
+msgid ""
+"AI explanations are turned off for this workspace, so this report uses "
+"HISN's own text."
+msgstr ""
+"شروحات الذكاء الاصطناعي متوقفة في مساحة العمل هذه، لذلك يستخدم هذا التقرير "
+"نصوص حصن."
+
+msgid ""
+"Allow only TLS 1.2 and TLS 1.3 in your web server, load balancer or CDN "
+"settings."
+msgstr ""
+"اسمح فقط بـ TLS 1.2 وTLS 1.3 في إعدادات خادم الويب أو موازن الأحمال أو شبكة "
+"توصيل المحتوى."
+
+msgid ""
+"Announced versions tell attackers exactly which known weaknesses to try; "
+"outdated versions may no longer receive security fixes."
+msgstr ""
+"الإصدارات المعلنة تخبر المهاجمين بالثغرات المعروفة التي يمكنهم تجربتها، "
+"والإصدارات القديمة قد لا تتلقى إصلاحات أمنية بعد الآن."
+
+msgid "Built-in text"
+msgstr "نص مدمج"
+
+msgid ""
+"Change every http:// link to scripts, styles, frames and images on your "
+"pages to https://, or use relative links."
+msgstr ""
+"غيّر كل رابط http:// للنصوص البرمجية والأنماط والإطارات والصور في صفحاتك إلى"
+" https://، أو استخدم روابط نسبية."
+
+msgid "Cookie security flags"
+msgstr "خصائص أمان ملفات تعريف الارتباط"
+
+msgid ""
+"Cookies without these flags can be sent over plain HTTP or read by injected "
+"scripts, which helps attackers take over sessions."
+msgstr ""
+"ملفات تعريف الارتباط بدون هذه الخصائص قد تُرسل عبر HTTP غير المشفّر أو "
+"تقرؤها نصوص برمجية مدسوسة، مما يساعد المهاجمين على الاستيلاء على الجلسات."
+
+msgid "Demo workspace: no AI is called, so this report uses HISN's own text."
+msgstr ""
+"مساحة عرض تجريبي: لا يُستدعى الذكاء الاصطناعي، لذلك يستخدم هذا التقرير نصوص "
+"حصن."
+
+msgid "Evidence:"
+msgstr "الدليل:"
+
+msgid ""
+"Exposed configuration, source code or backup files can reveal passwords and "
+"keys, giving attackers direct access."
+msgstr ""
+"ملفات الإعدادات أو الشيفرة المصدرية أو النسخ الاحتياطية المكشوفة قد تكشف "
+"كلمات المرور والمفاتيح، فتمنح المهاجمين وصولًا مباشرًا."
+
+msgid "How to fix"
+msgstr "طريقة الإصلاح"
+
+msgid "MTA-STS for incoming mail"
+msgstr "MTA-STS للبريد الوارد"
+
+msgid "Mixed content on the home page"
+msgstr "محتوى مختلط في الصفحة الرئيسية"
+
+msgid ""
+"No failing checks were found in this scan. Keep monitoring turned on to "
+"catch changes."
+msgstr ""
+"لم يُعثر على فحوصات فاشلة في هذا الفحص. أبقِ المراقبة مفعّلة لاكتشاف أي "
+"تغييرات."
+
+msgid "Old TLS versions disabled"
+msgstr "تعطيل إصدارات TLS القديمة"
+
+msgid ""
+"Our checker cannot offer these old versions, so this could not be tested."
+msgstr ""
+"أداة الفحص لدينا لا تدعم هذه الإصدارات القديمة، لذلك تعذّر اختبار ذلك."
+
+#, python-format
+msgid "Ownership verified. The first full scan of %(name)s has started."
+msgstr "تم التحقق من الملكية. بدأ الفحص الكامل الأول لـ %(name)s."
+
+msgid ""
+"Parts loaded over plain HTTP can be changed by anyone on the network, and "
+"browsers may block them or show a warning."
+msgstr ""
+"الأجزاء المحمّلة عبر HTTP غير المشفّر يمكن لأي شخص على الشبكة تغييرها، وقد "
+"تحظرها المتصفحات أو تعرض تحذيرًا."
+
+msgid "Preparing the report…"
+msgstr "جارٍ إعداد التقرير…"
+
+msgid ""
+"Publish /.well-known/security.txt with Contact: and Expires: lines, as "
+"described in RFC 9116."
+msgstr ""
+"انشر الملف /.well-known/security.txt متضمنًا سطري Contact: وExpires: كما في "
+"المعيار RFC 9116."
+
+msgid ""
+"Publish a policy file at https://mta-sts.<domain>/.well-known/mta-sts.txt "
+"and a TXT record v=STSv1; id=<date> at _mta-sts.<domain>."
+msgstr ""
+"انشر ملف السياسة على https://mta-sts.<domain>/.well-known/mta-sts.txt وسجل "
+"TXT بالقيمة v=STSv1; id=<date> في _mta-sts.<domain>."
+
+msgid "Quick wins"
+msgstr "إصلاحات سريعة"
+
+msgid ""
+"Remove these files from the public web folder or block them in your web "
+"server, then change any password or key they contained."
+msgstr ""
+"احذف هذه الملفات من مجلد الويب العام أو احظرها في خادم الويب، ثم غيّر أي "
+"كلمة مرور أو مفتاح كانت تحتويه."
+
+msgid ""
+"Requests a short fixed list of well-known sensitive files (such as /.env and"
+" /.git/HEAD) once each and checks their content. It does not crawl or guess "
+"other paths."
+msgstr ""
+"يطلب قائمة قصيرة ثابتة من الملفات الحساسة المعروفة (مثل /.env و/.git/HEAD) "
+"مرة واحدة لكل منها ويتحقق من محتواها. لا يزحف ولا يخمّن مسارات أخرى."
+
+msgid "Scan report"
+msgstr "تقرير الفحص"
+
+msgid "Security contact published (security.txt)"
+msgstr "نشر جهة الاتصال الأمنية (security.txt)"
+
+msgid "Sensitive files exposed"
+msgstr "ملفات حساسة مكشوفة"
+
+msgid ""
+"Set Secure and SameSite=Lax (or Strict) on every cookie, and HttpOnly on "
+"session and login cookies, in your web framework or server."
+msgstr ""
+"فعّل Secure وSameSite=Lax (أو Strict) على كل ملفات تعريف الارتباط، وHttpOnly"
+" على ملفات الجلسة وتسجيل الدخول، في إطار عمل موقعك أو الخادم."
+
+msgid ""
+"Shows the Secure, HttpOnly and SameSite flags on cookies the home page sets."
+" Cookie values are never stored."
+msgstr ""
+"يعرض خصائص Secure وHttpOnly وSameSite لملفات تعريف الارتباط التي تضبطها "
+"الصفحة الرئيسية. لا تُحفظ قيمها أبدًا."
+
+msgid ""
+"Shows the server and software names and versions the site announces in its "
+"headers or page. It cannot see software that is not announced."
+msgstr ""
+"يعرض أسماء الخادم والبرمجيات وإصداراتها التي يعلنها الموقع في ترويساته أو "
+"صفحته. لا يمكنه رؤية برمجيات غير معلنة."
+
+msgid ""
+"Shows whether /.well-known/security.txt is published with a contact and is "
+"not expired."
+msgstr ""
+"يعرض ما إذا كان الملف /.well-known/security.txt منشورًا بجهة اتصال وغير "
+"منتهي الصلاحية."
+
+msgid ""
+"Shows whether an MTA-STS record is published at _mta-sts.<domain>. The "
+"policy file itself is not fetched."
+msgstr ""
+"يعرض ما إذا كان سجل MTA-STS منشورًا في _mta-sts.<domain>. لا يُجلب ملف "
+"السياسة نفسه."
+
+msgid ""
+"Shows whether the HTTPS home page loads scripts, styles, frames or images "
+"over plain HTTP. Only the home page is read."
+msgstr ""
+"يعرض ما إذا كانت الصفحة الرئيسية عبر HTTPS تحمّل نصوصًا برمجية أو أنماطًا أو"
+" إطارات أو صورًا عبر HTTP غير المشفّر. تُقرأ الصفحة الرئيسية فقط."
+
+msgid ""
+"Shows whether the server still completes a connection using TLS 1.0 or 1.1."
+msgstr "يعرض ما إذا كان الخادم لا يزال يقبل الاتصال عبر TLS 1.0 أو 1.1."
+
+msgid "Software version banners"
+msgstr "إعلان إصدارات البرمجيات"
+
+msgid ""
+"TLS 1.0 and 1.1 have known weaknesses and are no longer accepted by modern "
+"browsers or compliance standards."
+msgstr ""
+"في TLS 1.0 و1.1 ثغرات معروفة، ولم تعد المتصفحات الحديثة ولا معايير الامتثال "
+"تقبلهما."
+
+msgid "The AI budget is used up, so this report uses HISN's own text."
+msgstr "نفدت ميزانية الذكاء الاصطناعي، لذلك يستخدم هذا التقرير نصوص حصن."
+
+msgid "The AI was not available, so this report uses HISN's own text."
+msgstr "لم يكن الذكاء الاصطناعي متاحًا، لذلك يستخدم هذا التقرير نصوص حصن."
+
+msgid "The domain has no mail servers, so this does not apply."
+msgstr "لا توجد خوادم بريد للنطاق، لذلك لا ينطبق هذا."
+
+msgid "The home page did not return an HTML page."
+msgstr "لم تُرجع الصفحة الرئيسية صفحة HTML."
+
+msgid "The home page set no cookies."
+msgstr "لم تضبط الصفحة الرئيسية أي ملفات تعريف ارتباط."
+
+msgid "The report appears when this check finishes."
+msgstr "يظهر التقرير عند انتهاء هذا الفحص."
+
+msgid "Top risks, most serious first"
+msgstr "أهم المخاطر، الأخطر أولًا"
+
+msgid ""
+"Update the announced software to a supported version, then hide version "
+"numbers in the Server and X-Powered-By headers and the generator tag."
+msgstr ""
+"حدّث البرمجيات المعلنة إلى إصدار مدعوم، ثم أخفِ أرقام الإصدارات في ترويستي "
+"Server وX-Powered-By ووسم generator."
+
+msgid ""
+"Without MTA-STS, mail sent to you can be downgraded to an unencrypted "
+"connection by an attacker on the network."
+msgstr ""
+"بدون MTA-STS يمكن لمهاجم على الشبكة أن يجبر البريد المرسل إليك على اتصال غير"
+" مشفّر."
+
+msgid ""
+"Without a published contact, people who find a weakness in your site may not"
+" know how to tell you."
+msgstr "بدون جهة اتصال منشورة، قد لا يعرف من يكتشف ثغرة في موقعك كيف يبلغك."
+
+msgid "Written by AI, check before acting"
+msgstr "كتبه الذكاء الاصطناعي، تحقّق قبل التنفيذ"
+
+#, python-format
+msgid ""
+"This scan found %(count)s issue to fix. The most serious is rated "
+"%(severity)s."
+msgid_plural ""
+"This scan found %(count)s issues to fix. The most serious is rated "
+"%(severity)s."
+msgstr[0] ""
+"لم يجد هذا الفحص أي مشكلات (%(count)s). أخطرها بتصنيف %(severity)s."
+msgstr[1] ""
+"وجد هذا الفحص مشكلة واحدة (%(count)s) تحتاج إلى إصلاح. تصنيفها %(severity)s."
+msgstr[2] ""
+"وجد هذا الفحص مشكلتين (%(count)s) تحتاجان إلى إصلاح. أخطرهما بتصنيف "
+"%(severity)s."
+msgstr[3] ""
+"وجد هذا الفحص %(count)s مشكلات تحتاج إلى إصلاح. أخطرها بتصنيف %(severity)s."
+msgstr[4] ""
+"وجد هذا الفحص %(count)s مشكلة تحتاج إلى إصلاح. أخطرها بتصنيف %(severity)s."
+msgstr[5] ""
+"وجد هذا الفحص %(count)s مشكلة تحتاج إلى إصلاح. أخطرها بتصنيف %(severity)s."
+
+#, python-format
+msgid ""
+"%(reason)s\n"
+"\n"
+"View the ticket: %(url)s"
+msgstr ""
+"%(reason)s\n"
+"\n"
+"اعرض التذكرة: %(url)s"
+
+#, python-format
+msgid ""
+"%(status)s\n"
+"\n"
+"%(reason)s"
+msgstr ""
+"%(status)s\n"
+"\n"
+"%(reason)s"
+
+msgid "Accept"
+msgstr "قبول"
+
+msgid "Apply filters"
+msgstr "تطبيق عوامل التصفية"
+
+msgid "Approve"
+msgstr "اعتماد"
+
+msgid "Arabic bio"
+msgstr "النبذة بالعربية"
+
+msgid "Availability"
+msgstr "التوفر"
+
+msgid "Average rating"
+msgstr "متوسط التقييم"
+
+msgid "Awaiting workspace confirmation"
+msgstr "بانتظار تأكيد مساحة العمل"
+
+msgid "Back to directory"
+msgstr "العودة إلى الدليل"
+
+msgid "Back to queue item"
+msgstr "العودة إلى عنصر القائمة"
+
+msgid "Back to tickets"
+msgstr "العودة إلى التذاكر"
+
+msgid "Bio"
+msgstr "النبذة"
+
+msgid "Certifications"
+msgstr "الشهادات"
+
+msgid "Choose how to save your profile."
+msgstr "اختر طريقة حفظ ملفك الشخصي."
+
+msgid "Confirm and close"
+msgstr "تأكيد وإغلاق"
+
+msgid "Consultant application"
+msgstr "طلب الانضمام كمستشار"
+
+msgid "Consultant directory"
+msgstr "دليل المستشارين"
+
+msgid "Consultant profile"
+msgstr "ملف المستشار"
+
+msgid "Consultation tickets"
+msgstr "تذاكر الاستشارة"
+
+msgid "Conversation"
+msgstr "المحادثة"
+
+msgid "Customer service is reviewing this ticket."
+msgstr "تراجع خدمة العملاء هذه التذكرة."
+
+msgid "Decision"
+msgstr "القرار"
+
+msgid "Decline"
+msgstr "رفض"
+
+msgid "Declined"
+msgstr "مرفوضة"
+
+msgid "Describe your request"
+msgstr "صف طلبك"
+
+msgid "Display name"
+msgstr "الاسم الظاهر"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Experience"
+msgstr "الخبرة"
+
+msgid "Find a consultant"
+msgstr "ابحث عن مستشار"
+
+msgid "HISN consultant profile decision"
+msgstr "قرار حصن بشأن ملف المستشار"
+
+msgid "HISN customer service is reviewing a ticket"
+msgstr "تراجع خدمة عملاء حصن إحدى التذاكر"
+
+msgid ""
+"HISN is reviewing your profile. Your application is hidden from the "
+"directory during review."
+msgstr "يراجع حصن ملفك الشخصي. يبقى طلبك مخفيًا من الدليل أثناء المراجعة."
+
+msgid "In review"
+msgstr "قيد المراجعة"
+
+msgid ""
+"Include the issuer, credential ID, verification link and expiry where "
+"available."
+msgstr "أضف الجهة المانحة ورقم الشهادة ورابط التحقق وتاريخ الانتهاء إن وُجدت."
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Languages"
+msgstr "اللغات"
+
+msgid "Mark resolved"
+msgstr "تحديد كمحلولة"
+
+msgid "Marketplace"
+msgstr "سوق المستشارين"
+
+msgid "Message"
+msgstr "الرسالة"
+
+msgid "Minimum weighted rating"
+msgstr "أدنى تقييم موزون"
+
+msgid "My tickets"
+msgstr "تذاكري"
+
+msgid "No consultation tickets yet."
+msgstr "لا توجد تذاكر استشارة بعد."
+
+msgid "No verified consultants match your filters."
+msgstr "لا يوجد مستشارون معتمدون يطابقون عوامل التصفية."
+
+msgid "Open consultation ticket"
+msgstr "افتح تذكرة استشارة"
+
+msgid "Open directory in workspace"
+msgstr "افتح الدليل في مساحة العمل"
+
+msgid "Open ticket"
+msgstr "افتح تذكرة"
+
+msgid "Portfolio"
+msgstr "الأعمال السابقة"
+
+msgid "Portfolio link"
+msgstr "رابط الأعمال السابقة"
+
+msgid "Rating"
+msgstr "التقييم"
+
+msgid "Rating count"
+msgstr "عدد التقييمات"
+
+msgid "Record decision"
+msgstr "تسجيل القرار"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "Related finding"
+msgstr "الملاحظة المرتبطة"
+
+msgid "Reopen"
+msgstr "إعادة فتح"
+
+msgid "Requested"
+msgstr "مطلوبة"
+
+msgid "Review consultant profile"
+msgstr "مراجعة ملف المستشار"
+
+msgid "Save draft"
+msgstr "حفظ كمسودة"
+
+msgid "Saving changes hides your profile until HISN approves it again."
+msgstr "حفظ التغييرات يخفي ملفك حتى يعتمده حصن مرة أخرى."
+
+#, python-format
+msgid "Send a request to %(name)s."
+msgstr "أرسل طلبًا إلى %(name)s."
+
+msgid "Send message"
+msgstr "إرسال الرسالة"
+
+msgid "Send overdue marketplace tickets to the customer-service queue."
+msgstr "أرسل تذاكر السوق المتأخرة إلى قائمة خدمة العملاء."
+
+msgid "Send request"
+msgstr "إرسال الطلب"
+
+msgid "Separate languages with commas."
+msgstr "افصل بين اللغات بفواصل."
+
+msgid "Separate specialties with commas."
+msgstr "افصل بين التخصصات بفواصل."
+
+msgid "Sort by"
+msgstr "الترتيب حسب"
+
+msgid "Specialties"
+msgstr "التخصصات"
+
+msgid "Specialty"
+msgstr "التخصص"
+
+msgid "Stalled consultation"
+msgstr "استشارة متعثرة"
+
+msgid "Submit for verification"
+msgstr "إرسال للتحقق"
+
+msgid "The consultant reply deadline passed."
+msgstr "انتهت مهلة رد المستشار."
+
+msgid "The link is visible only to your workspace."
+msgstr "الرابط مرئي لمساحة عملك فقط."
+
+msgid "The workspace confirmation deadline passed."
+msgstr "انتهت مهلة تأكيد مساحة العمل."
+
+msgid "The workspace reply deadline passed."
+msgstr "انتهت مهلة رد مساحة العمل."
+
+msgid "This action is unavailable for the ticket."
+msgstr "هذا الإجراء غير متاح لهذه التذكرة."
+
+msgid "This application has already been reviewed."
+msgstr "تمت مراجعة هذا الطلب مسبقًا."
+
+msgid "Ticket"
+msgstr "التذكرة"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Verification reason"
+msgstr "سبب قرار التحقق"
+
+msgid "Verification status"
+msgstr "حالة التحقق"
+
+msgid "View portfolio"
+msgstr "عرض الأعمال السابقة"
+
+msgid "View profile"
+msgstr "عرض الملف"
+
+msgid "Visit website"
+msgstr "زيارة الموقع"
+
+msgid "Website or GitHub link"
+msgstr "رابط الموقع أو GitHub"
+
+msgid "With customer service"
+msgstr "لدى خدمة العملاء"
+
+msgid "Workspace tickets"
+msgstr "تذاكر مساحة العمل"
+
+msgid "Years of experience"
+msgstr "سنوات الخبرة"
+
+msgid "Your profile is already in review."
+msgstr "ملفك قيد المراجعة بالفعل."
+
+#, python-format
+msgid "Weighted rating %(score)s out of 5 from %(count)s review"
+msgid_plural "Weighted rating %(score)s out of 5 from %(count)s reviews"
+msgstr[0] "التقييم الموزون %(score)s من 5 من %(count)s تقييم"
+msgstr[1] "التقييم الموزون %(score)s من 5 من تقييم واحد (%(count)s)"
+msgstr[2] "التقييم الموزون %(score)s من 5 من تقييمين (%(count)s)"
+msgstr[3] "التقييم الموزون %(score)s من 5 من %(count)s تقييمات"
+msgstr[4] "التقييم الموزون %(score)s من 5 من %(count)s تقييمًا"
+msgstr[5] "التقييم الموزون %(score)s من 5 من %(count)s تقييم"

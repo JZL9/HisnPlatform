@@ -14,6 +14,11 @@
   {% if run.is_active %}{% include "domains/_run_status.html" %}{% endif %}
   {% if observations %}
     <div class="card mb-4"><div class="card-body">{% include "domains/_score.html" %}</div></div>
+  <section class="mb-4" aria-labelledby="reportTitle" data-scan-report
+           hx-get="{% url 'domains:run_report' domain.pk run.pk %}" hx-trigger="load" hx-swap="innerHTML">
+    <h2 class="h5" id="reportTitle">{% translate "Scan report" %}</h2>
+    <p class="text-body-secondary small" role="status">{% translate "Preparing the report…" %}</p>
+  </section>
     {% include "domains/_observations.html" %}
   {% elif not run.is_active %}
     <p>{% translate "This check produced no results." %}</p>

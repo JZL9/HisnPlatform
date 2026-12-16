@@ -13,6 +13,7 @@ from domains.forms import normalize_domain
 from domains.models import CheckRun, Domain, Observation
 from domains.runner import execute_run
 from domains.services import CheckRefused, request_check
+from domains.controls import SCORED_CONTROLS
 from findings import scoring
 from findings.models import Finding
 
@@ -86,16 +87,14 @@ class ScoringTests(SimpleTestCase):
         self.assertIsNone(summary["score"])
 
     def test_unknown_lowers_coverage_not_score(self):
-        controls = ["email.spf", "email.dmarc", "web.https", "web.redirect", "web.tls_trust", "web.tls_expiry",
-                    "web.hsts", "web.headers", "dns.dnssec"]
+        controls = [code for code in SCORED_CONTROLS if code != "email.dkim"]
         observations = [self._obs(code, "pass") for code in controls] + [self._obs("email.dkim", "unknown")]
         summary = scoring.compute(observations)
         self.assertEqual(summary["score"], 100)
-        self.assertEqual(summary["coverage"], 90)
+        self.assertEqual(summary["coverage"], round(100 - SCORED_CONTROLS["email.dkim"].weight * 100 / summary["total"]))
 
     def test_not_applicable_is_removed_from_the_denominator(self):
-        controls = ["email.spf", "email.dmarc", "web.https", "web.redirect", "web.tls_trust", "web.tls_expiry",
-                    "web.hsts", "web.headers", "dns.dnssec"]
+        controls = [code for code in SCORED_CONTROLS if code != "email.dkim"]
         observations = [self._obs(code, "pass") for code in controls] + [self._obs("email.dkim", "not_applicable")]
         self.assertEqual(scoring.compute(observations)["coverage"], 100)
 

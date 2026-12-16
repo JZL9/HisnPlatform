@@ -205,3 +205,32 @@ class Observation(models.Model):
         if self.pk:
             raise ValueError("Observations are immutable")
         super().save(*args, **kwargs)
+
+
+class ScanReport(models.Model):
+    """The plain-language report for one check run in one language (F1, SC2)."""
+
+    class Source(models.TextChoices):
+        LIVE = "live", _("AI")
+        CACHE = "cache", _("AI (saved)")
+        FALLBACK = "fallback", _("Built-in text")
+
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="scan_reports"
+    )
+    run = models.ForeignKey(CheckRun, on_delete=models.CASCADE, related_name="reports")
+    language = models.CharField(max_length=5)
+    data = models.JSONField(default=dict)
+    source = models.CharField(max_length=10, choices=Source.choices)
+    fallback_reason = models.CharField(max_length=40, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["run", "language"], name="unique_scan_report_language")]
+
+    def __str__(self):
+        return f"report {self.run_id} {self.language}"
+
+    @property
+    def is_ai(self):
+        return self.source != self.Source.FALLBACK

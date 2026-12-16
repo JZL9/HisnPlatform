@@ -88,6 +88,55 @@ CONTROLS = {
             _("Add X-Content-Type-Options: nosniff, a frame protection header, a Referrer-Policy and a Content-Security-Policy."),
         ),
         Control(
+            "web.cookies", "web", 3,
+            _("Cookie security flags"),
+            _("Shows the Secure, HttpOnly and SameSite flags on cookies the home page sets. Cookie values are never stored."),
+            _("Cookies without these flags can be sent over plain HTTP or read by injected scripts, which helps attackers take over sessions."),
+            _("Set Secure and SameSite=Lax (or Strict) on every cookie, and HttpOnly on session and login cookies, in your web framework or server."),
+        ),
+        Control(
+            "web.tech_banner", "web", 2,
+            _("Software version banners"),
+            _("Shows the server and software names and versions the site announces in its headers or page. It cannot see software that is not announced."),
+            _("Announced versions tell attackers exactly which known weaknesses to try; outdated versions may no longer receive security fixes."),
+            _("Update the announced software to a supported version, then hide version numbers in the Server and X-Powered-By headers and the generator tag."),
+        ),
+        Control(
+            "web.mixed_content", "web", 3,
+            _("Mixed content on the home page"),
+            _("Shows whether the HTTPS home page loads scripts, styles, frames or images over plain HTTP. Only the home page is read."),
+            _("Parts loaded over plain HTTP can be changed by anyone on the network, and browsers may block them or show a warning."),
+            _("Change every http:// link to scripts, styles, frames and images on your pages to https://, or use relative links."),
+        ),
+        Control(
+            "web.exposure", "web", 10,
+            _("Sensitive files exposed"),
+            _("Requests a short fixed list of well-known sensitive files (such as /.env and /.git/HEAD) once each and checks their content. It does not crawl or guess other paths."),
+            _("Exposed configuration, source code or backup files can reveal passwords and keys, giving attackers direct access."),
+            _("Remove these files from the public web folder or block them in your web server, then change any password or key they contained."),
+        ),
+        Control(
+            "web.tls_versions", "web", 5,
+            _("Old TLS versions disabled"),
+            _("Shows whether the server still completes a connection using TLS 1.0 or 1.1."),
+            _("TLS 1.0 and 1.1 have known weaknesses and are no longer accepted by modern browsers or compliance standards."),
+            _("Allow only TLS 1.2 and TLS 1.3 in your web server, load balancer or CDN settings."),
+        ),
+        Control(
+            "web.security_txt", "web", 0,
+            _("Security contact published (security.txt)"),
+            _("Shows whether /.well-known/security.txt is published with a contact and is not expired."),
+            _("Without a published contact, people who find a weakness in your site may not know how to tell you."),
+            _("Publish /.well-known/security.txt with Contact: and Expires: lines, as described in RFC 9116."),
+        ),
+        Control(
+            "email.mta_sts", "email", 2,
+            _("MTA-STS for incoming mail"),
+            _("Shows whether an MTA-STS record is published at _mta-sts.<domain>. The policy file itself is not fetched."),
+            _("Without MTA-STS, mail sent to you can be downgraded to an unencrypted connection by an attacker on the network."),
+            _("Publish a policy file at https://mta-sts.<domain>/.well-known/mta-sts.txt and a TXT record v=STSv1; id=<date> at _mta-sts.<domain>."),
+        ),
+        Control(
             "domain.expiry", "domain", 0,
             _("Domain registration expiry"),
             _("Shows the expiry date published by the registry when reliable data is available."),
@@ -155,6 +204,10 @@ REASONS = {
     "permission_or_plan": _("The provider did not return this setting. The token may lack permission or the plan may not include it."),
     "multiple_spf": _("More than one SPF record was found; receivers treat this as an error."),
     "provider_error": _("The provider returned an error."),
+    "client_unsupported": _("Our checker cannot offer these old versions, so this could not be tested."),
+    "no_cookies": _("The home page set no cookies."),
+    "not_html": _("The home page did not return an HTML page."),
+    "no_mail": _("The domain has no mail servers, so this does not apply."),
 }
 
 

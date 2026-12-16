@@ -1,0 +1,54 @@
+{% load i18n hisn %}
+<h2 class="h5" id="reportTitle">{% translate "Scan report" %}</h2>
+{% if not report %}
+  <p class="text-body-secondary small">{% translate "The report appears when this check finishes." %}</p>
+{% else %}
+  <div class="card scan-report" data-report-source="{{ report.source }}"><div class="card-body">
+    <p class="small mb-2">
+      {% if report.is_ai %}
+        <span class="badge text-bg-info">{% translate "Written by AI, check before acting" %}</span>
+      {% else %}
+        <span class="badge text-bg-light border">{% translate "Built-in text" %}</span>
+        <span class="text-body-secondary" data-fallback-reason="{{ report.fallback_reason }}">
+          {% if report.fallback_reason == "not_opted_in" %}{% translate "AI explanations are turned off for this workspace, so this report uses HISN's own text." %}
+          {% elif report.fallback_reason == "demo" %}{% translate "Demo workspace: no AI is called, so this report uses HISN's own text." %}
+          {% elif report.fallback_reason == "budget" %}{% translate "The AI budget is used up, so this report uses HISN's own text." %}
+          {% else %}{% translate "The AI was not available, so this report uses HISN's own text." %}{% endif %}
+        </span>
+      {% endif %}
+    </p>
+    <p class="lead fs-6">{{ report.data.summary }}</p>
+
+    {% if risks %}
+      <h3 class="h6 mt-3">{% translate "Top risks, most serious first" %}</h3>
+      <ol class="list-group list-group-numbered mb-3">
+        {% for risk in risks %}
+          <li class="list-group-item d-flex gap-2" data-risk>
+            <div class="flex-grow-1">
+              <p class="fw-semibold mb-1">{{ risk.title }}</p>
+              <p class="mb-2 small">{{ risk.why_it_matters }}</p>
+              {% if risk.fix_steps %}
+                <p class="small fw-semibold mb-1">{% translate "How to fix" %}</p>
+                <ul class="small mb-2">{% for step in risk.fix_steps %}<li>{{ step }}</li>{% endfor %}</ul>
+              {% endif %}
+              <p class="small mb-0 text-body-secondary">{% translate "Evidence:" %}
+                {% for oid, control in risk.evidence %}<a href="#obs-{{ oid }}" data-evidence="{{ oid }}">{{ control|control_title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}
+              </p>
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+    {% endif %}
+
+    {% if quick_wins %}
+      <h3 class="h6">{% translate "Quick wins" %}</h3>
+      <ul class="small mb-0">
+        {% for win in quick_wins %}
+          <li data-quick-win>{{ win.text }}
+            <span class="text-body-secondary">({% for oid, control in win.evidence %}<a href="#obs-{{ oid }}">{{ control|control_title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %})</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div></div>
+{% endif %}

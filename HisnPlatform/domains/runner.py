@@ -10,15 +10,18 @@ from .checks import unknown
 from .checks.dns_checks import check_dnssec, email_results
 from .checks.fixtures import fixture_results
 from .checks.registry import check_domain_expiry
+from .checks.surface_checks import surface_results
 from .checks.web_checks import web_results
 from .models import CheckRun, Observation
 
 logger = logging.getLogger(__name__)
 
 SECTIONS = {
-    "email": ("email.spf", "email.dmarc", "email.dkim"),
+    "email": ("email.spf", "email.dmarc", "email.dkim", "email.mta_sts"),
     "dnssec": ("dns.dnssec",),
-    "web": ("web.https", "web.redirect", "web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers"),
+    "web": ("web.https", "web.redirect", "web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers",
+            "web.cookies", "web.tech_banner", "web.mixed_content"),
+    "surface": ("web.exposure", "web.security_txt", "web.tls_versions"),
     "registry": ("domain.expiry",),
 }
 
@@ -28,6 +31,7 @@ def live_results(domain):
         "email": lambda: email_results(domain.name, domain.dkim_selector),
         "dnssec": lambda: [check_dnssec(domain.name)],
         "web": lambda: web_results(domain.name),
+        "surface": lambda: surface_results(domain.name),
         "registry": lambda: [check_domain_expiry(domain.name)],
     }
     results = []

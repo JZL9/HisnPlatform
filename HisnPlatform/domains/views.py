@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
@@ -15,6 +16,7 @@ from organizations.tenancy import audit, owner_required, worker_required, worksp
 from .controls import CONTROLS, REASONS, SEVERITY_LABELS
 from .forms import DomainForm, ImportFindingsForm
 from .models import CheckRun, Domain
+from .report import get_or_build
 from .services import CheckRefused, import_findings, request_check, stop_monitoring
 from .verification import VerificationError, has_verification_record
 
@@ -197,7 +199,16 @@ def verify(request, pk):
         domain.mark_verified()
         domain.save()
         audit(request.organization, request.user, "domain.verified", domain.name)
-        messages.success(request, _("Ownership verified. You can now scan %(name)s.") % {"name": domain.display_name})
+        try:
+            run, created = request_check(domain, request.user, trigger="verification")
+        except CheckRefused:
+            created = False
+        if created:
+            audit(request.organization, request.user, "check.requested", domain.name, run=run.pk)
+            messages.success(request, _("Ownership verified. The first full scan of %(name)s has started.")
+                             % {"name": domain.display_name})
+        else:
+            messages.success(request, _("Ownership verified. You can now scan %(name)s.") % {"name": domain.display_name})
     else:
         messages.warning(
             request,
@@ -263,6 +274,24 @@ def run_detail(request, pk, run_pk):
         "domain": domain, "run": run, "observations": observations, "controls": CONTROLS,
         "reasons": REASONS, "summary": scoring.compute(observations),
         "hide_evidence": request.membership.role == "viewer",
+    })
+
+
+@workspace_required()
+def run_report(request, pk, run_pk):
+    domain = _domain(request, pk)
+    run = get_object_or_404(CheckRun, pk=run_pk, domain=domain, organization=request.organization)
+    if run.is_active or not run.observations.exists():
+        return render(request, "domains/_report.html", {"report": None, "run": run, "domain": domain})
+    report = get_or_build(run, request.organization, request.user, get_language() or "ar")
+    titles = {o.pk: o.control for o in run.observations.all()}
+    risks = [{**risk, "evidence": [(oid, titles[oid]) for oid in risk["observation_ids"] if oid in titles]}
+             for risk in report.data.get("risks", [])]
+    wins = [{**win, "evidence": [(oid, titles[oid]) for oid in win["observation_ids"] if oid in titles]}
+            for win in report.data.get("quick_wins", [])]
+    return render(request, "domains/_report.html", {
+        "report": report, "run": run, "domain": domain, "risks": risks, "quick_wins": wins,
+        "evidence_on_page": request.GET.get("evidence") == "page",
     })
 
 

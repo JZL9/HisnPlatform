@@ -115,6 +115,18 @@ def check_mx(domain_name):
     return sorted(answer.exchange.to_text().rstrip(".") for answer in answers)[:5]
 
 
+def check_mta_sts(domain_name, mx):
+    if mx == []:
+        return not_applicable("email.mta_sts", "no_mail")
+    try:
+        records = [r for r in txt_records(f"_mta-sts.{domain_name}") if r.lower().startswith("v=stsv1")]
+    except DnsTemporary:
+        return unknown("email.mta_sts", "dns_temporary")
+    if not records:
+        return failed("email.mta_sts", "low", record=None)
+    return passed("email.mta_sts", record=records[0][:120])
+
+
 def email_results(domain_name, selector):
     mx = check_mx(domain_name)
     results = [check_spf(domain_name), check_dmarc(domain_name)]
@@ -122,6 +134,7 @@ def email_results(domain_name, selector):
     if mx == [] and dkim.result == "unknown" and dkim.reason == "no_selector":
         dkim = not_applicable("email.dkim", "no_selector")
     results.append(dkim)
+    results.append(check_mta_sts(domain_name, mx))
     for result in results:
         result.observed.setdefault("mx", mx)
     return results

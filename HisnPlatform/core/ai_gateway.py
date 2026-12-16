@@ -80,7 +80,8 @@ def validate(schema, data):
 
     Schema format: ``{"key": {"type": "string"|"list"|"integer"|"number"|"boolean",
     "required": bool, "max_length": int, "max_items": int, "enum": [...],
-    "items": {...}}}``. Unknown keys in ``data`` are dropped.
+    "items": {...}}}``, plus ``"object"`` with ``"fields": {<schema>}``.
+    Unknown keys in ``data`` are dropped.
     """
     if not isinstance(data, dict):
         raise SchemaError("not an object")
@@ -119,6 +120,8 @@ def _validate_value(key, rule, value):
         if not isinstance(value, bool):
             raise SchemaError(f"{key} not a boolean")
         return value
+    if kind == "object":
+        return validate(rule["fields"], value)
     raise SchemaError(f"unknown type for {key}")
 
 

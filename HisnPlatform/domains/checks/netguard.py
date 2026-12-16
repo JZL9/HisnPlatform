@@ -2,6 +2,7 @@ import http.client
 import ipaddress
 import socket
 import ssl
+import warnings
 
 import dns.exception
 import dns.resolver
@@ -88,11 +89,24 @@ def _verify_peer(sock, expected):
         raise UnsafeTarget("peer_changed")
 
 
+MAX_BODY_BYTES = 256 * 1024
+
+
 def fetch_root(hostname, scheme):
+    return fetch(hostname, scheme, "/")
+
+
+def fetch(hostname, scheme, path="/", max_body=0, addresses=None):
+    """GET one path on a verified host, pinned to its public addresses.
+
+    Never follows redirects. Reads at most ``max_body`` bytes of the body.
+    """
+    if not path.startswith("/") or "\r" in path or "\n" in path or " " in path:
+        raise UnsafeTarget("path")
     port = 443 if scheme == "https" else 80
     if port not in ALLOWED_PORTS:
         raise UnsafeTarget("port")
-    addresses = resolve_public_addresses(hostname)
+    addresses = addresses or resolve_public_addresses(hostname)
     last_error = None
     for address in addresses[:2]:
         if scheme == "https":
@@ -102,28 +116,40 @@ def fetch_root(hostname, scheme):
         else:
             connection = _PinnedHTTPConnection(hostname, address, port)
         try:
-            connection.request("GET", "/", headers={
+            connection.request("GET", path, headers={
                 "Host": hostname,
                 "User-Agent": USER_AGENT,
-                "Accept": "text/html",
+                "Accept": "text/html,text/plain;q=0.9,*/*;q=0.1",
+                "Accept-Encoding": "identity",
                 "Connection": "close",
             })
-            response = connection.getresponse()
-            headers = {}
-            size = 0
-            for key, value in response.getheaders():
-                size += len(key) + len(value)
-                if size > MAX_HEADER_BYTES:
-                    break
-                headers[key.lower()] = value[:500]
+            # Read the certificate now: http.client drops the socket once a
+            # "Connection: close" response starts.
             certificate = None
             tls_version = None
             if scheme == "https" and connection.sock is not None:
                 certificate = connection.sock.getpeercert()
                 tls_version = connection.sock.version()
+            response = connection.getresponse()
+            headers = {}
+            cookies = []
+            size = 0
+            for key, value in response.getheaders():
+                size += len(key) + len(value)
+                if size > MAX_HEADER_BYTES:
+                    break
+                lower = key.lower()
+                if lower == "set-cookie" and len(cookies) < 20:
+                    cookies.append(value[:500])
+                headers[lower] = value[:500]
+            body = b""
+            if max_body:
+                body = response.read(min(max_body, MAX_BODY_BYTES))
             return {
                 "status": response.status,
                 "headers": headers,
+                "cookies": cookies,
+                "body": body,
                 "certificate": certificate,
                 "tls_version": tls_version,
                 "address": address,
@@ -137,3 +163,50 @@ def fetch_root(hostname, scheme):
         finally:
             connection.close()
     raise TargetUnavailable("connect") from last_error
+
+
+LEGACY_TLS = (("TLSv1", "TLSv1"), ("TLSv1_1", "TLSv1.1"))
+
+
+def legacy_tls_accepted(hostname, addresses=None):
+    """Return the legacy TLS versions (1.0, 1.1) the server completes a handshake with.
+
+    Returns ``None`` when this machine's TLS library cannot offer those versions,
+    so the result is unknown rather than a false pass.
+    """
+    addresses = addresses or resolve_public_addresses(hostname)
+    accepted = []
+    tested = False
+    for attribute, label in LEGACY_TLS:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            version = getattr(ssl.TLSVersion, attribute)
+        try:
+            context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            context.check_hostname = False
+            context.verify_mode = ssl.CERT_NONE
+            context.set_ciphers("DEFAULT:@SECLEVEL=0")
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", DeprecationWarning)
+                context.minimum_version = version
+                context.maximum_version = version
+        except (ValueError, ssl.SSLError):
+            continue
+        raw = None
+        try:
+            raw = socket.create_connection((addresses[0], 443), CONNECT_TIMEOUT)
+            _verify_peer(raw, addresses[0])
+            with context.wrap_socket(raw, server_hostname=hostname) as wrapped:
+                tested = True
+                if wrapped.version() == label:
+                    accepted.append(label)
+        except ssl.SSLError as error:
+            # Raised before anything is sent when this machine cannot offer the version.
+            if "NO_PROTOCOLS_AVAILABLE" not in str(error).upper():
+                tested = True
+        except OSError:
+            tested = True
+        finally:
+            if raw is not None:
+                raw.close()
+    return accepted if tested else None

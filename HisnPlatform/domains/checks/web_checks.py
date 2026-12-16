@@ -3,9 +3,13 @@ from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
 from . import failed, passed, unknown
-from .netguard import TargetUnavailable, UnsafeTarget, fetch_root
+from .netguard import TargetUnavailable, UnsafeTarget, fetch, fetch_root
+from .surface_checks import cookie_result, mixed_content_result, tech_result
 
-HEADER_CHECKS = ("x-content-type-options", "frame-protection", "referrer-policy", "content-security-policy")
+HEADER_CHECKS = ("x-content-type-options", "frame-protection", "referrer-policy", "content-security-policy",
+                 "permissions-policy")
+ROOT_BODY_BYTES = 256 * 1024
+PAGE_CONTROLS = ("web.cookies", "web.tech_banner", "web.mixed_content")
 
 
 def certificate_expiry(certificate):
@@ -28,9 +32,10 @@ def web_results(hostname, now=None):
     results = []
     https = None
     try:
-        https = fetch_root(hostname, "https")
+        https = fetch(hostname, "https", "/", max_body=ROOT_BODY_BYTES)
     except UnsafeTarget:
-        for control in ("web.https", "web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers", "web.redirect"):
+        for control in ("web.https", "web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers", "web.redirect",
+                        *PAGE_CONTROLS):
             results.append(unknown(control, "unsafe_target"))
         return results
     except ssl.SSLCertVerificationError as error:
@@ -39,9 +44,10 @@ def web_results(hostname, now=None):
         results.append(unknown("web.tls_expiry", "no_tls"))
         results.append(unknown("web.hsts", "no_tls"))
         results.append(unknown("web.headers", "no_tls"))
+        results.extend(unknown(control, "no_tls") for control in PAGE_CONTROLS)
     except TargetUnavailable as error:
         results.append(failed("web.https", "high", "unreachable", reachable=False, stage=str(error)))
-        for control in ("web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers"):
+        for control in ("web.tls_trust", "web.tls_expiry", "web.hsts", "web.headers", *PAGE_CONTROLS):
             results.append(unknown(control, "no_tls"))
 
     if https is not None:
@@ -70,8 +76,12 @@ def web_results(hostname, now=None):
                     max_age = int(part.split("=", 1)[1].strip())
                 except ValueError:
                     max_age = 0
+        directives = {part.strip().lower() for part in hsts.split(";")}
+        include_subdomains = "includesubdomains" in directives
+        preload_eligible = max_age >= 31536000 and include_subdomains and "preload" in directives
         if max_age >= 15552000:
-            results.append(passed("web.hsts", max_age=max_age))
+            results.append(passed("web.hsts", max_age=max_age, include_subdomains=include_subdomains,
+                                  preload_eligible=preload_eligible))
         else:
             results.append(failed("web.hsts", "low", max_age=max_age, header_present=bool(hsts)))
         present = {
@@ -80,11 +90,15 @@ def web_results(hostname, now=None):
             or "frame-ancestors" in headers.get("content-security-policy", ""),
             "referrer-policy": bool(headers.get("referrer-policy")),
             "content-security-policy": bool(headers.get("content-security-policy")),
+            "permissions-policy": bool(headers.get("permissions-policy")),
         }
         if sum(present.values()) >= 3:
             results.append(passed("web.headers", **present))
         else:
             results.append(failed("web.headers", "low", **present))
+        results.append(cookie_result(https.get("cookies", [])))
+        results.append(tech_result(headers, https.get("body", b"")))
+        results.append(mixed_content_result(headers, https.get("body", b"")))
 
     try:
         plain = fetch_root(hostname, "http")

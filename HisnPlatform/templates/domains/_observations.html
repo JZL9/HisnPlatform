@@ -5,7 +5,7 @@
     <thead><tr><th scope="col">{% translate "Control" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Details" %}</th></tr></thead>
     <tbody>
       {% for obs in observations %}
-        <tr>
+        <tr id="obs-{{ obs.pk }}">
           <th scope="row" class="fw-normal">
             {{ obs.control|control_title }}
             <div class="small text-body-secondary">{{ obs.control|control_proves }}</div>
