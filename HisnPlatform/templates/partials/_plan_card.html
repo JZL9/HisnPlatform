@@ -12,9 +12,19 @@
       {% for benefit in plan.benefits %}<li>{{ benefit }}</li>{% endfor %}
     </ul>
     <div class="mt-auto">
-      {% if not plan.is_paid %}
+      {% if not plan.is_paid and not in_billing %}
         {% if not user.is_authenticated %}
           <a class="btn btn-primary w-100" href="{% url 'accounts:signup' %}">{% translate "Start free" %}</a>
+        {% endif %}
+      {% elif in_billing and is_owner and subscription %}
+        {% if subscription.next_plan_code == plan.code %}
+          <p class="small mb-2"><span class="badge text-bg-info">{% translate "Starts at next renewal" %}</span></p>
+          <form method="post" action="{% url 'billing:change_plan' %}">{% csrf_token %}<input type="hidden" name="plan" value="{{ subscription.plan_code }}"><button class="btn btn-outline-secondary w-100" type="submit">{% translate "Keep my current plan" %}</button></form>
+        {% elif subscription.plan_code != plan.code and not plan.is_paid and subscription.cancel_at_period_end %}
+          <p class="small text-body-secondary mb-0">{% translate "Starts when the paid period ends." %}</p>
+        {% elif subscription.plan_code != plan.code %}
+          <form method="post" action="{% url 'billing:change_plan' %}">{% csrf_token %}<input type="hidden" name="plan" value="{{ plan.code }}">
+            <button class="btn {% if plan.amount_halalas > current_plan.amount_halalas %}btn-primary{% else %}btn-outline-secondary{% endif %} w-100" type="submit">{% if plan.amount_halalas > current_plan.amount_halalas %}{% translate "Upgrade" %}{% else %}{% translate "Downgrade" %}{% endif %}</button></form>
         {% endif %}
       {% elif in_billing and is_owner and not subscription and not workspace.is_demo %}
         {% if billing_ready %}

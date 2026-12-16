@@ -7,4 +7,4 @@ class TicketsConfig(AppConfig):
     verbose_name = _("Consultation tickets")
 
     def ready(self):
-        from . import ratings  # noqa: F401  (registers moderation adapters)
+        from . import payout_jobs, ratings  # noqa: F401  (registers job handlers and moderation adapters)

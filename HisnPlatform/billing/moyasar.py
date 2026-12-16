@@ -16,6 +16,14 @@ def provider_plan_id(plan_code):
     return getattr(settings, PLAN_SETTINGS.get(plan_code, ""), "") if plan_code in PLAN_SETTINGS else ""
 
 
+def plan_code_for(provider_id):
+    """The HISN plan code for a Moyasar plan id, or "" when unknown."""
+    for code in PLAN_SETTINGS:
+        if provider_id and provider_plan_id(code) == str(provider_id):
+            return code
+    return ""
+
+
 def is_configured(plan_code=None):
     key = settings.MOYASAR_SECRET_KEY
     if not key or not key.startswith(("sk_test_", "sk_live_")):
@@ -69,6 +77,15 @@ def cancel_subscription(provider_id):
     return _request("PUT", f"/subscriptions/{provider_id}/cancel", json={"at_period_end": True})
 
 
+def change_subscription_plan(provider_id, plan_code):
+    """Queue a plan change for the next renewal. Sending the current plan clears a queued change."""
+    return _request("PUT", f"/subscriptions/{provider_id}/plan", json={"plan_id": provider_plan_id(plan_code)})
+
+
+def reactivate_subscription(provider_id):
+    return _request("PUT", f"/subscriptions/{provider_id}/reactivate", json={})
+
+
 def fetch_payment(provider_id):
     return _request("GET", f"/payments/{provider_id}")
 
@@ -76,6 +93,26 @@ def fetch_payment(provider_id):
 def refund_payment(provider_id, amount_halalas):
     """Refund part or all of a captured payment. Moyasar returns the payment with its refunded total."""
     return _request("POST", f"/payments/{provider_id}/refund", json={"amount": int(amount_halalas)})
+
+
+def payouts_configured():
+    """Automatic consultant payouts need the secret key and HISN's Moyasar payout account."""
+    key = settings.MOYASAR_SECRET_KEY
+    return bool(key and key.startswith(("sk_test_", "sk_live_")) and settings.MOYASAR_PAYOUT_SOURCE_ID)
+
+
+def create_payout(*, given_id, amount_halalas, iban, name, mobile, city, comment, metadata):
+    return _request("POST", "/payouts", json={
+        "source_id": settings.MOYASAR_PAYOUT_SOURCE_ID, "given_id": str(given_id), "amount": int(amount_halalas),
+        "purpose": settings.MOYASAR_PAYOUT_PURPOSE, "comment": comment[:200],
+        "destination": {"type": "bank", "iban": iban, "name": name[:140], "mobile": mobile, "country": "SA",
+                        "city": city[:60]},
+        "metadata": {key: str(value) for key, value in metadata.items()},
+    })
+
+
+def fetch_payout(provider_id):
+    return _request("GET", f"/payout/{provider_id}")
 
 
 def hosted_checkout(method, checkout_id=None, *, payload=None, cancel=False):

@@ -73,7 +73,24 @@ def parse_targets(source, domains, *, has_header):
     return list(targets.values())
 
 
+def team_targets(organization, domains):
+    """Workspace members whose email is on a verified domain, as campaign targets."""
+    from organizations.models import Membership
+
+    targets = []
+    for membership in Membership.objects.filter(organization=organization, user__is_active=True).select_related("user"):
+        email = (membership.user.email or "").strip().lower()
+        if email and on_verified_domain(email, domains):
+            targets.append(Target(email=email, name=membership.user.get_full_name()[:150]))
+    return targets
+
+
 class CampaignForm(forms.ModelForm):
+    include_team = forms.BooleanField(
+        label=_("Send to everyone in this workspace"), required=False, initial=True,
+        widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        help_text=_("Members whose email is on one of your verified domains. You can add more people below."),
+    )
     acknowledged = forms.BooleanField(
         label=_("I confirm that employees have been informed according to company policy."),
         widget=forms.CheckboxInput(attrs={"class": "form-check-input"}),
@@ -91,7 +108,7 @@ class CampaignForm(forms.ModelForm):
 
     class Meta:
         model = Campaign
-        fields = ["name", "template_code", "language", "difficulty", "scheduled_at", "acknowledged"]
+        fields = ["name", "template_code", "language", "difficulty", "include_team", "scheduled_at", "acknowledged"]
         widgets = {
             "name": forms.TextInput(attrs={"class": "form-control"}),
             "template_code": forms.Select(attrs={"class": "form-select"}),
@@ -109,15 +126,27 @@ class CampaignForm(forms.ModelForm):
         cleaned = super().clean()
         upload = cleaned.get("csv_file")
         pasted = cleaned.get("pasted_targets")
-        if bool(upload) == bool(pasted):
+        if upload and pasted:
             raise ValidationError(_("Upload a CSV file or paste targets. Choose one method."))
+        domains = verified_domains(self.organization)
+        team = team_targets(self.organization, domains) if cleaned.get("include_team") else []
+        if not upload and not pasted:
+            if not team:
+                raise ValidationError(_("Choose who receives the test: your team, a CSV file or pasted emails."))
+            self.targets = team
+            return cleaned
         if upload and upload.content_type != "text/csv":
             raise ValidationError(_("The uploaded file must have the text/csv content type."))
         if (upload.size if upload else len(pasted.encode("utf-8"))) > MAX_BYTES:
             raise ValidationError(_("The target list must be 200 KB or smaller."))
         try:
             source = upload.read(MAX_BYTES + 1).decode("utf-8-sig") if upload else pasted
-            self.targets = parse_targets(source, verified_domains(self.organization), has_header=bool(upload))
+            extra = parse_targets(source, domains, has_header=bool(upload))
         except (UnicodeError, csv.Error) as error:
             raise ValidationError(_("Use valid UTF-8 CSV for the target list.")) from error
+        merged = {target.email: target for target in team}
+        merged.update({target.email: target for target in extra})
+        if len(merged) > MAX_ROWS:
+            raise ValidationError(_("A campaign can have at most 500 people."))
+        self.targets = list(merged.values())
         return cleaned

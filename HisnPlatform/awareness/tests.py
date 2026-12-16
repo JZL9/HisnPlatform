@@ -257,3 +257,62 @@ class AwarenessTests(TestCase):
         response = self.create_campaign(csv_file=upload, pasted_targets="")
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Target.objects.count(), 500)
+
+
+@override_settings(
+    HISN_FLAGS_ON=["awareness"], HISN_FLAGS_OFF=[], JOBS_RUN_INLINE=True, LANGUAGE_CODE="en",
+    EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend", AWARENESS_FROM_EMAIL="simulation@hisn.example",
+)
+class SimplerCampaignTests(AwarenessTests):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        for user in (cls.owner, cls.analyst):
+            user.email = f"{user.username}@acme.example"
+            user.first_name = user.username.title()
+            user.save(update_fields=["email", "first_name"])
+        cls.viewer.email = "viewer@gmail.example"  # Not on a verified domain: never targeted.
+        cls.viewer.save(update_fields=["email"])
+
+    def test_whole_team_without_a_list_and_send_now(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            response = self.create_campaign(pasted_targets="", include_team="on", send_now="1")
+        campaign = Campaign.objects.get()
+        self.assertRedirects(response, reverse("awareness:results", args=[campaign.pk]))
+        self.assertEqual(sorted(campaign.targets.values_list("email", flat=True)),
+                         ["awareness-analyst@acme.example", f"{self.owner.username}@acme.example"])
+        campaign.refresh_from_db()
+        self.assertNotEqual(campaign.status, Campaign.Status.DRAFT)
+
+    def test_team_plus_pasted_people_are_merged(self):
+        self.create_campaign(include_team="on")
+        self.assertEqual(Campaign.objects.get().targets.count(), 4)
+
+    def test_nobody_chosen_is_refused(self):
+        response = self.create_campaign(pasted_targets="")
+        self.assertContains(response, "Choose who receives the test")
+        self.assertFalse(Campaign.objects.exists())
+
+    def test_click_alerts_owners_once_and_shows_on_dashboard(self):
+        self.create_campaign()
+        campaign = Campaign.objects.get()
+        sam, lee = campaign.targets.order_by("email")[1], campaign.targets.order_by("email")[0]
+        public = Client()
+        for target in (sam, sam, lee):
+            public.get(reverse("awareness_public:landing", args=[target.token]))
+        alerts = Notification.objects.filter(kind="simulation_click")
+        self.assertEqual(alerts.filter(recipient=self.owner).count(), 1)
+        self.assertFalse(alerts.filter(recipient=self.viewer).exists())
+        Campaign.objects.filter(pk=campaign.pk).update(status=Campaign.Status.DONE)
+        page = self.client.get(reverse("core:overview"))
+        self.assertContains(page, "data-phishing-summary")
+        self.assertContains(page, "2 of 2 fell for it (100%)")
+        self.assertContains(page, "Sam")
+        results = self.client.get(reverse("awareness:results", args=[campaign.pk]))
+        self.assertContains(results, "data-fell-for-it")
+        use_workspace(self.client, self.viewer, self.organization)
+        self.assertNotContains(self.client.get(reverse("core:overview")), "data-phishing-summary")
+
+
+for _name in [n for n in dir(AwarenessTests) if n.startswith("test_")]:
+    setattr(SimplerCampaignTests, _name, None)

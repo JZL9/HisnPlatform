@@ -44,11 +44,13 @@ class PayoutTests(TicketTests):
         self.client.force_login(self.consultant)
         url = reverse("consultants:payouts")
         self.assertEqual(self.client.post(url, {"holder_name": "A", "bank_name": "B", "iban": "SA00"}).status_code, 400)
-        self.assertEqual(self.client.post(url, {"holder_name": "Expert", "bank_name": "Bank",
-                                                "iban": iban}).status_code, 302)
+        self.assertEqual(self.client.post(url, {"holder_name": "Expert", "bank_name": "Bank", "iban": iban,
+                                                "mobile": "123", "city": "Riyadh"}).status_code, 400)
+        self.assertEqual(self.client.post(url, {"holder_name": "Expert", "bank_name": "Bank", "iban": iban,
+                                                "mobile": "+966 50 123 4567", "city": "Riyadh"}).status_code, 302)
         account = PayoutAccount.objects.get(user=self.consultant)
         self.assertNotIn(iban, account.encrypted_iban)
-        self.assertEqual((account.iban(), account.iban_last4), (iban, iban[-4:]))
+        self.assertEqual((account.iban(), account.iban_last4, account.mobile), (iban, iban[-4:], "0501234567"))
         page = self.client.get(url).content.decode()
         self.assertIn(iban[-4:], page)
         self.assertNotIn(iban, page)
@@ -66,13 +68,13 @@ class PayoutTests(TicketTests):
         self.assertEqual(self.client.post(reverse("staff:payouts_export")).status_code, 403)
         sign_in(self.client, admin)
         page = self.client.get(reverse("staff:payouts")).content.decode()
-        self.assertIn("340.00", page)
+        self.assertIn("320.00", page)
         self.assertNotIn(iban, page)
         self.assertEqual(self.client.get(reverse("staff:payouts_export")).status_code, 405)
         response = self.client.post(reverse("staff:payouts_export"))
         self.assertEqual(response["Cache-Control"], "no-store")
         rows = list(csv.reader(io.StringIO(response.content.decode())))
-        self.assertEqual(rows[1], ["'=Expert", "Bank", iban, "340.00", "2"])
+        self.assertEqual(rows[1], ["'=Expert", "Bank", iban, "320.00", "2"])
         self.assertTrue(StaffAuditEvent.objects.filter(action="marketplace.payouts.exported", actor=admin).exists())
         self.client.post(reverse("staff:payouts"), {"consultant": self.consultant.pk, "bank_reference": ""})
         self.assertEqual(Payout.objects.filter(status=Payout.Status.PAID).count(), 0)
@@ -82,7 +84,7 @@ class PayoutTests(TicketTests):
             ticket.payout.refresh_from_db()
             self.assertEqual((ticket.payout.status, ticket.payout.bank_reference, ticket.payout.paid_by),
                              (Payout.Status.PAID, "TRX-42", admin))
-        self.assertIn("340.00", mail.outbox[-1].body)
+        self.assertIn("320.00", mail.outbox[-1].body)
         self.assertEqual(payouts.mark_paid(admin, self.consultant.pk, "TRX-43"), 0)
         self.assertEqual(payouts.owed_by_consultant(), [])
 
@@ -110,3 +112,96 @@ class RefundAdapterTests(TicketTests):
 for _name in [n for n in dir(TicketTests) if n.startswith("test_")]:
     setattr(PayoutTests, _name, None)
     setattr(RefundAdapterTests, _name, None)
+
+
+PAYOUT_SETTINGS = dict(MOYASAR_SECRET_KEY="sk_test_placeholder", MOYASAR_PAYOUT_SOURCE_ID="src-uuid",
+                       MOYASAR_PAYOUT_PURPOSE="government_dues", JOBS_RUN_INLINE=False)
+
+
+@override_settings(CREDENTIALS_ENCRYPTION_KEY=TEST_KEY, **PAYOUT_SETTINGS)
+class AutomaticPayoutTests(PayoutTests):
+    def setUp(self):
+        super().setUp()
+        self.iban = test_iban()
+        payouts.save_account(self.consultant, "Expert Name", "Al Rajhi", self.iban, "0501234567", "Riyadh")
+
+    def run_jobs(self, kind):
+        from core.jobs import run_job
+        from core.models import Job
+
+        for job in Job.objects.filter(kind=kind, status=Job.Status.QUEUED).order_by("pk"):
+            run_job(job.pk)
+
+    def close_with(self, response):
+        with self.captureOnCommitCallbacks(execute=True):
+            ticket = self.closed_ticket()
+        with patch("billing.moyasar._request", **response) as request:
+            self.run_jobs("consultant_payout_send")
+        ticket.payout.refresh_from_db()
+        return ticket.payout, request
+
+    def test_fee_is_twenty_percent_and_the_rest_is_sent_automatically(self):
+        def answer(method, path, json=None):
+            return {"id": json["given_id"], "status": "paid", "sequence_number": "1234567890123456", "channel": "internal"}
+
+        with self.captureOnCommitCallbacks(execute=True):
+            payout, request = self.close_with({"side_effect": answer})
+        self.assertEqual((payout.gross_halalas, payout.commission_halalas, payout.net_halalas), (20_000, 4_000, 16_000))
+        method, path = request.call_args.args[:2]
+        body = request.call_args.kwargs["json"]
+        self.assertEqual((method, path), ("POST", "/payouts"))
+        self.assertEqual((body["amount"], body["source_id"], body["purpose"], body["given_id"]),
+                         (16_000, "src-uuid", "government_dues", str(payout.transfer_id)))
+        self.assertEqual(body["destination"], {"type": "bank", "iban": self.iban, "name": "Expert Name",
+                                               "mobile": "0501234567", "country": "SA", "city": "Riyadh"})
+        self.assertEqual((payout.status, payout.bank_reference, payout.paid_by), (Payout.Status.PAID, "1234567890123456", None))
+        self.assertIn("160.00", mail.outbox[-1].body)
+
+    def test_in_flight_payout_is_checked_until_paid(self):
+        payout, _request = self.close_with({"side_effect": lambda m, p, json=None: {"id": json["given_id"], "status": "initiated"}})
+        self.assertEqual((payout.status, payout.transfer_status), (Payout.Status.SENDING, "initiated"))
+        self.assertEqual(payouts.mark_paid(make_staff("adm", {"platform_admin": "lead"}, enrol=False),
+                                           self.consultant.pk, "X"), 0)  # Never paid twice by hand.
+        from core.models import Job
+
+        Job.objects.filter(kind="consultant_payout_check").update(run_after=Job.objects.first().created_at)
+        with patch("billing.moyasar._request", return_value={"id": str(payout.transfer_id), "status": "paid",
+                                                               "sequence_number": "SEQ"}) as request:
+            self.run_jobs("consultant_payout_check")
+        request.assert_called_once_with("GET", f"/payout/{payout.transfer_id}")
+        payout.refresh_from_db()
+        self.assertEqual(payout.status, Payout.Status.PAID)
+
+    def test_failure_returns_the_payout_to_the_staff_page(self):
+        payout, _request = self.close_with({"side_effect": lambda m, p, json=None: {
+            "id": json["given_id"], "status": "failed", "failure_reason": "invalid_iban"}})
+        self.assertEqual((payout.status, payout.transfer_id, payout.transfer_error), (Payout.Status.OWED, None, "invalid_iban"))
+        admin = make_staff("payout-admin2", {"platform_admin": "lead"}, enrol=False)
+        sign_in(self.client, admin)
+        self.assertContains(self.client.get(reverse("staff:payouts")), "data-transfer-error")
+
+    def test_rejected_request_goes_back_and_retryable_errors_retry_with_the_same_id(self):
+        payout, _request = self.close_with({"side_effect": MoyasarError("rejected")})
+        self.assertEqual((payout.status, payout.transfer_error), (Payout.Status.OWED, "rejected: rejected"))
+        payout2, _request = self.close_with({"side_effect": MoyasarError("unreachable", retryable=True)})
+        first_id = payout2.transfer_id
+        self.assertIsNotNone(first_id)
+        from core.models import Job
+
+        Job.objects.filter(kind="consultant_payout_send", status=Job.Status.QUEUED).update(run_after=payout2.created_at)
+        with patch("billing.moyasar._request", side_effect=lambda m, p, json=None: {"id": json["given_id"], "status": "paid"}) as request:
+            self.run_jobs("consultant_payout_send")
+        self.assertEqual(request.call_args.kwargs["json"]["given_id"], str(first_id))
+
+    @override_settings(MOYASAR_PAYOUT_SOURCE_ID="")
+    def test_without_moyasar_payouts_nothing_is_sent(self):
+        from core.models import Job
+
+        with self.captureOnCommitCallbacks(execute=True):
+            ticket = self.closed_ticket()
+        self.assertFalse(Job.objects.filter(kind="consultant_payout_send").exists())
+        self.assertEqual(ticket.payout.status, Payout.Status.OWED)
+
+
+for _name in [n for n in dir(PayoutTests) if n.startswith("test_") and not hasattr(TicketTests, n)]:
+    setattr(AutomaticPayoutTests, _name, None)

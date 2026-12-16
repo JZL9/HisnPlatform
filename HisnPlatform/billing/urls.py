@@ -10,6 +10,7 @@ urlpatterns = [
     path("return/", views.checkout_return, name="return"),
     path("refresh/", views.refresh, name="refresh"),
     path("cancel/", views.cancel, name="cancel"),
+    path("change/", views.change_plan, name="change_plan"),
     path("simulate/", views.simulate, name="simulate"),
     path("webhook/moyasar/", views.webhook, name="webhook"),
 ]

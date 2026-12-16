@@ -26,6 +26,8 @@ class Subscription(models.Model):
     live = models.BooleanField(default=False)
     current_period_end = models.DateTimeField(null=True, blank=True)
     cancel_at_period_end = models.BooleanField(default=False)
+    # A plan change waiting for the next renewal (Moyasar never prorates or charges twice in one period).
+    next_plan_code = models.CharField(max_length=20, blank=True)
     last_synced_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

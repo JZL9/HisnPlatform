@@ -38,7 +38,7 @@ class SettingSpec:
 
 SPECS = {
     spec.key: spec for spec in (
-        SettingSpec("commission_percent", _("Platform commission (%)"), Decimal("15"), Decimal, Decimal("0"),
+        SettingSpec("commission_percent", _("Platform commission (%)"), Decimal("20"), Decimal, Decimal("0"),
                     Decimal("50")),
         SettingSpec("refund_admin_threshold_sar", _("Refunds above this need a Platform Admin (SAR)"), 1000, int, 0,
                     None),

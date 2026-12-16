@@ -211,7 +211,7 @@ DRAFT -> REQUESTED -> QUOTED -> PAID / IN_PROGRESS -> RESOLVED_BY_CONSULTANT -> 
 - The company pays the quote through Moyasar. HISN holds the funds. **[OPEN] D5:** holding funds and paying out (Moyasar split or payout support versus a manual payout batch approved by staff), plus VAT and ZATCA invoicing; legal review required.
 - A threaded conversation follows (HTMX), with attachments and notifications on both sides.
 - **[DECIDED] Closing needs both:** the consultant marks it resolved and the company confirms. Neither side can close alone.
-- On close, the payout is released minus commission (**[DEFAULT]** 15%, configurable by platform admin), and the company is invited to rate: 1-5 stars, sub-scores (expertise, communication, timeliness) and a comment. One rating per closed ticket. The consultant may post one public reply.
+- On close, the payout is released minus commission (**[DECIDED]** 20%, configurable by platform admin), and the company is invited to rate: 1-5 stars, sub-scores (expertise, communication, timeliness) and a comment. One rating per closed ticket. The consultant may post one public reply.
 - **Stuck rules** **[DEFAULT]**, configurable: the consultant does not reply within 48 h after payment, or the company does not confirm or reopen within 7 days after "resolved", or either side opens a dispute → the ticket goes to the `customer_service` queue. It is **never auto-closed**.
 - Anti-bypass: off-platform payment requests in messages are flagged by moderation (F4b).
 
@@ -388,8 +388,8 @@ Order: low risk and high value first. Work that depends on external permissions 
 | D1 | May full email bodies be sent to the AI provider when the org opts in? Which provider and region? | Features only; opt-in available but off |
 | D2 | AI budget per plan and per org | Keep the global cap; email triage uses heuristics only when the budget is spent |
 | D3 | Which pentest engine, and where it runs (same host vs separate runner) | **[DECIDED 2026-12-16]** OWASP ZAP (Apache-2.0) as a separate `zap` container reached only through its API, with the scope, pinning and kill switch already built. Mock engine stays for demo and tests |
-| D4 | Commission rate and who pays the gateway fees | 15%, platform pays fees |
-| D5 | Holding funds and payouts, VAT and ZATCA invoicing | **[DECIDED 2026-12-16]** Manual bank transfer: HISN records what is owed, a platform admin pays by bank transfer and marks it paid with the transfer reference. VAT and ZATCA invoicing still need legal review |
+| D4 | Commission rate and who pays the gateway fees | **[DECIDED 2026-12-16]** 20% platform fee (platform admin can change it); platform pays gateway fees |
+| D5 | Holding funds and payouts, VAT and ZATCA invoicing | **[DECIDED 2026-12-16, revised]** The company pays HISN through Moyasar; on close HISN keeps 20% and sends the rest automatically to the consultant's IBAN through Moyasar Payouts. If payouts are not configured or a transfer fails, the payout falls back to the staff page for a manual bank transfer. VAT and ZATCA invoicing still need legal review |
 | D6 | Stuck-ticket timers | 48 h consultant reply, 7 days company confirmation |
 | D7 | Public "teaser" scan for unverified domains on the home page | Off |
 | D8 | Final plan gating and prices | Table in section 8 |

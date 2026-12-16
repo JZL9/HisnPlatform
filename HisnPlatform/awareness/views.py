@@ -1,9 +1,10 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, F
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from core.flags import flag_required
@@ -55,6 +56,14 @@ def create(request):
                 target.campaign = campaign
             Target.objects.bulk_create(form.targets)
             audit(request.organization, request.user, "awareness.created", campaign.pk, targets=len(form.targets))
+        if "send_now" in request.POST:
+            try:
+                with transaction.atomic():
+                    services.schedule(campaign, request.user)
+            except services.CampaignError as error:
+                messages.error(request, str(error))
+            else:
+                messages.success(request, _("The practice email is on its way."))
         return redirect("awareness:results", pk=campaign.pk)
     return render(request, "awareness/create.html", {"form": form})
 
@@ -98,7 +107,8 @@ def results(request, pk):
     if show_details:
         context.update(
             departments=targets.values("department").annotate(**EVENT_COUNTS).order_by("department"),
-            targets=targets,
+            targets=targets.order_by(F("clicked_at").desc(nulls_last=True), "email"),
+            fell=targets.filter(clicked_at__isnull=False, reported_at__isnull=True).order_by("-clicked_at"),
             training=Target.objects.filter(campaign__organization=request.organization, clicked_at__isnull=False)
             .values("email").annotate(campaigns_clicked=Count("campaign", distinct=True))
             .filter(campaigns_clicked__gte=2).order_by("email"),

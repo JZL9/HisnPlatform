@@ -34,6 +34,23 @@
   </section>
 
   {% if show_details %}
+    <section class="card border-danger-subtle mb-4" aria-labelledby="fell-heading" data-fell-for-it><div class="card-body">
+      <h2 id="fell-heading" class="h5">{% translate "Fell for it" %}</h2>
+      {% if fell %}
+        <p class="small text-body-secondary">{% translate "These people opened the practice link and did not report the email. They were shown a short lesson; consider a quick chat or extra training." %}</p>
+        <ul class="list-unstyled mb-0">
+          {% for target in fell %}
+            <li class="py-1 border-bottom"><span dir="auto">{{ target.name|default:target.email }}</span>
+              {% if target.name %}<bdi dir="ltr" class="small text-body-secondary">{{ target.email }}</bdi>{% endif %}
+              {% if target.department %}<span class="small text-body-secondary"> · <bdi>{{ target.department }}</bdi></span>{% endif %}
+              <span class="small text-body-secondary"> · {{ target.clicked_at|date:"Y-m-d H:i" }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mb-0">{% translate "Nobody has fallen for this test so far." %}</p>
+      {% endif %}
+    </div></section>
+
     <section class="mb-4" aria-labelledby="department-heading">
       <h2 id="department-heading" class="h5">{% translate "By department" %}</h2>
       <div class="table-responsive">

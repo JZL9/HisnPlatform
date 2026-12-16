@@ -39,6 +39,26 @@
     </section>
   </div>
 
+  {% if phishing %}
+    <section aria-labelledby="phishTitle" class="card mb-4" data-phishing-summary><div class="card-body">
+      <h2 class="h5" id="phishTitle">{% translate "Phishing practice" %}</h2>
+      {% if phishing.campaign %}
+        <p class="mb-2"><a href="{% url 'awareness:results' phishing.campaign.pk %}" dir="auto">{{ phishing.campaign.name }}</a>:
+          {% blocktranslate with clicked=phishing.totals.clicked total=phishing.totals.total rate=phishing.rate reported=phishing.totals.reported %}{{ clicked }} of {{ total }} fell for it ({{ rate }}%), {{ reported }} reported it.{% endblocktranslate %}</p>
+        {% for target in phishing.fell %}
+          <div class="d-flex justify-content-between border-bottom py-1 small">
+            <span dir="auto">{{ target.name|default:target.email }}</span>
+            <span class="text-body-secondary">{{ target.clicked_at|timesince }}</span>
+          </div>
+        {% empty %}
+          <p class="small text-body-secondary mb-0">{% translate "Nobody has fallen for a test yet." %}</p>
+        {% endfor %}
+      {% else %}
+        <p class="small text-body-secondary mb-0"><a href="{% url 'awareness:create' %}">{% translate "Send your team a safe practice phishing email" %}</a></p>
+      {% endif %}
+    </div></section>
+  {% endif %}
+
   <details class="overview-details">
     <summary class="h5 mb-3">{% translate "Details" %}</summary>
   <div class="row g-3 mb-4">

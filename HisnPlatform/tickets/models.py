@@ -82,6 +82,7 @@ class Payout(models.Model):
 
     class Status(models.TextChoices):
         OWED = "recorded", _("Owed")
+        SENDING = "sending", _("Transfer in progress")
         PAID = "paid", _("Paid")
 
     ticket = models.OneToOneField(Ticket, on_delete=models.PROTECT, related_name="payout")
@@ -94,6 +95,10 @@ class Payout(models.Model):
     paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                 related_name="+", editable=False)
     bank_reference = models.CharField(_("Bank transfer reference"), max_length=60, blank=True, editable=False)
+    # Automatic transfer through Moyasar Payouts. transfer_id is sent as given_id, so a retry can never pay twice.
+    transfer_id = models.UUIDField(null=True, blank=True, editable=False)
+    transfer_status = models.CharField(max_length=12, blank=True, editable=False)
+    transfer_error = models.CharField(max_length=200, blank=True, editable=False)
 
 
 class PayoutAccount(models.Model):
@@ -102,6 +107,8 @@ class PayoutAccount(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payout_account")
     holder_name = models.CharField(_("Account holder name"), max_length=140)
     bank_name = models.CharField(_("Bank"), max_length=80)
+    mobile = models.CharField(_("Mobile number"), max_length=20, blank=True)
+    city = models.CharField(_("City"), max_length=60, blank=True)
     encrypted_iban = models.TextField(editable=False)
     iban_last4 = models.CharField(max_length=4, editable=False)
     updated_at = models.DateTimeField(auto_now=True)

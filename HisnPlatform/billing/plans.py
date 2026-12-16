@@ -16,6 +16,8 @@ class Plan:
     best_for: str = ""
     highlights: tuple = ()
     is_featured: bool = False
+    # Browsers that may run the HISN extension at once. 0 means the plan does not include it.
+    extension_seats: int = 0
     # Yearly price, once decided (D10). While every plan has None, the switch stays hidden.
     yearly_amount_halalas: int | None = None
 
@@ -57,12 +59,14 @@ PLANS = (
         max_domains=3,
         max_members=3,
         monthly_message_reviews=30,
+        extension_seats=10,
         benefits=(
             _("Daily checks"),
             _("30 message reviews per month"),
             _("Live Cloudflare connection"),
             _("Email alerts"),
             _("PDF reports"),
+            _("Report-phish button"),
         ),
         best_for=_("Small teams that want daily watch"),
         highlights=(
@@ -70,7 +74,7 @@ PLANS = (
             _("Daily checks and email alerts"),
             _("Email monitor and flag"),
             _("Lookalike domain watch"),
-            _("Report-phish button"),
+            _("Browser extension for 10 people"),
         ),
         is_featured=True,
     ),
@@ -81,12 +85,14 @@ PLANS = (
         max_domains=10,
         max_members=10,
         monthly_message_reviews=150,
+        extension_seats=50,
         benefits=(
             _("Everything in Essential"),
             _("Microsoft 365 connection"),
             _("150 message reviews per month"),
             _("Telegram alerts"),
             _("Scheduled reports"),
+            _("Microsoft 365 and Telegram"),
         ),
         best_for=_("Companies that want full protection"),
         highlights=(
@@ -94,7 +100,7 @@ PLANS = (
             _("Quarantine and block phishing"),
             _("Phishing simulation and training"),
             _("Breach alerts"),
-            _("Microsoft 365 and Telegram"),
+            _("Browser extension for 50 people"),
         ),
     ),
 )

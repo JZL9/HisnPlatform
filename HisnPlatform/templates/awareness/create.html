@@ -10,10 +10,11 @@
       <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
     {% endif %}
     {% for field in form %}
-      {% if field.name == "acknowledged" %}
+      {% if field.widget_type == "checkbox" %}
         <div class="form-check mb-3">
           {{ field }}
           <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
           {{ field.errors }}
         </div>
       {% else %}
@@ -25,6 +26,9 @@
         </div>
       {% endif %}
     {% endfor %}
-    <button type="submit" class="btn btn-primary">{% translate "Save draft" %}</button>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="submit" name="send_now" value="1" class="btn btn-primary">{% translate "Save and send now" %}</button>
+      <button type="submit" class="btn btn-outline-secondary">{% translate "Save draft" %}</button>
+    </div>
   </form>
 {% endblock %}

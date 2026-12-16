@@ -164,6 +164,33 @@ def cancel(request):
 
 @owner_required
 @require_POST
+def change_plan(request):
+    subscription = _open_subscription(request.organization)
+    plan_code = request.POST.get("plan", "")
+    if subscription is None or plan_code not in PLANS_BY_CODE:
+        raise Http404
+    plan = PLANS_BY_CODE[plan_code]
+    try:
+        result = services.change_plan(subscription, plan_code, request.user)
+    except services.PlanChangeError:
+        messages.error(request, _("Plan changes are not available on this server yet. Nothing changed."))
+    except moyasar.MoyasarError:
+        messages.error(request, _("Moyasar did not accept the plan change. Nothing changed. Try again later."))
+    else:
+        end = subscription.current_period_end
+        when = end.strftime("%Y-%m-%d") if end else _("the next renewal")
+        text = {
+            "queued": _("Your plan changes to %(plan)s on %(date)s. You pay the new price from then; nothing is charged now.") % {"plan": plan.name, "date": when},
+            "cleared": _("The pending plan change was cancelled. You stay on %(plan)s.") % {"plan": plan.name},
+            "to_free": _("Your plan stays active until the end of the paid period, then moves to Free. Your data is kept."),
+            "applied": _("Simulated plan change applied. No money moved."),
+        }[result]
+        messages.success(request, text)
+    return redirect("billing:index")
+
+
+@owner_required
+@require_POST
 def simulate(request):
     organization = request.organization
     transition = request.POST.get("transition")

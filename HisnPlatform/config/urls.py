@@ -32,6 +32,8 @@ urlpatterns = [
     path("app/email/", include("mailguard.urls")),
     path("app/brand/", include("brandwatch.urls")),
     path("app/breaches/", include("breaches.urls")),
+    path("app/extension/", include("extension.urls")),
+    path("api/extension/", include("extension.api_urls")),
     path("app/awareness/", include("awareness.urls")),
     path("t/", include("awareness.public_urls")),
     path("hooks/report-phish/", report_phish, name="report_phish_hook"),

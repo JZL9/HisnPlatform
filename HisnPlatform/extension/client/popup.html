@@ -1,0 +1,29 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>HISN Site Guard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><strong>HISN</strong> <span data-t="title"></span></header>
+  <section id="activate" hidden>
+    <p data-t="activateHelp"></p>
+    <form id="activateForm">
+      <label for="key" data-t="key"></label>
+      <input id="key" required autocomplete="off" spellcheck="false" dir="ltr" placeholder="HISN-XXXXX-XXXXX-XXXXX-XXXXX">
+      <label for="label" data-t="device"></label>
+      <input id="label" maxlength="120">
+      <button type="submit" data-t="activateButton"></button>
+    </form>
+    <p id="error" class="error" role="alert"></p>
+  </section>
+  <section id="active" hidden>
+    <div id="verdict" class="verdict"></div>
+    <ul id="reasons"></ul>
+    <p class="meta"><span data-t="workspace"></span> <b id="workspace"></b><br><span data-t="until"></span> <b id="until"></b></p>
+    <button id="deactivate" class="link" data-t="deactivate"></button>
+  </section>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+body { width: 320px; margin: 0; padding: 12px; font: 14px/1.5 system-ui, sans-serif; color: #1d2421; }
+header { margin-bottom: 8px; color: #1f5f45; }
+label { display: block; margin-top: 8px; font-weight: 600; }
+input { width: 100%; box-sizing: border-box; padding: 6px; border: 1px solid #b8c2bd; border-radius: 4px; }
+button { margin-top: 10px; padding: 6px 12px; border: 0; border-radius: 4px; background: #1f5f45; color: #fff; cursor: pointer; }
+button.link { background: none; color: #555; padding: 0; text-decoration: underline; }
+.error { color: #b71c1c; }
+.verdict { padding: 8px 10px; border-radius: 6px; font-weight: 700; color: #fff; }
+.safe { background: #1f7a4d; } .caution { background: #b58100; } .warning { background: #d0621b; } .danger { background: #c62828; }
+.unknown { background: #6c757d; }
+.meta { color: #555; font-size: 12px; }

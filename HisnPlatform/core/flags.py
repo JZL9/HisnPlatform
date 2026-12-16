@@ -18,6 +18,7 @@ DEFAULTS = {
     "brandwatch": False,
     "pentest": False,
     "moderation": False,
+    "extension": False,
 }
 
 

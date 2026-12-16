@@ -3,7 +3,7 @@
 {% block title %}{% translate "Payouts" %}{% endblock %}
 {% block app_content %}
   <h1 class="h3">{% translate "Payouts" %}</h1>
-  <p class="text-body-secondary">{% blocktranslate %}After a consultation closes, HISN keeps its commission and sends you the rest by bank transfer.{% endblocktranslate %}</p>
+  <p class="text-body-secondary">{% if automatic %}{% translate "When a consultation closes, HISN keeps a 20% fee and sends you the rest automatically to your bank account. It usually arrives within minutes on working days." %}{% else %}{% translate "When a consultation closes, HISN keeps a 20% fee and sends you the rest by bank transfer." %}{% endif %}</p>
   <section class="card mb-4" aria-labelledby="bankTitle"><div class="card-body">
     <h2 class="h5" id="bankTitle">{% translate "Bank details" %}</h2>
     {% if account %}<p data-payout-account>{{ account.holder_name }} · {{ account.bank_name }} · <bdi dir="ltr">{{ account.masked_iban }}</bdi></p>{% endif %}
@@ -16,7 +16,7 @@
       <thead><tr><th scope="col">{% translate "Ticket" %}</th><th scope="col">{% translate "Paid by the company" %}</th><th scope="col">{% translate "HISN commission" %}</th><th scope="col">{% translate "Your share" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
       <tbody>{% for p in payouts %}
         <tr data-payout="{{ p.status }}"><td dir="auto">{{ p.ticket.title }}</td><td><bdi>{{ p.gross_halalas|sar }}</bdi></td><td><bdi>{{ p.commission_halalas|sar }}</bdi></td><td><bdi>{{ p.net_halalas|sar }}</bdi> {% translate "SAR" %}</td>
-          <td>{{ p.get_status_display }}{% if p.paid_at %}<div class="small text-body-secondary">{{ p.paid_at|date:"Y-m-d" }} · <bdi dir="ltr">{{ p.bank_reference }}</bdi></div>{% endif %}</td></tr>
+          <td>{{ p.get_status_display }}{% if p.status == "recorded" and p.transfer_error %}<div class="small text-warning-emphasis">{% translate "The automatic transfer did not go through. HISN will pay it by hand." %}</div>{% endif %}{% if p.paid_at %}<div class="small text-body-secondary">{{ p.paid_at|date:"Y-m-d" }} · <bdi dir="ltr">{{ p.bank_reference }}</bdi></div>{% endif %}</td></tr>
       {% endfor %}</tbody>
     </table></div>
   {% else %}<p>{% translate "No earnings yet." %}</p>{% endif %}

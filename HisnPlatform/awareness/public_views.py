@@ -3,6 +3,7 @@ from base64 import b64decode
 from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils import timezone, translation
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
@@ -16,7 +17,18 @@ PIXEL = b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
 
 
 def record(target, field):
-    Target.objects.filter(pk=target.pk, **{f"{field}__isnull": True}).update(**{field: timezone.now()})
+    return Target.objects.filter(pk=target.pk, **{f"{field}__isnull": True}).update(**{field: timezone.now()})
+
+
+def alert_owners(target):
+    """Tell the workspace someone fell for the test. At most one alert per campaign per hour."""
+    from notifications.services import notify
+
+    campaign = target.campaign
+    hour = timezone.now().strftime("%Y%m%d%H")
+    notify(campaign.organization, "simulation_click", {"reference": campaign.name},
+           reverse("awareness:results", args=[campaign.pk]), f"awareness-click:{campaign.pk}:{hour}",
+           severity="warning")
 
 
 @login_not_required
@@ -25,8 +37,8 @@ def record(target, field):
 @never_cache
 def landing(request, token):
     target = get_object_or_404(Target.objects.select_related("campaign"), token=token)
-    if request.method == "GET":
-        record(target, "clicked_at")
+    if request.method == "GET" and record(target, "clicked_at"):
+        alert_owners(target)
     language = target.campaign.language
     title, lesson_title, paragraphs, quiz_title, feedback_correct, feedback_incorrect, questions = LESSONS[language]
     selected = request.GET.get("a")

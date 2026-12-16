@@ -3,7 +3,15 @@
 {% block title %}{% translate "Payouts" %}{% endblock %}
 {% block staff_content %}
   <h1 class="h3">{% translate "Payouts" %}</h1>
-  <p class="text-body-secondary">{% translate "Pay each consultant by bank transfer, then record the transfer reference here. The consultant is told by email." %}</p>
+  {% if automatic %}
+    <p class="text-body-secondary">{% translate "Payouts are sent automatically through Moyasar when a consultation closes. Anything listed under Owed needs you: the consultant has no bank details yet, or the automatic transfer failed." %}</p>
+  {% else %}
+    <p class="text-body-secondary">{% translate "Pay each consultant by bank transfer, then record the transfer reference here. The consultant is told by email." %}</p>
+  {% endif %}
+  {% if sending %}
+    <h2 class="h5">{% translate "Being sent" %}</h2>
+    <ul class="list-group mb-4">{% for p in sending %}<li class="list-group-item small" data-sending>{{ p.ticket.consultant.display_name }} · <bdi>{{ p.net_halalas|sar }}</bdi> {% translate "SAR" %} · {{ p.transfer_status }}</li>{% endfor %}</ul>
+  {% endif %}
   {% if owed %}
     <form method="post" action="{% url 'staff:payouts_export' %}" class="mb-3">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% translate "Download transfer list (CSV)" %}</button>
       <span class="small text-body-secondary ms-2">{% translate "It contains full IBANs. Every download is logged." %}</span></form>
@@ -12,7 +20,7 @@
       <thead><tr><th scope="col">{% translate "Consultant" %}</th><th scope="col">{% translate "Tickets" %}</th><th scope="col">{% translate "Amount" %}</th><th scope="col">{% translate "Bank details" %}</th><th scope="col">{% translate "Record transfer" %}</th></tr></thead>
       <tbody>{% for row in owed %}
         <tr data-owed="{{ row.user_id }}"><td>{{ row.name }}</td><td>{{ row.tickets }}</td><td><bdi>{{ row.total|sar }}</bdi> {% translate "SAR" %}</td>
-          <td>{% if row.account %}{{ row.account.holder_name }} · {{ row.account.bank_name }} · <bdi dir="ltr">{{ row.account.masked_iban }}</bdi>{% else %}<span class="text-warning-emphasis">{% translate "No bank details yet" %}</span>{% endif %}</td>
+          <td>{% if row.account %}{{ row.account.holder_name }} · {{ row.account.bank_name }} · <bdi dir="ltr">{{ row.account.masked_iban }}</bdi>{% else %}<span class="text-warning-emphasis">{% translate "No bank details yet" %}</span>{% endif %}{% if row.error %}<div class="small text-danger" data-transfer-error>{% blocktranslate with reason=row.error %}Automatic transfer failed: {{ reason }}{% endblocktranslate %}</div>{% endif %}</td>
           <td>{% if row.account %}<form method="post" class="d-flex gap-2">{% csrf_token %}<input type="hidden" name="consultant" value="{{ row.user_id }}">
             <label class="visually-hidden" for="ref-{{ row.user_id }}">{% translate "Bank transfer reference" %}</label>
             <input class="form-control form-control-sm" id="ref-{{ row.user_id }}" name="bank_reference" maxlength="60" required placeholder="{% translate 'Transfer reference' %}">

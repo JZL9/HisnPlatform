@@ -121,7 +121,7 @@ class TicketTests(TestCase):
         self.assertEqual(ticket.status, Ticket.Status.CLOSED)
         payout = Payout.objects.get(ticket=ticket)
         self.assertEqual((payout.gross_halalas, payout.commission_halalas, payout.net_halalas, payout.status),
-                         (20_000, 3_000, 17_000, "recorded"))
+                         (20_000, 4_000, 16_000, "recorded"))
         self.act(ticket, self.owner, "reopen", 409)
         self.act(ticket, self.consultant, "message", 409, body="Closed")
         self.assertEqual(ticket.messages.count(), 2)
@@ -302,7 +302,7 @@ class TicketTests(TestCase):
         self.assertEqual(ticket.status, Ticket.Status.CLOSED)
         self.assertEqual(ticket.refund.approved_by, admin)
         self.assertEqual(ticket.refund.status, Refund.Status.MOCKED)
-        self.assertEqual(ticket.payout.net_halalas, 42_500)
+        self.assertEqual(ticket.payout.net_halalas, 40_000)
 
     def test_st3_full_refund_at_threshold_and_release(self):
         PlatformSetting.objects.create(key="refund_admin_threshold_sar", value=200)

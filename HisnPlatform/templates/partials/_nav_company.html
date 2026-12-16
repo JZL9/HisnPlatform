@@ -22,7 +22,7 @@
     {% if workspace.is_demo %}<span class="badge text-bg-warning mt-1">{% translate "Demo, sample data" %}</span>{% endif %}
   </div>
 {% endif %}
-{% flag "mailguard" as mailguard_on %}{% flag "marketplace" as marketplace_on %}{% has_feature "mail_flag" as mail_ok %}
+{% flag "mailguard" as mailguard_on %}{% flag "marketplace" as marketplace_on %}{% flag "extension" as extension_on %}{% has_feature "mail_flag" as mail_ok %}
 {# Primary items: at most 6 (UX shell rule). Settings-type pages live in the group below. #}
 <ul class="nav nav-pills flex-column gap-1 app-nav" data-nav="primary">
   <li class="nav-item"><a class="nav-link{% if app == 'core' and url_name == 'overview' %} active" aria-current="page{% endif %}" href="{% url 'core:overview' %}">{% translate "Overview" %}</a></li>
@@ -48,6 +48,7 @@
 <h2 class="h6 text-muted-hisn mt-4 mb-2 px-3">{% translate "Settings" %}</h2>
 <ul class="nav flex-column gap-1 app-nav small" data-nav="settings">
   <li class="nav-item"><a class="nav-link{% if app == 'integrations' %} active" aria-current="page{% endif %}" href="{% url 'integrations:index' %}">{% translate "Connected services" %}</a></li>
+  {% if extension_on %}<li class="nav-item"><a class="nav-link{% if app == 'extension' %} active" aria-current="page{% endif %}" href="{% url 'extension:index' %}">{% translate "Browser extension" %}</a></li>{% endif %}
   <li class="nav-item">
     <a class="nav-link d-flex justify-content-between align-items-center{% if app == 'notifications' %} active" aria-current="page{% endif %}" href="{% url 'notifications:index' %}">
       <span>{% translate "Notifications" %}</span>

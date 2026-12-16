@@ -1,0 +1,56 @@
+const AR = navigator.language.startsWith("ar");
+const TEXT = AR ? {
+  title: "حارس المواقع", activateHelp: "أدخل مفتاح التفعيل من مساحة عمل حصن الخاصة بشركتك.", key: "مفتاح التفعيل",
+  device: "اسم هذا الجهاز (اختياري)", activateButton: "تفعيل", workspace: "مساحة العمل:", until: "مفعّل حتى:",
+  deactivate: "إيقاف التفعيل على هذا المتصفح", unknown: "افتح موقعًا لفحصه.",
+} : {
+  title: "Site Guard", activateHelp: "Enter the activation key from your company's HISN workspace.", key: "Activation key",
+  device: "Name for this device (optional)", activateButton: "Activate", workspace: "Workspace:", until: "Active until:",
+  deactivate: "Deactivate on this browser", unknown: "Open a website to check it.",
+};
+document.documentElement.lang = AR ? "ar" : "en";
+document.documentElement.dir = AR ? "rtl" : "ltr";
+for (const node of document.querySelectorAll("[data-t]")) node.textContent = TEXT[node.dataset.t];
+
+async function render() {
+  const s = await chrome.storage.local.get(["token", "expiresAt", "workspace", "lastError"]);
+  const active = Boolean(s.token) && Date.parse(s.expiresAt || 0) > Date.now();
+  document.getElementById("activate").hidden = active;
+  document.getElementById("active").hidden = !active;
+  document.getElementById("error").textContent = active ? "" : (s.lastError || "");
+  if (!active) return;
+  document.getElementById("workspace").textContent = s.workspace || "";
+  document.getElementById("until").textContent = new Date(s.expiresAt).toLocaleDateString(navigator.language);
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const stored = tab ? await chrome.storage.session.get("tab:" + tab.id) : {};
+  const verdict = tab && stored["tab:" + tab.id];
+  const box = document.getElementById("verdict");
+  const list = document.getElementById("reasons");
+  list.replaceChildren();
+  if (!verdict) {
+    box.className = "verdict unknown";
+    box.textContent = TEXT.unknown;
+    return;
+  }
+  box.className = "verdict " + verdict.level;
+  box.textContent = verdict.label + " · " + verdict.host;
+  for (const reason of verdict.reasons) {
+    const item = document.createElement("li");
+    item.textContent = reason.text;
+    list.append(item);
+  }
+}
+
+document.getElementById("activateForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const result = await chrome.runtime.sendMessage({
+    type: "hisn-activate", key: document.getElementById("key").value.trim(), label: document.getElementById("label").value.trim(),
+  });
+  document.getElementById("error").textContent = result.ok ? "" : (result.data.message || result.data.error || "");
+  render();
+});
+document.getElementById("deactivate").addEventListener("click", async () => {
+  await chrome.runtime.sendMessage({ type: "hisn-deactivate" });
+  render();
+});
+render();

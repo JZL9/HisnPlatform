@@ -72,8 +72,27 @@ def reconcile(subscription):
     metadata = data.get("metadata") or {}
     if metadata.get("organization") not in (None, str(subscription.organization_id)):
         raise moyasar.MoyasarError("organization_mismatch")
+    sync_plans(subscription, data)
     return apply_status(subscription, data.get("status", ""), _period_end(data),
                         bool(data.get("cancel_at_period_end")) if "cancel_at_period_end" in data else None)
+
+
+def sync_plans(subscription, data):
+    """Follow Moyasar's current and queued plan. A renewal moves the queued plan into plan_id."""
+    current = moyasar.plan_code_for(data.get("plan_id"))
+    queued = moyasar.plan_code_for(data.get("next_plan_id"))
+    fields = []
+    if current and current != subscription.plan_code:
+        subscription.plan_code = current
+        fields.append("plan_code")
+    if "next_plan_id" in data and queued != subscription.next_plan_code and queued != (current or subscription.plan_code):
+        subscription.next_plan_code = queued
+        fields.append("next_plan_code")
+    elif subscription.next_plan_code and subscription.next_plan_code == (current or subscription.plan_code):
+        subscription.next_plan_code = ""
+        fields.append("next_plan_code")
+    if fields:
+        subscription.save(update_fields=fields)
 
 
 def reconcile_open():
@@ -156,6 +175,43 @@ def request_cancel(subscription, actor):
         apply_status(subscription, data.get("status", subscription.status), _period_end(data), True, actor=actor)
     audit(subscription.organization, actor, "billing.cancel_requested", subscription.provider_id)
     return subscription
+
+
+class PlanChangeError(Exception):
+    pass
+
+
+def change_plan(subscription, plan_code, actor):
+    """Upgrade or downgrade. Paid plans switch at the next renewal; Free means cancel at period end.
+
+    Returns "queued", "cleared", "to_free" or "applied" (demo only).
+    """
+    from .plans import PLANS_BY_CODE
+
+    plan = PLANS_BY_CODE.get(plan_code)
+    if plan is None:
+        raise PlanChangeError("unknown_plan")
+    organization = subscription.organization
+    before = subscription.next_plan_code or subscription.plan_code
+    if not plan.is_paid:
+        request_cancel(subscription, actor)
+        return "to_free"
+    if subscription.synthetic:  # Demo: no provider, show the change at once.
+        subscription.plan_code, subscription.next_plan_code, subscription.cancel_at_period_end = plan_code, "", False
+        subscription.save(update_fields=["plan_code", "next_plan_code", "cancel_at_period_end"])
+        audit(organization, actor, "billing.plan_change_simulated", subscription.provider_id, before=before, after=plan_code)
+        return "applied"
+    if not moyasar.is_configured(plan_code):
+        raise PlanChangeError("not_configured")
+    if subscription.cancel_at_period_end:
+        moyasar.reactivate_subscription(subscription.provider_id)
+        subscription.cancel_at_period_end = False
+    data = moyasar.change_subscription_plan(subscription.provider_id, plan_code)
+    sync_plans(subscription, data)
+    subscription.next_plan_code = "" if plan_code == subscription.plan_code else plan_code
+    subscription.save(update_fields=["next_plan_code", "cancel_at_period_end"])
+    audit(organization, actor, "billing.plan_change_requested", subscription.provider_id, before=before, after=plan_code)
+    return "cleared" if plan_code == subscription.plan_code else "queued"
 
 
 SYNTHETIC_TRANSITIONS = {

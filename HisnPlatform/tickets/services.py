@@ -74,6 +74,9 @@ def record_payout(ticket, actor, gross):
     )
     audit(ticket.organization, actor, "marketplace.payout.recorded", ticket.pk,
           gross_halalas=gross, commission_halalas=commission, net_halalas=payout.net_halalas, currency="SAR")
+    from .payout_jobs import queue_send
+
+    queue_send(payout)
 
 
 def open_dispute(ticket, actor, reason):

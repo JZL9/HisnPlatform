@@ -7247,3 +7247,318 @@ msgstr "عرض النتائج التقنية"
 #, python-format
 msgid "The %(control)s check found a configuration issue."
 msgstr "أظهر فحص «%(control)s» مشكلة في الإعدادات."
+
+#, python-format
+msgid ""
+"%(clicked)s of %(total)s fell for it (%(rate)s%%), %(reported)s reported it."
+msgstr ""
+"وقع %(clicked)s من %(total)s في الفخ (%(rate)s%%)، وأبلغ عنه %(reported)s."
+
+msgid "A campaign can have at most 500 people."
+msgstr "يمكن أن تضم الحملة 500 شخص كحد أقصى."
+
+msgid "Activation key"
+msgstr "مفتاح التفعيل"
+
+#, python-format
+msgid "Active until %(date)s; it renews with your subscription."
+msgstr "مفعّل حتى %(date)s، ويتجدد مع اشتراكك."
+
+#, python-format
+msgid "Automatic transfer failed: %(reason)s"
+msgstr "فشل التحويل التلقائي: %(reason)s"
+
+msgid "Be careful"
+msgstr "انتبه"
+
+msgid "Being sent"
+msgstr "قيد الإرسال"
+
+msgid "Browser extension"
+msgstr "إضافة المتصفح"
+
+msgid "Browser extension for 10 people"
+msgstr "إضافة المتصفح لـ 10 أشخاص"
+
+msgid "Browser extension for 50 people"
+msgstr "إضافة المتصفح لـ 50 شخصًا"
+
+#, python-format
+msgid "Changes to the new plan on %(date)s."
+msgstr "تنتقل إلى الباقة الجديدة في %(date)s."
+
+msgid "Choose who receives the test: your team, a CSV file or pasted emails."
+msgstr "اختر من يستلم الاختبار: فريقك، أو ملف CSV، أو عناوين بريد تلصقها."
+
+msgid "City"
+msgstr "المدينة"
+
+msgid "Click the HISN icon and enter the key below."
+msgstr "اضغط أيقونة حصن وأدخل المفتاح أدناه."
+
+msgid "Create a new key"
+msgstr "إنشاء مفتاح جديد"
+
+msgid "Dangerous"
+msgstr "خطير"
+
+msgid "Device name"
+msgstr "اسم الجهاز"
+
+msgid "Device removed. Its seat is free again."
+msgstr "أُزيل الجهاز، وأصبح مقعده متاحًا من جديد."
+
+msgid "Devices"
+msgstr "الأجهزة"
+
+msgid "Downgrade"
+msgstr "تخفيض الباقة"
+
+msgid "Download the extension"
+msgstr "تنزيل الإضافة"
+
+msgid "Download the extension and unzip it."
+msgstr "نزّل الإضافة وفك ضغطها."
+
+msgid "Enter a Saudi mobile number, for example 05XXXXXXXX."
+msgstr "أدخل رقم جوال سعودي، مثل 05XXXXXXXX."
+
+msgid "Fell for it"
+msgstr "وقعوا في الفخ"
+
+msgid ""
+"HISN Site Guard checks every website your team opens and warns them before "
+"they type a password into a fake site. It sends HISN only the site's "
+"address, never the page or what people type."
+msgstr ""
+"يفحص حارس المواقع من حصن كل موقع يفتحه فريقك وينبّههم قبل أن يكتبوا كلمة "
+"مرور في موقع مزيّف. لا يرسل إلى حصن إلا عنوان الموقع، ولا يرسل محتوى الصفحة "
+"أو ما يكتبه الأشخاص أبدًا."
+
+msgid ""
+"In Chrome or Edge, open the Extensions page, turn on Developer mode and "
+"choose Load unpacked, then pick the unzipped folder."
+msgstr ""
+"في Chrome أو Edge افتح صفحة الإضافات، وفعّل وضع المطوّر، واختر «تحميل إضافة "
+"غير مضغوطة»، ثم اختر المجلد بعد فك ضغطه."
+
+msgid "Keep my current plan"
+msgstr "إبقاء باقتي الحالية"
+
+msgid "Looks safe"
+msgstr "يبدو آمنًا"
+
+msgid ""
+"Members whose email is on one of your verified domains. You can add more "
+"people below."
+msgstr ""
+"الأعضاء الذين بريدهم على أحد نطاقاتك الموثّقة. يمكنك إضافة أشخاص آخرين "
+"أدناه."
+
+msgid "Mobile number"
+msgstr "رقم الجوال"
+
+msgid ""
+"Moyasar did not accept the plan change. Nothing changed. Try again later."
+msgstr "لم يقبل ميسّر تغيير الباقة. لم يتغير شيء. حاول لاحقًا."
+
+msgid "New key created. Browsers already activated keep working."
+msgstr "أُنشئ مفتاح جديد. المتصفحات المفعّلة سابقًا تستمر في العمل."
+
+msgid "No browsers are using the extension yet."
+msgstr "لا توجد متصفحات تستخدم الإضافة حتى الآن."
+
+msgid "Nobody has fallen for a test yet."
+msgstr "لم يقع أحد في أي اختبار حتى الآن."
+
+msgid "Nobody has fallen for this test so far."
+msgstr "لم يقع أحد في هذا الاختبار حتى الآن."
+
+msgid "Nothing suspicious found."
+msgstr "لم يُعثر على ما يثير الشك."
+
+msgid "One weak warning sign, such as no HTTPS or a link shortener."
+msgstr "علامة تحذير واحدة ضعيفة، مثل غياب HTTPS أو رابط مختصر."
+
+msgid ""
+"Payouts are sent automatically through Moyasar when a consultation closes. "
+"Anything listed under Owed needs you: the consultant has no bank details "
+"yet, or the automatic transfer failed."
+msgstr ""
+"تُرسل المستحقات تلقائيًا عبر ميسّر عند إغلاق الاستشارة. ما يظهر تحت "
+"«المستحق» يحتاج إليك: إما أن المستشار لم يضف بياناته البنكية بعد، أو أن "
+"التحويل التلقائي فشل."
+
+msgid "Phishing practice"
+msgstr "تدريب التصيّد"
+
+msgid "Plan changes are not available on this server yet. Nothing changed."
+msgstr "تغيير الباقة غير متاح على هذا الخادم بعد. لم يتغير شيء."
+
+msgid "Save and send now"
+msgstr "حفظ وإرسال الآن"
+
+msgid "Send to everyone in this workspace"
+msgstr "إرسال إلى كل من في مساحة العمل"
+
+msgid "Send your team a safe practice phishing email"
+msgstr "أرسل لفريقك رسالة تصيّد تدريبية آمنة"
+
+msgid "Set it up"
+msgstr "طريقة الإعداد"
+
+msgid "Simulated plan change applied. No money moved."
+msgstr "طُبّق تغيير باقة تجريبي. لم تُنقل أي أموال."
+
+#, python-format
+msgid "Someone fell for the phishing test: %(reference)s"
+msgstr "وقع أحدهم في اختبار التصيّد: %(reference)s"
+
+msgid "Starts at next renewal"
+msgstr "يبدأ عند التجديد القادم"
+
+msgid "Starts when the paid period ends."
+msgstr "يبدأ عند انتهاء الفترة المدفوعة."
+
+msgid ""
+"Strong signs of a fake site, such as look-alike letters or a bare IP "
+"address. A warning bar appears on the page."
+msgstr ""
+"علامات قوية على موقع مزيّف، مثل حروف مشابهة أو عنوان IP مجرد. يظهر شريط "
+"تحذير على الصفحة."
+
+msgid "The address is a bare number (IP address) instead of a name."
+msgstr "العنوان رقم مجرد (عنوان IP) بدل اسم."
+
+msgid ""
+"The address is unusually long and nested, a common trick to hide the real "
+"site."
+msgstr ""
+"العنوان طويل ومتداخل على غير العادة، وهي حيلة شائعة لإخفاء الموقع الحقيقي."
+
+msgid "The address uses look-alike international letters."
+msgstr "يستخدم العنوان حروفًا دولية مشابهة."
+
+msgid "The address uses words often seen in fake login pages."
+msgstr "يستخدم العنوان كلمات شائعة في صفحات الدخول المزيّفة."
+
+msgid "The automatic transfer did not go through. HISN will pay it by hand."
+msgstr "لم يتم التحويل التلقائي. سيدفعه حصن يدويًا."
+
+msgid "The browser extension is included in the Essential and Business plans."
+msgstr "إضافة المتصفح مشمولة في باقتي الأساسية والأعمال."
+
+msgid ""
+"The connection is not encrypted (no HTTPS). Do not type passwords or card "
+"details."
+msgstr "الاتصال غير مشفّر (بدون HTTPS). لا تكتب كلمات مرور أو بيانات بطاقة."
+
+msgid "The key cannot be shown until the server's encryption key is set."
+msgstr "لا يمكن عرض المفتاح حتى يُضبط مفتاح التشفير على الخادم."
+
+#, python-format
+msgid "The pending plan change was cancelled. You stay on %(plan)s."
+msgstr "أُلغي تغيير الباقة المعلّق. ستبقى على %(plan)s."
+
+msgid "The practice email is on its way."
+msgstr "رسالة التدريب في طريقها."
+
+msgid ""
+"The site imitates your company or a well-known brand. Do not sign in or pay."
+msgstr "الموقع ينتحل شركتك أو علامة معروفة. لا تسجّل الدخول ولا تدفع."
+
+msgid ""
+"These people opened the practice link and did not report the email. They "
+"were shown a short lesson; consider a quick chat or extra training."
+msgstr ""
+"فتح هؤلاء رابط التدريب ولم يبلّغوا عن الرسالة. عُرض عليهم درس قصير؛ يُستحسن "
+"حديث سريع معهم أو تدريب إضافي."
+
+msgid "This is a link shortener; the real destination is hidden."
+msgstr "هذا رابط مختصر؛ الوجهة الحقيقية مخفية."
+
+#, python-format
+msgid "This site imitates your company's address (%(target)s)."
+msgstr "هذا الموقع ينتحل عنوان شركتك (%(target)s)."
+
+#, python-format
+msgid "This site uses the name %(target)s but is not its real website."
+msgstr "يستخدم هذا الموقع اسم %(target)s لكنه ليس موقعه الحقيقي."
+
+msgid "Transfer in progress"
+msgstr "التحويل جارٍ"
+
+msgid ""
+"Upgrades and downgrades start at your next renewal. You keep what you paid "
+"for until then and are never charged twice."
+msgstr ""
+"تبدأ الترقية والتخفيض عند تجديدك القادم. تحتفظ بما دفعت له حتى ذلك الحين، "
+"ولا تُحاسب مرتين أبدًا."
+
+msgid "What the colours mean"
+msgstr "معنى الألوان"
+
+msgid ""
+"When a consultation closes, HISN keeps a 20% fee and sends you the rest "
+"automatically to your bank account. It usually arrives within minutes on "
+"working days."
+msgstr ""
+"عند إغلاق الاستشارة يحتفظ حصن برسوم 20% ويرسل لك الباقي تلقائيًا إلى حسابك "
+"البنكي. يصل عادة خلال دقائق في أيام العمل."
+
+msgid ""
+"When a consultation closes, HISN keeps a 20% fee and sends you the rest by "
+"bank transfer."
+msgstr "عند إغلاق الاستشارة يحتفظ حصن برسوم 20% ويرسل لك الباقي بتحويل بنكي."
+
+msgid "Your company is watching this address as a lookalike of its own."
+msgstr "تراقب شركتك هذا العنوان لأنه يشبه عنوانها."
+
+#, python-format
+msgid ""
+"Your plan changes to %(plan)s on %(date)s. You pay the new price from then; "
+"nothing is charged now."
+msgstr ""
+"تتغير باقتك إلى %(plan)s في %(date)s. تدفع السعر الجديد من ذلك الحين، ولا "
+"يُخصم شيء الآن."
+
+msgid "last seen"
+msgstr "آخر ظهور"
+
+msgid "the next renewal"
+msgstr "التجديد القادم"
+
+msgid "Unnamed device"
+msgstr "جهاز بلا اسم"
+
+msgid ""
+"This activation key is not valid. Ask your HISN workspace owner for the "
+"current key."
+msgstr ""
+"مفتاح التفعيل غير صالح. اطلب المفتاح الحالي من مالك مساحة العمل في حصن."
+
+msgid ""
+"All extension seats on your plan are in use. Ask your owner to remove a "
+"device or upgrade."
+msgstr ""
+"جميع مقاعد الإضافة في باقتك مستخدمة. اطلب من المالك إزالة جهاز أو ترقية "
+"الباقة."
+
+msgid "Your HISN plan does not include the browser extension."
+msgstr "باقتك في حصن لا تشمل إضافة المتصفح."
+
+msgid "Your HISN subscription has ended, so the extension is switched off."
+msgstr "انتهى اشتراكك في حصن، لذلك أُوقفت الإضافة."
+
+msgid "This browser was removed from HISN. Activate it again with your key."
+msgstr "أُزيل هذا المتصفح من حصن. فعّله من جديد بمفتاحك."
+
+#, python-format
+msgid "%(used)s of %(count)s seat in use."
+msgid_plural "%(used)s of %(count)s seats in use."
+msgstr[0] "%(used)s من %(count)s مقعد مستخدم."
+msgstr[1] "%(used)s من مقعد واحد مستخدم."
+msgstr[2] "%(used)s من مقعدين مستخدم."
+msgstr[3] "%(used)s من %(count)s مقاعد مستخدمة."
+msgstr[4] "%(used)s من %(count)s مقعدًا مستخدمًا."
+msgstr[5] "%(used)s من %(count)s مقعد مستخدم."

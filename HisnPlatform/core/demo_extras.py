@@ -28,11 +28,36 @@ def seed_extras(organization, owner):
     for domain in domains:
         for record in provider.search_domain(domain.name):
             record_exposure(organization, domain.name, record)
+    seed_campaign(organization, owner, domains[0].name)
     if mail.active_connection(organization) is None:
         connection = mail.start_connection(organization, owner, MailConnection.Provider.FIXTURE)
         mail.finish_consent(connection, owner, {})
         mail.change_mode(connection, owner, Mode.QUARANTINE, True)
         mail.poll(connection)
+
+
+def seed_campaign(organization, owner, domain):
+    """A finished practice phishing campaign with sample results. Nothing is ever sent."""
+    from datetime import timedelta
+
+    from awareness.models import Campaign, Target
+
+    if Campaign.objects.filter(organization=organization).exists():
+        return
+    now = timezone.now()
+    campaign = Campaign.objects.create(
+        organization=organization, name="Invoice reminder test (sample)", template_code=Campaign.Template.choices[0][0],
+        language=Campaign.Language.choices[0][0], difficulty=Campaign.Difficulty.choices[0][0],
+        scheduled_at=now - timedelta(days=2), status=Campaign.Status.DONE, created_by=owner,
+        acknowledged=True, acknowledged_at=now - timedelta(days=3))
+    people = (("sara", "Sara Al-Qahtani", "Finance", 3, 1, None), ("omar", "Omar Al-Harbi", "Sales", 3, 2, None),
+              ("noura", "Noura Al-Dosari", "Finance", 3, None, 2), ("khalid", "Khalid Al-Otaibi", "IT", 3, None, 3),
+              ("reem", "Reem Al-Shehri", "HR", 2, None, None), ("faisal", "Faisal Al-Mutairi", "Sales", None, None, None))
+    for local, name, department, opened, clicked, reported in people:
+        hours = lambda value: now - timedelta(hours=value * 7) if value else None  # noqa: E731
+        Target.objects.create(campaign=campaign, email=f"{local}@{domain}", name=name, department=department,
+                              delivered_at=now - timedelta(days=2), opened_at=hours(opened),
+                              clicked_at=hours(clicked), reported_at=hours(reported))
 
 
 DEMO_CONSULTANT = "demo-consultant"

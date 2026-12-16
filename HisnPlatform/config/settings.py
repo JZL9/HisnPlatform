@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "brandwatch",
     "breaches",
     "awareness",
+    "extension",
     "axes",
 ]
 
@@ -276,6 +277,10 @@ MOYASAR_SECRET_KEY = os.getenv("MOYASAR_SECRET_KEY", "")
 MOYASAR_WEBHOOK_SECRET = os.getenv("MOYASAR_WEBHOOK_SECRET", "")
 MOYASAR_PLAN_ESSENTIAL_ID = os.getenv("MOYASAR_PLAN_ESSENTIAL_ID", "")
 MOYASAR_PLAN_BUSINESS_ID = os.getenv("MOYASAR_PLAN_BUSINESS_ID", "")
+# Automatic consultant payouts (Moyasar Payouts). The source is HISN's bank payout account at Moyasar;
+# leave it empty to pay consultants by hand from the staff Payouts page.
+MOYASAR_PAYOUT_SOURCE_ID = os.getenv("MOYASAR_PAYOUT_SOURCE_ID", "")
+MOYASAR_PAYOUT_PURPOSE = os.getenv("MOYASAR_PAYOUT_PURPOSE", "expenses_services")
 
 MICROSOFT_CLIENT_ID = os.getenv("MICROSOFT_CLIENT_ID", "")
 MICROSOFT_CLIENT_SECRET = os.getenv("MICROSOFT_CLIENT_SECRET", "")

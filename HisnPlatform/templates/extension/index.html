@@ -1,0 +1,50 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Browser extension" %}{% endblock %}
+{% block app_content %}
+  <h1 class="h3">{% translate "Browser extension" %}</h1>
+  <p class="text-body-secondary">{% translate "HISN Site Guard checks every website your team opens and warns them before they type a password into a fake site. It sends HISN only the site's address, never the page or what people type." %}</p>
+  {% if not seats %}
+    <div class="alert alert-info">{% translate "The browser extension is included in the Essential and Business plans." %} <a href="{% url 'billing:index' %}">{% translate "See plans" %}</a></div>
+  {% else %}
+    <div class="row g-3 mb-4">
+      <section class="col-md-6" aria-labelledby="stepsTitle"><div class="card h-100"><div class="card-body">
+        <h2 class="h5" id="stepsTitle">{% translate "Set it up" %}</h2>
+        <ol class="mb-3">
+          <li>{% translate "Download the extension and unzip it." %}</li>
+          <li>{% translate "In Chrome or Edge, open the Extensions page, turn on Developer mode and choose Load unpacked, then pick the unzipped folder." %}</li>
+          <li>{% translate "Click the HISN icon and enter the key below." %}</li>
+        </ol>
+        <a class="btn btn-primary" href="{% url 'extension:download' %}">{% translate "Download the extension" %}</a>
+      </div></div></section>
+      <section class="col-md-6" aria-labelledby="keyTitle"><div class="card h-100"><div class="card-body">
+        <h2 class="h5" id="keyTitle">{% translate "Activation key" %}</h2>
+        {% if key %}<p class="fs-5 font-monospace" dir="ltr" data-extension-key>{{ key }}</p>{% else %}<p class="text-warning-emphasis">{% translate "The key cannot be shown until the server's encryption key is set." %}</p>{% endif %}
+        <p class="small mb-2">{% blocktranslate count count=seats with used=devices|length %}{{ used }} of {{ count }} seat in use.{% plural %}{{ used }} of {{ count }} seats in use.{% endblocktranslate %}
+          {% if until %}{% blocktranslate with date=until|date:"Y-m-d" %}Active until {{ date }}; it renews with your subscription.{% endblocktranslate %}{% endif %}</p>
+        {% if is_owner %}<form method="post" action="{% url 'extension:rotate' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary" type="submit">{% translate "Create a new key" %}</button></form>{% endif %}
+      </div></div></section>
+    </div>
+    <section aria-labelledby="devicesTitle">
+      <h2 class="h5" id="devicesTitle">{% translate "Devices" %}</h2>
+      {% for device in devices %}
+        <div class="d-flex justify-content-between align-items-center border-bottom py-2" data-device>
+          <span><span dir="auto">{{ device.label|default:_("Unnamed device") }}</span>
+            <span class="small text-body-secondary"> · {% translate "last seen" %} {{ device.last_seen_at|timesince }}</span></span>
+          {% if is_owner %}<form method="post" action="{% url 'extension:remove' device.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Remove" %}</button></form>{% endif %}
+        </div>
+      {% empty %}
+        <p class="text-body-secondary">{% translate "No browsers are using the extension yet." %}</p>
+      {% endfor %}
+    </section>
+    <section class="mt-4" aria-labelledby="levelsTitle">
+      <h2 class="h5" id="levelsTitle">{% translate "What the colours mean" %}</h2>
+      <ul class="list-unstyled small">
+        <li><span class="badge text-bg-success">{% translate "Looks safe" %}</span> {% translate "Nothing suspicious found." %}</li>
+        <li><span class="badge text-bg-warning">{% translate "Be careful" %}</span> {% translate "One weak warning sign, such as no HTTPS or a link shortener." %}</li>
+        <li><span class="badge text-bg-warning border border-danger">{% translate "Suspicious" %}</span> {% translate "Strong signs of a fake site, such as look-alike letters or a bare IP address. A warning bar appears on the page." %}</li>
+        <li><span class="badge text-bg-danger">{% translate "Dangerous" %}</span> {% translate "The site imitates your company or a well-known brand. Do not sign in or pay." %}</li>
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

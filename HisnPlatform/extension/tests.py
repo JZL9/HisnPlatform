@@ -1,0 +1,133 @@
+import io
+import json
+import zipfile
+from datetime import timedelta
+
+from django.core.cache import cache
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from billing.models import Subscription
+from brandwatch.models import Lookalike
+from core.testing import add_member, make_domain, make_workspace, use_workspace
+from organizations.models import Role
+from staff.tests.helpers import TEST_KEY
+
+from .models import ExtensionDevice
+from .risk import rate
+
+
+class RiskTests(SimpleTestCase):
+    def level(self, url, **kwargs):
+        return rate(url, **kwargs).level
+
+    def test_levels(self):
+        own = ["najd-trading.example"]
+        self.assertEqual(self.level("https://www.najd-trading.example", company_domains=own), "safe")
+        self.assertEqual(self.level("https://wikipedia.org"), "safe")
+        self.assertEqual(self.level("http://example.org"), "caution")
+        self.assertEqual(self.level("https://bit.ly"), "caution")
+        self.assertEqual(self.level("https://185.12.4.9"), "warning")
+        self.assertEqual(self.level("https://xn--pypal-4ve.com"), "danger")  # Punycode plus brand name.
+        self.assertEqual(self.level("https://najd-tradlng.example", company_domains=own), "danger")
+        self.assertEqual(self.level("https://alrajhi-verify.top"), "danger")
+        self.assertEqual(self.level("https://alrajhibank.com.sa"), "safe")
+        self.assertEqual(self.level("http://secure-login-update.example"), "warning")
+        self.assertEqual(self.level("https://shop.example", watched={"shop.example"}), "danger")
+
+    def test_only_web_addresses(self):
+        self.assertIsNone(rate("javascript:alert(1)"))
+        self.assertIsNone(rate("chrome://settings"))
+
+
+@override_settings(HISN_FLAGS_ON=["extension"], HISN_FLAGS_OFF=[], CREDENTIALS_ENCRYPTION_KEY=TEST_KEY, LANGUAGE_CODE="en")
+class ExtensionTests(TestCase):
+    def setUp(self):
+        self.organization, self.owner = make_workspace("Najd", plan="essential")
+        make_domain(self.organization, "najd-trading.example")
+        self.subscription = Subscription.objects.create(
+            organization=self.organization, plan_code="essential", provider_id="sub_1", status="active",
+            current_period_end=timezone.now() + timedelta(days=20))
+        use_workspace(self.client, self.owner, self.organization)
+        page = self.client.get(reverse("extension:index"))
+        self.key = page.context["key"]
+
+    def api(self, name, token=None, **body):
+        headers = {"HTTP_AUTHORIZATION": f"Bearer {token}"} if token else {}
+        response = self.client.post(f"/api/extension/{name}/", json.dumps(body), content_type="application/json", **headers)
+        return response.status_code, response.json()
+
+    def activate(self, device="device-0001", key=None):
+        return self.api("activate", key=key or self.key, device_id=device, label="Sara's laptop")
+
+    def test_activation_check_and_expiry_follow_the_subscription(self):
+        status, data = self.activate()
+        self.assertEqual(status, 200)
+        token = data["token"]
+        device = ExtensionDevice.objects.get()
+        self.assertNotEqual(device.token_hash, token)
+        self.assertEqual(device.expires_at, self.subscription.current_period_end + timedelta(days=3))
+        status, verdict = self.api("check", token, url="https://najd-tradlng.example/login?user=sara")
+        self.assertEqual((status, verdict["level"], verdict["host"]), (200, "danger", "najd-tradlng.example"))
+        self.assertIn("imitates your company", verdict["reasons"][0]["text"])
+        status, verdict = self.api("check", token, url="https://najd-trading.example/")
+        self.assertEqual(verdict["level"], "safe")
+        # The subscription ends: the workspace falls back to Free, which has no seats.
+        self.subscription.status = "canceled"
+        self.subscription.save()
+        self.organization.plan_code = "free"
+        self.organization.save()
+        status, data = self.api("status", token)
+        self.assertEqual((status, data["active"], data["error"]), (403, False, "subscription_ended"))
+
+    def test_wrong_key_and_seat_limit(self):
+        self.assertEqual(self.activate(key="HISN-WRONG")[0], 401)
+        for number in range(10):
+            cache.clear()  # Activation is limited to 10 tries a minute per address.
+            self.assertEqual(self.activate(f"device-{number:04d}")[0], 200)
+        status, data = self.activate("device-9999")
+        self.assertEqual((status, data["error"]), (403, "no_seats"))
+        self.assertEqual(self.activate("device-0003")[0], 200)  # Re-activating the same browser uses no new seat.
+        self.assertEqual(ExtensionDevice.objects.filter(revoked_at=None).count(), 10)
+
+    def test_owner_removes_a_device_and_rotates_the_key(self):
+        _status, data = self.activate()
+        device = ExtensionDevice.objects.get()
+        self.client.post(reverse("extension:remove", args=[device.pk]))
+        self.assertEqual(self.api("check", data["token"], url="https://example.org")[1]["error"], "revoked")
+        self.client.post(reverse("extension:rotate"))
+        self.assertEqual(self.activate("device-0002")[0], 401)
+        analyst = add_member(self.organization, "ext-analyst", Role.ANALYST)
+        use_workspace(self.client, analyst, self.organization)
+        self.assertEqual(self.client.post(reverse("extension:rotate")).status_code, 403)
+        self.assertContains(self.client.get(reverse("extension:index")), "data-extension-key")
+
+    def test_watched_lookalike_and_arabic_reasons(self):
+        Lookalike.objects.create(organization=self.organization, source=self.organization.domains.get(),
+                                 name="najd-store.example", has_address=True)
+        _status, data = self.activate()
+        _status, verdict = self.api("check", data["token"], url="https://najd-store.example", lang="ar-SA")
+        self.assertEqual(verdict["level"], "danger")
+        self.assertNotIn("watching", verdict["reasons"][0]["text"])
+
+    def test_free_plan_has_no_seats(self):
+        self.organization.plan_code = "free"
+        self.organization.save()
+        self.subscription.delete()
+        page = self.client.get(reverse("extension:index"))
+        self.assertIsNone(page.context["key"])
+        self.assertContains(page, "included in the Essential and Business plans")
+
+    def test_download_is_pointed_at_this_server(self):
+        response = self.client.get(reverse("extension:download"))
+        archive = zipfile.ZipFile(io.BytesIO(response.content))
+        manifest = json.loads(archive.read("hisn-site-guard/manifest.json"))
+        self.assertEqual(manifest["host_permissions"], ["http://testserver/*"])
+        self.assertIn('"http://testserver"', archive.read("hisn-site-guard/config.js").decode())
+        self.assertIn("hisn-site-guard/icons/128.png", archive.namelist())
+
+    @override_settings(HISN_FLAGS_ON=[])
+    def test_flag_off_hides_everything(self):
+        self.assertEqual(self.client.get(reverse("extension:index")).status_code, 404)
+        self.assertEqual(self.client.post("/api/extension/check/", "{}", content_type="application/json").status_code, 404)

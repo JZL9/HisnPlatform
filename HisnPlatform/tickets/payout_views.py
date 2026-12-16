@@ -24,8 +24,15 @@ class PayoutAccountForm(BootstrapFormMixin, forms.Form):
                            help_text=gettext_lazy("Saudi IBAN, SA followed by 22 digits. Stored encrypted."),
                            widget=forms.TextInput(attrs={"autocomplete": "off", "dir": "ltr", "spellcheck": "false"}))
 
+    mobile = forms.CharField(label=gettext_lazy("Mobile number"), max_length=20,
+                             widget=forms.TextInput(attrs={"autocomplete": "tel", "dir": "ltr", "inputmode": "tel"}))
+    city = forms.CharField(label=gettext_lazy("City"), max_length=60)
+
     def clean_iban(self):
         return payouts.normalize_iban(self.cleaned_data["iban"])
+
+    def clean_mobile(self):
+        return payouts.normalize_mobile(self.cleaned_data["mobile"])
 
 
 @flag_required("marketplace")
@@ -34,14 +41,19 @@ class PayoutAccountForm(BootstrapFormMixin, forms.Form):
 def consultant_payouts(request):
     account = PayoutAccount.objects.filter(user=request.user).first()
     form = PayoutAccountForm(request.POST or None, initial={
-        "holder_name": account.holder_name, "bank_name": account.bank_name} if account else None)
+        "holder_name": account.holder_name, "bank_name": account.bank_name, "mobile": account.mobile,
+        "city": account.city} if account else None)
     if request.method == "POST" and form.is_valid():
-        payouts.save_account(request.user, form.cleaned_data["holder_name"], form.cleaned_data["bank_name"],
-                             form.cleaned_data["iban"])
+        data = form.cleaned_data
+        payouts.save_account(request.user, data["holder_name"], data["bank_name"], data["iban"], data["mobile"],
+                             data["city"])
         messages.success(request, _("Bank details saved."))
         return redirect("consultants:payouts")
     rows = Payout.objects.filter(ticket__consultant__user=request.user).select_related("ticket").order_by("-created_at")
-    return render(request, "tickets/consultant_payouts.html", {"account": account, "form": form, "payouts": rows},
+    from billing.moyasar import payouts_configured
+
+    return render(request, "tickets/consultant_payouts.html", {"account": account, "form": form, "payouts": rows,
+                                                               "automatic": payouts_configured()},
                   status=400 if form.errors else 200)
 
 
@@ -61,7 +73,11 @@ def staff_payouts(request):
         return redirect("staff:payouts")
     paid = Payout.objects.filter(status=Payout.Status.PAID).select_related(
         "ticket__consultant", "paid_by").order_by("-paid_at")[:50]
-    return render(request, "tickets/staff_payouts.html", {"owed": payouts.owed_by_consultant(), "paid": paid})
+    from billing.moyasar import payouts_configured
+
+    sending = Payout.objects.filter(status=Payout.Status.SENDING).select_related("ticket__consultant")
+    return render(request, "tickets/staff_payouts.html", {"owed": payouts.owed_by_consultant(), "paid": paid,
+                                                          "sending": sending, "automatic": payouts_configured()})
 
 
 @flag_required("marketplace")

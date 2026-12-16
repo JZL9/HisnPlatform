@@ -132,6 +132,25 @@ def _next_actions(request, organization, domains, top_findings):
     return actions
 
 
+def _phishing_summary(request, organization):
+    """Latest phishing-test results for the dashboard. Names are shown only to owners and analysts."""
+    from awareness.models import Campaign, Target
+    from core.flags import flag_enabled
+    from organizations.models import Role
+
+    if not flag_enabled("awareness") or request.membership.role not in (Role.OWNER, Role.ANALYST):
+        return None
+    campaign = Campaign.objects.filter(organization=organization).exclude(status=Campaign.Status.DRAFT).first()
+    if campaign is None:
+        return {"campaign": None}
+    targets = campaign.targets.all()
+    totals = targets.aggregate(total=Count("pk"), clicked=Count("clicked_at"), reported=Count("reported_at"))
+    rate = round(100 * totals["clicked"] / totals["total"]) if totals["total"] else 0
+    fell = Target.objects.filter(campaign__organization=organization, clicked_at__isnull=False,
+                                 reported_at__isnull=True).select_related("campaign").order_by("-clicked_at")[:5]
+    return {"campaign": campaign, "totals": totals, "rate": rate, "fell": fell}
+
+
 @workspace_required()
 def overview(request):
     organization = request.organization
@@ -162,6 +181,7 @@ def overview(request):
         "plan": entitlements.plan_for(organization),
         "reviews_remaining": entitlements.reviews_remaining(organization),
     }
+    context["phishing"] = _phishing_summary(request, organization)
     context["score"] = _workspace_score(domains)
     context["next_actions"] = _next_actions(request, organization, domains, top)[:3]
     return render(request, "core/overview.html", context)

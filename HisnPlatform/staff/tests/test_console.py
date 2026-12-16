@@ -166,12 +166,12 @@ class AuditAndSettingsTests(TestCase):
             event.delete()
 
     def test_settings_defaults_validation_and_audit(self):
-        self.assertEqual(get_setting("commission_percent"), Decimal("15"))
+        self.assertEqual(get_setting("commission_percent"), Decimal("20"))
         self.assertEqual(get_setting("stuck_consultant_reply_hours"), 48)
         services.set_setting(self.admin, "commission_percent", "12.5", "Launch promo")
         self.assertEqual(get_setting("commission_percent"), Decimal("12.5"))
         event = StaffAuditEvent.objects.get(action="settings.changed")
-        self.assertEqual((event.before, event.after), ({"commission_percent": "15"}, {"commission_percent": "12.5"}))
+        self.assertEqual((event.before, event.after), ({"commission_percent": "20"}, {"commission_percent": "12.5"}))
         for key, bad in [("commission_percent", "51"), ("commission_percent", "-1"),
                          ("stuck_company_confirm_days", "0"), ("refund_admin_threshold_sar", "abc")]:
             with self.subTest(key=key, bad=bad), self.assertRaises(InvalidSetting):

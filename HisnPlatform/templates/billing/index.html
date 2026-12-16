@@ -18,6 +18,7 @@
         <h2 class="h6 text-body-secondary">{% translate "Subscription" %}</h2>
         {% if subscription %}
           <p class="mb-1">{{ subscription.get_status_display }}{% if subscription.synthetic %} <span class="badge text-bg-warning">{% translate "Simulated" %}</span>{% elif not subscription.live %} <span class="badge text-bg-light border">{% translate "Test mode" %}</span>{% endif %}</p>
+          {% if subscription.next_plan_code %}<p class="small mb-1" data-next-plan>{% blocktranslate with date=subscription.current_period_end|date:"Y-m-d" %}Changes to the new plan on {{ date }}.{% endblocktranslate %}</p>{% endif %}
           {% if subscription.current_period_end %}<p class="small mb-1">{% if subscription.cancel_at_period_end %}{% translate "Ends on" %}{% else %}{% translate "Renews on" %}{% endif %} {{ subscription.current_period_end|date:"Y-m-d" }}</p>{% endif %}
           {% if subscription.status == "past_due" %}<p class="small text-danger mb-1">{% translate "The last payment failed. Paid features are paused until Moyasar confirms a payment." %}</p>{% endif %}
           {% if is_owner %}
@@ -33,6 +34,7 @@
     </div>
   </div>
 
+  {% if subscription and is_owner %}<p class="small text-body-secondary">{% translate "Upgrades and downgrades start at your next renewal. You keep what you paid for until then and are never charged twice." %}</p>{% endif %}
   <div class="alert alert-light border small" role="note">{% translate "Payments are handled on Moyasar's hosted page. HISN never sees or stores card details. Your plan changes only after HISN confirms the payment with Moyasar directly." %}</div>
 
   <div class="row g-3 mb-4">

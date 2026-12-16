@@ -31,13 +31,28 @@ def normalize_iban(value):
     return iban
 
 
-def save_account(user, holder_name, bank_name, iban):
+def normalize_mobile(value):
+    digits = re.sub(r"[\s-]", "", value or "")
+    if digits.startswith("+966"):
+        digits = "0" + digits[4:]
+    elif digits.startswith("966"):
+        digits = "0" + digits[3:]
+    if not re.fullmatch(r"05\d{8}", digits):
+        raise ValidationError(_("Enter a Saudi mobile number, for example 05XXXXXXXX."))
+    return digits
+
+
+def save_account(user, holder_name, bank_name, iban, mobile="", city=""):
     iban = normalize_iban(iban)
     account, _created = PayoutAccount.objects.update_or_create(user=user, defaults=dict(
         holder_name=holder_name.strip(), bank_name=bank_name.strip(),
         encrypted_iban=encrypt({"iban": iban}), iban_last4=iban[-4:],
+        mobile=normalize_mobile(mobile) if mobile else "", city=(city or "").strip()[:60],
     ))
     audit_staff(user, "marketplace.payout_account.saved", account, after={"iban_last4": iban[-4:]})
+    from .payout_jobs import queue_owed_for
+
+    queue_owed_for(user)
     return account
 
 
@@ -48,8 +63,11 @@ def owed_by_consultant():
             .annotate(total=Sum("net_halalas"), tickets=Count("pk")).order_by("ticket__consultant__display_name"))
     accounts = {a.user_id: a for a in PayoutAccount.objects.filter(
         user_id__in=[row["ticket__consultant__user_id"] for row in rows])}
+    errors = dict(Payout.objects.filter(status=Payout.Status.OWED).exclude(transfer_error="")
+                  .values_list("ticket__consultant__user_id", "transfer_error"))
     return [{"user_id": row["ticket__consultant__user_id"], "name": row["ticket__consultant__display_name"],
-             "total": row["total"], "tickets": row["tickets"], "account": accounts.get(row["ticket__consultant__user_id"])}
+             "total": row["total"], "tickets": row["tickets"], "account": accounts.get(row["ticket__consultant__user_id"]),
+             "error": errors.get(row["ticket__consultant__user_id"], "")}
             for row in rows]
 
 

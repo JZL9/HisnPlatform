@@ -29,6 +29,7 @@ def render_message(kind, params):
         "breach": _("Company email addresses appeared in a data breach: %(reference)s"),
         "phish_reported": _("A reported email was confirmed as phishing: %(reference)s"),
         "simulation_done": _("Your phishing test finished: %(reference)s"),
+        "simulation_click": _("Someone fell for the phishing test: %(reference)s"),
     }
     template = templates.get(kind, _("You have a new alert"))
     try:
