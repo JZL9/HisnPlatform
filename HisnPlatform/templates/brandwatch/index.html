@@ -3,6 +3,7 @@
 {% block title %}{% translate "Lookalike domains" %}{% endblock %}
 {% block app_content %}
   <h1 class="h3">{% translate "Lookalike domains" %}</h1>
+  {% include "mailguard/_subnav.html" with section="brand" %}
   <p class="text-body-secondary">{% translate "Every day HISN checks hundreds of misspellings, look-alike letters and other endings of your verified domains. A lookalike with mail servers (MX) is ready to send phishing in your name." %}</p>
   {% if not has_domains %}
     <p>{% translate "Verify a domain first. HISN only watches verified domains." %}</p>

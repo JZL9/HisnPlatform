@@ -1,0 +1,23 @@
+from django.test import TestCase, override_settings
+
+from brandwatch.models import Lookalike
+from breaches.models import Breach
+from core.demo_extras import seed_extras
+from core.testing import make_domain, make_workspace
+from mailguard.models import Detection
+
+
+@override_settings(HISN_FLAGS_ON=["mailguard", "brandwatch"])
+class DemoExtrasTests(TestCase):
+    def test_seeds_sample_data_without_copying_real_domains(self):
+        organization, owner = make_workspace("Najd", is_demo=True)
+        for name in ("najd-trading.example", "najd-store.example"):
+            make_domain(organization, name)
+        seed_extras(organization, owner)
+        seed_extras(organization, owner)  # running twice adds nothing
+        own = set(organization.domains.values_list("name", flat=True))
+        names = set(Lookalike.objects.values_list("name", flat=True))
+        self.assertEqual(len(names), 2)
+        self.assertFalse(names & own)
+        self.assertEqual(Breach.objects.count(), 1)
+        self.assertEqual(Detection.objects.count(), 4)

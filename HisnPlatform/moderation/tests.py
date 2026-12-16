@@ -206,6 +206,7 @@ class ModerationTests(TestCase):
 
 
 class FlagTests(TestCase):
+    @override_settings(HISN_FLAGS_ON=[])  # independent of a developer's local .env
     def test_pages_are_hidden_while_flag_is_off(self):
         user = make_user("someone")
         self.client.force_login(user)

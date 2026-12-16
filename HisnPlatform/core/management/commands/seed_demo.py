@@ -4,6 +4,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
+from core.demo_extras import seed_extras
 from domains.models import CheckRun, Domain
 from domains.runner import execute_run
 from integrations.models import ProviderConnection
@@ -93,6 +94,7 @@ class Command(BaseCommand):
             ReviewEvent.objects.create(case=case, actor=users["demo-analyst"], kind="created", note=analysis.verdict)
 
             create_report(najd, users["demo-owner"], language="ar")
+            seed_extras(najd, users["demo-owner"])
 
         self.stdout.write(self.style.SUCCESS(
             "Demo ready: workspaces %s; users demo-owner, demo-analyst, demo-viewer. Enter from /demo/." % ", ".join(DEMO_ORGS)

@@ -4,7 +4,8 @@
 {% block title %}{% translate "Breached credential alerts" %}{% endblock %}
 
 {% block app_content %}
-  <h1>{% translate "Breached credential alerts" %}</h1>
+  <h1 class="h3">{% translate "Breached credential alerts" %}</h1>
+  {% include "mailguard/_subnav.html" with section="breaches" %}
   {% if breaches %}
     <section class="border-start border-3 ps-3 my-4" aria-labelledby="breach-actions-heading">
       <h2 class="h5" id="breach-actions-heading">{% translate "Recommended actions" %}</h2>

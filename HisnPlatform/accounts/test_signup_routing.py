@@ -116,6 +116,7 @@ class ConsultantSignUpTests(TestCase):
     def setUp(self):
         cache.clear()
 
+    @override_settings(HISN_FLAGS_ON=[])  # independent of a developer's local .env
     def test_consultant_gets_no_workspace(self):
         response = self.client.post(reverse("accounts:signup_consultant"), {
             "full_name": "Huda Al-Harbi", "email": "huda@example.com", "password": PASSWORD, **PRIVILEGED,

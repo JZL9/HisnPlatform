@@ -4,8 +4,8 @@
   <a class="nav-link{% if section == 'reports' %} active" aria-current="page{% endif %}" href="{% url 'mailguard:reports' %}">{% translate "Reported emails" %}</a>
   <a class="nav-link" href="{% url 'reviews:index' %}">{% translate "Message review" %}</a>
   {% if brandwatch_on %}
-    <a class="nav-link" href="{% url 'brandwatch:index' %}">{% translate "Lookalike domains" %}</a>
-    <a class="nav-link" href="{% url 'breaches:index' %}">{% translate "Breached addresses" %}</a>
+    <a class="nav-link{% if section == 'brand' %} active" aria-current="page{% endif %}" href="{% url 'brandwatch:index' %}">{% translate "Lookalike domains" %}</a>
+    <a class="nav-link{% if section == 'breaches' %} active" aria-current="page{% endif %}" href="{% url 'breaches:index' %}">{% translate "Breached addresses" %}</a>
   {% endif %}
-  {% if awareness_on %}<a class="nav-link" href="{% url 'awareness:index' %}">{% translate "Phishing tests" %}</a>{% endif %}
+  {% if awareness_on %}<a class="nav-link{% if section == 'awareness' %} active" aria-current="page{% endif %}" href="{% url 'awareness:index' %}">{% translate "Phishing tests" %}</a>{% endif %}
 </nav>

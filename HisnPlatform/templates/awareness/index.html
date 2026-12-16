@@ -6,6 +6,7 @@
     <h1 class="h3 mb-0">{% translate "Phishing awareness" %}</h1>
     {% if is_owner %}<a class="btn btn-primary" href="{% url 'awareness:create' %}">{% translate "Create campaign" %}</a>{% endif %}
   </div>
+  {% include "mailguard/_subnav.html" with section="awareness" %}
   <ul class="list-group mb-3">
     {% for campaign in page.object_list %}
       <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">

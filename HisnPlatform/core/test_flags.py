@@ -12,6 +12,7 @@ def _view(request):
 class FlagTests(SimpleTestCase):
     """F0-FF1."""
 
+    @override_settings(HISN_FLAGS_ON=[])  # independent of a developer's local .env
     def test_default_off_returns_404(self):
         with self.assertRaises(Http404):
             _view(RequestFactory().get("/"))

@@ -40,6 +40,7 @@ class CompanyShellTests(TestCase):
         self.assertNotIn('data-locked-feature="mail_flag"', html)
         self.assertIn("Email protection", html)
 
+    @override_settings(HISN_FLAGS_ON=[])  # independent of a developer's local .env
     def test_flag_off_hides_future_items(self):
         organization, owner = make_workspace("Acme", plan="free")
         use_workspace(self.client, owner, organization)
