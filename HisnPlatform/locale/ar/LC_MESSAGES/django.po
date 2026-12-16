@@ -6017,3 +6017,586 @@ msgstr "العنوان أو النطاق"
 
 msgid "deep AI analysis"
 msgstr "تحليل معمّق بالذكاء الاصطناعي"
+
+#, python-format
+msgid "%(mode)s mode"
+msgstr "وضع %(mode)s"
+
+#, python-format
+msgid "%(value)s is not an email address."
+msgstr "%(value)s ليس عنوان بريد إلكتروني."
+
+msgid ""
+"A Microsoft 365 global admin must approve this in Microsoft's own page. You "
+"come back here afterwards."
+msgstr ""
+"يجب أن يوافق مسؤول عام في Microsoft 365 على ذلك من صفحة Microsoft نفسها، ثم "
+"تعود إلى هنا."
+
+msgid "A host is no longer covered by a verified domain"
+msgstr "أحد المضيفين لم يعد ضمن نطاق موثّق"
+
+msgid "A link is hidden behind a URL shortener."
+msgstr "رابط مخفي خلف خدمة اختصار روابط."
+
+msgid "A link points to a bare IP address."
+msgstr "رابط يشير إلى عنوان IP مباشر."
+
+msgid "A link shows one address but opens another."
+msgstr "رابط يعرض عنوانًا ويفتح عنوانًا آخر."
+
+msgid "A link uses look-alike international characters."
+msgstr "رابط يستخدم أحرفًا دولية مشابهة."
+
+msgid "A password-protected archive, which scanners cannot open."
+msgstr "ملف مضغوط محمي بكلمة مرور لا تستطيع أدوات الفحص فتحه."
+
+msgid "A run can start during the authorized time window."
+msgstr "يمكن بدء التشغيل خلال النافذة الزمنية المصرّح بها."
+
+msgid "AI helped"
+msgstr "بمساعدة الذكاء الاصطناعي"
+
+msgid "AI review of the signals above."
+msgstr "مراجعة الذكاء الاصطناعي للمؤشرات أعلاه."
+
+#, python-format
+msgid "Access granted. HISN now works in %(mode)s mode."
+msgstr "تم منح الوصول. يعمل حصن الآن في وضع %(mode)s."
+
+msgid "Access was not granted. Nothing was connected."
+msgstr "لم يُمنح الوصول. لم يُربط أي شيء."
+
+msgid "Access:"
+msgstr "الوصول:"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Add a new client with this client ID and scope:"
+msgstr "أضف عميلًا جديدًا بمعرّف العميل والنطاق التاليين:"
+
+msgid "Address"
+msgstr "العنوان"
+
+msgid "Address is not pinned for this host"
+msgstr "العنوان غير مثبّت لهذا المضيف"
+
+msgid "Address is not public"
+msgstr "العنوان ليس عامًا"
+
+msgid "Address or domain"
+msgstr "العنوان أو النطاق"
+
+msgid ""
+"Adds a “HISN: Suspicious” category or label to risky messages and alerts "
+"you."
+msgstr "يضيف تصنيف «حصن: مشبوهة» إلى الرسائل الخطرة وينبّهك."
+
+msgid "All hosts must be covered by verified domains in this workspace."
+msgstr "يجب أن يكون كل مضيف ضمن نطاق موثّق في مساحة العمل هذه."
+
+msgid "Allow"
+msgstr "سماح"
+
+msgid "Allow and block lists"
+msgstr "قوائم السماح والحظر"
+
+msgid "Allowed simulation"
+msgstr "محاكاة مسموح بها"
+
+msgid "An Office attachment that can contain macros."
+msgstr "مرفق Office قد يحتوي على وحدات ماكرو."
+
+msgid "An attachment type that can run code."
+msgstr "نوع مرفق يمكنه تشغيل تعليمات برمجية."
+
+msgid "Ask the workspace owner to connect email."
+msgstr "اطلب من مالك مساحة العمل ربط البريد."
+
+msgid "Asks to keep it secret or not to call."
+msgstr "يطلب الكتمان أو عدم الاتصال."
+
+msgid "Asks to pay or change bank details."
+msgstr "يطلب الدفع أو تغيير البيانات البنكية."
+
+msgid "Back to email protection"
+msgstr "العودة إلى حماية البريد"
+
+msgid "Block from confidence"
+msgstr "الحظر ابتداءً من درجة ثقة"
+
+msgid "Check mail now"
+msgstr "فحص البريد الآن"
+
+#, python-format
+msgid "Checked. %(count)s new messages scored."
+msgstr "تم الفحص. قُيّمت %(count)s رسالة جديدة."
+
+msgid "Choose a mode and confirm it."
+msgstr "اختر وضعًا وأكّده."
+
+#, python-format
+msgid "Confidence %(c)s%%"
+msgstr "الثقة %(c)s%%"
+
+msgid "Confirm access"
+msgstr "تأكيد الوصول"
+
+#, python-format
+msgid "Connect %(label)s"
+msgstr "ربط %(label)s"
+
+msgid "Connect the sample mailbox"
+msgstr "ربط صندوق البريد التجريبي"
+
+msgid "Connect your company email"
+msgstr "اربط بريد شركتك"
+
+msgid "Covered mailboxes"
+msgstr "صناديق البريد المشمولة"
+
+msgid "Disconnect email"
+msgstr "فصل البريد"
+
+msgid ""
+"Email protection disconnected. Also remove HISN's access in your Microsoft "
+"or Google admin center."
+msgstr ""
+"تم فصل حماية البريد. أزل أيضًا صلاحية حصن من مركز إدارة Microsoft أو Google."
+
+msgid "Email protection is already connected."
+msgstr "حماية البريد مربوطة مسبقًا."
+
+msgid "Email protection settings"
+msgstr "إعدادات حماية البريد"
+
+msgid "Emergency contact"
+msgstr "جهة الاتصال للطوارئ"
+
+msgid "Engine actions"
+msgstr "إجراءات المحرك"
+
+msgid ""
+"Enter absolute paths without query strings, fragments, or dot segments."
+msgstr "أدخل مسارات كاملة بلا معاملات استعلام أو أجزاء أو مقاطع نقطية."
+
+msgid ""
+"Enter an admin address of your domain below so HISN can confirm the access."
+msgstr "أدخل عنوان مسؤول في نطاقك أدناه ليتأكد حصن من الوصول."
+
+msgid "Enter an email address or a domain."
+msgstr "أدخل عنوان بريد إلكتروني أو نطاقًا."
+
+msgid "Enter host names without ports, paths, or wildcards."
+msgstr "أدخل أسماء المضيفين بلا منافذ أو مسارات أو أحرف بدل."
+
+msgid ""
+"Enter one absolute path per line, such as /account. Subpaths are also "
+"excluded."
+msgstr ""
+"أدخل مسارًا كاملًا في كل سطر، مثل ‎/account. تُستثنى المسارات الفرعية أيضًا."
+
+msgid ""
+"Enter one host per line. Each host must be a verified domain or one of its "
+"subdomains."
+msgstr ""
+"أدخل مضيفًا في كل سطر. يجب أن يكون كل مضيف نطاقًا موثّقًا أو أحد نطاقاته "
+"الفرعية."
+
+#, python-format
+msgid ""
+"Enter the authorized time window in %(zone)s. The signed rules are read-"
+"only."
+msgstr ""
+"أدخل النافذة الزمنية المصرّح بها بتوقيت %(zone)s. القواعد الموقّعة للقراءة "
+"فقط."
+
+msgid "Every mailbox must be on one of your verified domains."
+msgstr "يجب أن يكون كل صندوق بريد ضمن أحد نطاقاتك الموثّقة."
+
+msgid "Excluded paths"
+msgstr "المسارات المستثناة"
+
+msgid "Filter by verdict"
+msgstr "التصفية حسب الحكم"
+
+msgid "Finish connecting"
+msgstr "إكمال الربط"
+
+msgid "First message from this sender."
+msgstr "أول رسالة من هذا المرسل."
+
+msgid "Flag from confidence"
+msgstr "التعليم ابتداءً من درجة ثقة"
+
+msgid "Google Workspace admin address"
+msgstr "عنوان مسؤول Google Workspace"
+
+msgid "Google Workspace connected."
+msgstr "تم ربط Google Workspace."
+
+msgid ""
+"Google Workspace email protection is not set up on this HISN server yet."
+msgstr "حماية بريد Google Workspace غير مُعدّة على خادم حصن هذا بعد."
+
+#, python-format
+msgid ""
+"Google did not accept the access (%(code)s). Check the delegation and try "
+"again."
+msgstr "لم تقبل Google الوصول (%(code)s). تحقق من التفويض وحاول مرة أخرى."
+
+#, python-format
+msgid "Grant %(provider)s access"
+msgstr "منح صلاحية %(provider)s"
+
+msgid "Grant email access"
+msgstr "منح صلاحية البريد"
+
+msgid "HISN asks only for this access"
+msgstr "يطلب حصن هذه الصلاحية فقط"
+
+msgid ""
+"HISN does not keep the message text. Open the message in your mailbox to "
+"read it."
+msgstr "لا يحتفظ حصن بنص الرسالة. افتح الرسالة في صندوق بريدك لقراءتها."
+
+msgid ""
+"HISN starts in Monitor mode: it reads and scores incoming mail and alerts "
+"you, without changing anything in mailboxes. You can allow more later."
+msgstr ""
+"يبدأ حصن في وضع المراقبة: يقرأ البريد الوارد ويقيّمه وينبّهك دون تغيير أي "
+"شيء في صناديق البريد. يمكنك السماح بالمزيد لاحقًا."
+
+msgid "HISN stops reading mail at once and forgets the access."
+msgstr "يتوقف حصن عن قراءة البريد فورًا ويحذف الصلاحية."
+
+msgid "Host"
+msgstr "المضيف"
+
+msgid "Host is outside the signed scope"
+msgstr "المضيف خارج النطاق الموقّع"
+
+msgid "I am the owner and I approve this level of access."
+msgstr "أنا المالك وأوافق على مستوى الوصول هذا."
+
+msgid ""
+"I authorize HISN to simulate a pentest within the scope and time window "
+"listed here. I confirm that I have authority to approve testing of these "
+"hosts."
+msgstr ""
+"أفوّض حصن بمحاكاة اختبار اختراق ضمن النطاق والنافذة الزمنية المذكورين هنا، "
+"وأؤكد أن لدي صلاحية الموافقة على اختبار هؤلاء المضيفين."
+
+msgid ""
+"In the Google Admin console, open Security, Access and data control, API "
+"controls, Domain-wide delegation."
+msgstr ""
+"في وحدة تحكم مشرف Google افتح: الأمان، ثم التحكم في الوصول والبيانات، ثم "
+"عناصر التحكم في واجهات API، ثم التفويض على مستوى النطاق."
+
+msgid "In-scope hosts"
+msgstr "المضيفون ضمن النطاق"
+
+msgid "Intensity"
+msgstr "الشدة"
+
+#, python-format
+msgid "Last check failed (%(code)s)"
+msgstr "فشل آخر فحص (%(code)s)"
+
+msgid "Legal authorization"
+msgstr "التفويض القانوني"
+
+msgid "List"
+msgstr "القائمة"
+
+msgid "Mailbox"
+msgstr "صندوق البريد"
+
+msgid "Maximum requests per second"
+msgstr "الحد الأقصى للطلبات في الثانية"
+
+msgid "Message released."
+msgstr "أُفرج عن الرسالة."
+
+msgid "Microsoft 365 email protection is not set up on this HISN server yet."
+msgstr "حماية بريد Microsoft 365 غير مُعدّة على خادم حصن هذا بعد."
+
+msgid "Mock engine failed"
+msgstr "فشل المحرك التجريبي"
+
+msgid "Mock pentest"
+msgstr "اختبار اختراق تجريبي"
+
+#, python-format
+msgid "Mock pentest run %(id)s"
+msgstr "تشغيل اختبار الاختراق التجريبي %(id)s"
+
+msgid "Mode"
+msgstr "الوضع"
+
+#, python-format
+msgid "Mode changed to %(mode)s."
+msgstr "تغيّر الوضع إلى %(mode)s."
+
+msgid ""
+"Moves high-confidence phishing to a HISN quarantine folder that you can "
+"release from."
+msgstr ""
+"ينقل رسائل التصيد عالية الثقة إلى مجلد عزل حصن، ويمكنك الإفراج عنها منه."
+
+msgid ""
+"Moves the most certain phishing to deleted items, where it can still be "
+"recovered. Nothing is permanently deleted."
+msgstr ""
+"ينقل رسائل التصيد المؤكدة إلى العناصر المحذوفة حيث يمكن استعادتها. لا يُحذف "
+"شيء نهائيًا."
+
+msgid ""
+"Moving up from Monitor asks your admin for write access again. Moving back "
+"to Monitor stops using write access at once; remove it in your admin center "
+"too."
+msgstr ""
+"الانتقال من وضع المراقبة إلى وضع أعلى يطلب من المسؤول صلاحية الكتابة مجددًا."
+" والعودة إلى المراقبة توقف استخدام صلاحية الكتابة فورًا؛ أزلها من مركز "
+"الإدارة أيضًا."
+
+msgid "New access waiting for consent"
+msgstr "صلاحية جديدة بانتظار الموافقة"
+
+msgid "No actions recorded."
+msgstr "لا توجد إجراءات مسجلة."
+
+msgid "No messages here yet."
+msgstr "لا توجد رسائل هنا بعد."
+
+msgid "No runs yet."
+msgstr "لا توجد عمليات تشغيل بعد."
+
+msgid "No sample findings."
+msgstr "لا توجد نتائج تجريبية."
+
+msgid "No signed rules of engagement."
+msgstr "لا توجد قواعد اشتباك موقّعة."
+
+msgid "No usable public DNS answer"
+msgstr "لا توجد إجابة DNS عامة صالحة"
+
+msgid "No warning signs were found."
+msgstr "لم تُعثر على مؤشرات تحذيرية."
+
+msgid "None"
+msgstr "لا شيء"
+
+msgid "Not a threat?"
+msgstr "ليست تهديدًا؟"
+
+msgid "One address per line. Empty means every mailbox the access allows."
+msgstr ""
+"عنوان في كل سطر. تركه فارغًا يعني كل صناديق البريد التي تسمح بها الصلاحية."
+
+msgid "Open Microsoft consent"
+msgstr "فتح صفحة موافقة Microsoft"
+
+msgid "Outside the authorized time window"
+msgstr "خارج النافذة الزمنية المصرّح بها"
+
+msgid "Path"
+msgstr "المسار"
+
+msgid "Path is excluded or invalid"
+msgstr "المسار مستثنى أو غير صالح"
+
+msgid "Pentest"
+msgstr "اختبار الاختراق"
+
+msgid "Pentest is disabled"
+msgstr "اختبار الاختراق معطّل"
+
+msgid "Pentest runs"
+msgstr "عمليات اختبار الاختراق"
+
+msgid "Pushes for urgent action."
+msgstr "يضغط لاتخاذ إجراء عاجل."
+
+msgid "Quarantine from confidence"
+msgstr "العزل ابتداءً من درجة ثقة"
+
+msgid ""
+"Reads and scores messages and alerts you. Nothing changes in mailboxes."
+msgstr "يقرأ الرسائل ويقيّمها وينبّهك. لا يتغير شيء في صناديق البريد."
+
+msgid "Received"
+msgstr "وقت الاستلام"
+
+msgid "Release message"
+msgstr "الإفراج عن الرسالة"
+
+msgid "Released by"
+msgstr "أفرج عنها"
+
+msgid "Replies would go to a different domain than the sender's."
+msgstr "الردود ستذهب إلى نطاق مختلف عن نطاق المرسل."
+
+msgid "Reproduction steps"
+msgstr "خطوات إعادة الإنتاج"
+
+#, python-format
+msgid "Run %(id)s"
+msgstr "التشغيل %(id)s"
+
+msgid "Run time limit reached"
+msgstr "بلغ التشغيل الحد الزمني"
+
+msgid "Runs"
+msgstr "عمليات التشغيل"
+
+msgid "Safe"
+msgstr "آمن"
+
+msgid "Sample data only"
+msgstr "بيانات تجريبية فقط"
+
+msgid "Sample findings"
+msgstr "نتائج تجريبية"
+
+msgid "Sample mailbox connected."
+msgstr "تم ربط صندوق البريد التجريبي."
+
+msgid "Save mode"
+msgstr "حفظ الوضع"
+
+msgid "Scored message"
+msgstr "رسالة مقيّمة"
+
+msgid "Scored messages"
+msgstr "الرسائل المقيّمة"
+
+msgid "Select confirm or reject."
+msgstr "اختر التأكيد أو الرفض."
+
+msgid "Sender"
+msgstr "المرسل"
+
+msgid "Settings saved."
+msgstr "تم حفظ الإعدادات."
+
+msgid "Sign rules"
+msgstr "توقيع القواعد"
+
+msgid "Sign rules of engagement"
+msgstr "توقيع قواعد الاشتباك"
+
+msgid "Signed at"
+msgstr "وقت التوقيع"
+
+msgid "Signed rules of engagement"
+msgstr "قواعد الاشتباك الموقّعة"
+
+msgid "Signed rules of engagement cannot be changed."
+msgstr "لا يمكن تغيير قواعد الاشتباك الموقّعة."
+
+msgid "Signer IP"
+msgstr "عنوان IP للموقّع"
+
+msgid "Signer name"
+msgstr "اسم الموقّع"
+
+msgid "Standard"
+msgstr "قياسي"
+
+msgid "Start mock run"
+msgstr "بدء تشغيل تجريبي"
+
+msgid "Stop requested"
+msgstr "طُلب الإيقاف"
+
+msgid "Stop run"
+msgstr "إيقاف التشغيل"
+
+msgid "Stopped"
+msgstr "متوقف"
+
+msgid "Stopped by a workspace owner"
+msgstr "أوقفه مالك مساحة العمل"
+
+msgid "Stopped by staff"
+msgstr "أوقفه فريق حصن"
+
+msgid "Subject"
+msgstr "الموضوع"
+
+msgid "The DKIM signature did not verify."
+msgstr "لم يتحقق توقيع DKIM."
+
+msgid "The bounce address belongs to a different domain."
+msgstr "عنوان الارتداد يتبع نطاقًا مختلفًا."
+
+msgid "The consent reply did not match this session. Start again."
+msgstr "رد الموافقة لا يطابق هذه الجلسة. ابدأ من جديد."
+
+msgid ""
+"The display name matches someone in your team, but the address is outside "
+"your company."
+msgstr "اسم العرض يطابق أحد أفراد فريقك، لكن العنوان من خارج شركتك."
+
+msgid "The domain looks like one of your own domains."
+msgstr "النطاق يشبه أحد نطاقاتك."
+
+msgid "The end must be in the future and after the start."
+msgstr "يجب أن تكون النهاية في المستقبل وبعد البداية."
+
+#, python-format
+msgid "The message could not be released (%(code)s)."
+msgstr "تعذّر الإفراج عن الرسالة (%(code)s)."
+
+msgid "The sender is on your allow list."
+msgstr "المرسل في قائمة السماح لديك."
+
+msgid "The sender is on your block list."
+msgstr "المرسل في قائمة الحظر لديك."
+
+msgid "The sender's domain failed DMARC, so the From address may be forged."
+msgstr "فشل نطاق المرسل في DMARC، لذا قد يكون عنوان المرسل مزوّرًا."
+
+msgid "The sending server is not allowed by the domain's SPF record."
+msgstr "خادم الإرسال غير مسموح به في سجل SPF للنطاق."
+
+msgid "The signer IP address could not be recorded."
+msgstr "تعذّر تسجيل عنوان IP للموقّع."
+
+msgid "Thresholds and mailboxes"
+msgstr "الحدود وصناديق البريد"
+
+msgid "Thresholds must rise: flag, then quarantine, then block."
+msgstr "يجب أن تتصاعد الحدود: التعليم ثم العزل ثم الحظر."
+
+msgid "Trust this sender from now on"
+msgstr "الوثوق بهذا المرسل من الآن"
+
+msgid "Unconfirmed"
+msgstr "غير مؤكد"
+
+msgid "Verdict"
+msgstr "الحكم"
+
+msgid "What HISN may do"
+msgstr "ما يُسمح لحصن بفعله"
+
+msgid "Why"
+msgstr "السبب"
+
+msgid "Window ends"
+msgstr "نهاية النافذة"
+
+msgid "Window starts"
+msgstr "بداية النافذة"
+
+#, python-format
+msgid "You chose <strong>%(mode)s</strong> mode."
+msgstr "اخترت وضع <strong>%(mode)s</strong>."
+
+#, python-format
+msgid "checked %(when)s ago"
+msgstr "فُحص قبل %(when)s"

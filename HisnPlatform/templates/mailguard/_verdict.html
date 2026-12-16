@@ -1,0 +1,1 @@
+{% load i18n %}<span class="badge {% if item.verdict == 'clean' %}text-bg-success{% elif item.verdict == 'suspicious' %}text-bg-warning{% else %}text-bg-danger{% endif %}" data-verdict="{{ item.verdict }}">{{ item.get_verdict_display }}</span>

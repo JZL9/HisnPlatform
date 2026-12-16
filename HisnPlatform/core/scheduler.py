@@ -10,6 +10,7 @@ from findings.services import expire_exceptions
 from integrations.models import ProviderConnection
 from organizations.models import Organization
 
+from .flags import flag_enabled
 from .jobs import enqueue
 
 
@@ -46,4 +47,8 @@ def schedule_due(now=None):
                 counts["reports"] += 1
     counts["exceptions"] = expire_exceptions(now) or 0
     enqueue("staff_expire_invitations", None, {}, dedupe_key=f"staff-invitations:{day}")
+    if flag_enabled("mailguard"):
+        from mailguard.jobs import schedule_polls
+
+        counts["mail_polls"] = schedule_polls(now)
     return counts

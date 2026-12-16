@@ -1,0 +1,27 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Scored message" %}{% endblock %}
+{% block app_content %}
+  <p><a href="{% url 'mailguard:index' %}">{% translate "Back to email protection" %}</a></p>
+  <h1 class="h4 text-break" dir="auto">{{ item.subject|default:_("(no subject)") }}</h1>
+  <p>{% include "mailguard/_verdict.html" %} · {% blocktranslate with c=item.confidence %}Confidence {{ c }}%{% endblocktranslate %} · {{ item.get_action_display }}{% if item.ai_used %} · <span class="badge text-bg-light border">{% translate "AI helped" %}</span>{% endif %}</p>
+  <dl class="row small">
+    <dt class="col-sm-3">{% translate "Sender" %}</dt><dd class="col-sm-9"><bdi dir="ltr">{{ item.sender }}</bdi></dd>
+    <dt class="col-sm-3">{% translate "Mailbox" %}</dt><dd class="col-sm-9"><bdi dir="ltr">{{ item.mailbox }}</bdi></dd>
+    <dt class="col-sm-3">{% translate "Received" %}</dt><dd class="col-sm-9">{{ item.received_at|default:item.created_at|date:"Y-m-d H:i" }}</dd>
+    {% if item.released_by %}<dt class="col-sm-3">{% translate "Released by" %}</dt><dd class="col-sm-9">{{ item.released_by.get_username }} · {{ item.released_at|date:"Y-m-d H:i" }}</dd>{% endif %}
+  </dl>
+  <h2 class="h6">{% translate "Why" %}</h2>
+  {% if reasons %}
+    <ul data-reasons>{% for reason in reasons %}<li data-reason="{{ reason.code }}">{{ reason.text }}</li>{% endfor %}</ul>
+  {% else %}<p>{% translate "No warning signs were found." %}</p>{% endif %}
+  <p class="small text-body-secondary">{% translate "HISN does not keep the message text. Open the message in your mailbox to read it." %}</p>
+  {% if can_release %}
+    <form method="post" action="{% url 'mailguard:release' item.pk %}" class="card"><div class="card-body">
+      {% csrf_token %}
+      <h2 class="h6">{% translate "Not a threat?" %}</h2>
+      <div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="learn" id="learn"><label class="form-check-label" for="learn">{% translate "Trust this sender from now on" %}</label></div>
+      <button class="btn btn-primary" type="submit">{% translate "Release message" %}</button>
+    </div></form>
+  {% endif %}
+{% endblock %}

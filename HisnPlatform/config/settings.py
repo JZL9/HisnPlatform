@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "organizations",
     "domains",
     "findings",
+    "pentest",
     "integrations",
     "reviews",
     "reports",
@@ -58,6 +59,7 @@ INSTALLED_APPS = [
     "consultants",
     "tickets",
     "moderation",
+    "mailguard",
     "axes",
 ]
 
@@ -338,3 +340,15 @@ else:
             "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
         }
     }
+
+# Email protection (F2). Two Entra app registrations keep access minimal per mode:
+# the read app has Mail.Read only; the write app has Mail.ReadWrite.
+MICROSOFT_MAIL_READ_CLIENT_ID = os.getenv("MICROSOFT_MAIL_READ_CLIENT_ID", "")
+MICROSOFT_MAIL_READ_CLIENT_SECRET = os.getenv("MICROSOFT_MAIL_READ_CLIENT_SECRET", "")
+MICROSOFT_MAIL_WRITE_CLIENT_ID = os.getenv("MICROSOFT_MAIL_WRITE_CLIENT_ID", "")
+MICROSOFT_MAIL_WRITE_CLIENT_SECRET = os.getenv("MICROSOFT_MAIL_WRITE_CLIENT_SECRET", "")
+MICROSOFT_MAIL_REDIRECT_URI = os.getenv("MICROSOFT_MAIL_REDIRECT_URI", "")
+# Google Workspace domain-wide delegation: one service account per access level.
+GOOGLE_MAIL_READ_SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_MAIL_READ_SERVICE_ACCOUNT_FILE", "")
+GOOGLE_MAIL_WRITE_SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_MAIL_WRITE_SERVICE_ACCOUNT_FILE", "")
+MAILGUARD_POLL_MINUTES = int(os.getenv("MAILGUARD_POLL_MINUTES", "5"))

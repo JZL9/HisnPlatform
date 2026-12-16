@@ -1,0 +1,64 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Email protection" %}{% endblock %}
+{% block app_content %}
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+    <h1 class="h3 mb-0">{% translate "Email protection" %}</h1>
+    {% if connection %}
+      <div class="d-flex gap-2">
+        {% if connection.status == "connected" and workspace_role != "viewer" %}
+          <form method="post" action="{% url 'mailguard:check_now' %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Check mail now" %}</button></form>
+        {% endif %}
+        {% if workspace_role == "owner" %}<a class="btn btn-outline-secondary" href="{% url 'mailguard:settings' %}">{% translate "Settings" %}</a>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+
+  {% if not connection %}
+    <section class="card mb-4" data-connect><div class="card-body">
+      <h2 class="h5">{% translate "Connect your company email" %}</h2>
+      <p>{% translate "HISN starts in Monitor mode: it reads and scores incoming mail and alerts you, without changing anything in mailboxes. You can allow more later." %}</p>
+      {% if workspace_role == "owner" %}
+        <form method="post" action="{% url 'mailguard:connect' %}" class="d-flex flex-wrap gap-2">
+          {% csrf_token %}
+          {% for code, label in providers %}<button class="btn {% if forloop.first %}btn-primary{% else %}btn-outline-primary{% endif %}" type="submit" name="provider" value="{{ code }}">{% blocktranslate %}Connect {{ label }}{% endblocktranslate %}</button>{% endfor %}
+        </form>
+      {% else %}
+        <p class="text-body-secondary mb-0">{% translate "Ask the workspace owner to connect email." %}</p>
+      {% endif %}
+    </div></section>
+  {% else %}
+    <p class="text-body-secondary" data-connection-status="{{ connection.status }}">
+      {{ connection.get_provider_display }} · {{ connection.get_status_display }} · {% blocktranslate with mode=connection.get_mode_display %}{{ mode }} mode{% endblocktranslate %}
+      {% if connection.pending_mode %} · <a href="{% url 'mailguard:consent' %}">{% translate "New access waiting for consent" %}</a>{% endif %}
+      {% if connection.status == "pending" %} · <a href="{% url 'mailguard:consent' %}">{% translate "Finish connecting" %}</a>{% endif %}
+      {% if connection.last_polled_at %} · {% blocktranslate with when=connection.last_polled_at|timesince %}checked {{ when }} ago{% endblocktranslate %}{% endif %}
+      {% if connection.last_error_code %} · <span class="text-danger-emphasis">{% blocktranslate with code=connection.last_error_code %}Last check failed ({{ code }}){% endblocktranslate %}</span>{% endif %}
+    </p>
+
+    <nav class="nav nav-pills mb-3 small" aria-label="{% translate 'Filter by verdict' %}">
+      <a class="nav-link {% if not verdict %}active{% endif %}" href="?">{% translate "Needs attention" %}</a>
+      {% for code, label in verdicts %}<a class="nav-link {% if verdict == code %}active{% endif %}" href="?verdict={{ code }}">{{ label }}{% for key, n in counts.items %}{% if key == code %} ({{ n }}){% endif %}{% endfor %}</a>{% endfor %}
+    </nav>
+
+    {% if page.object_list %}
+      <div class="table-responsive"><table class="table align-middle">
+        <caption class="visually-hidden">{% translate "Scored messages" %}</caption>
+        <thead><tr><th scope="col">{% translate "Sender" %}</th><th scope="col">{% translate "Subject" %}</th><th scope="col">{% translate "Verdict" %}</th><th scope="col">{% translate "Action" %}</th></tr></thead>
+        <tbody>
+          {% for item in page.object_list %}
+            <tr data-detection="{{ item.pk }}">
+              <td class="text-break"><bdi dir="ltr">{{ item.sender }}</bdi><div class="small text-body-secondary"><bdi dir="ltr">{{ item.mailbox }}</bdi></div></td>
+              <td><a href="{% url 'mailguard:detection' item.pk %}" dir="auto">{{ item.subject|default:_("(no subject)") }}</a></td>
+              <td class="text-nowrap">{% include "mailguard/_verdict.html" %} <span class="small">{{ item.confidence }}%</span></td>
+              <td class="small">{{ item.get_action_display }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+      {% if page.has_other_pages %}<nav aria-label="{% translate 'Pages' %}" class="small">{% if page.has_previous %}<a href="?verdict={{ verdict }}&amp;page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %} {% if page.has_next %}<a href="?verdict={{ verdict }}&amp;page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}</nav>{% endif %}
+    {% else %}
+      <p>{% translate "No messages here yet." %}</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}

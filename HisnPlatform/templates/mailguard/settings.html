@@ -1,0 +1,57 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Email protection settings" %}{% endblock %}
+{% block app_content %}
+  <p><a href="{% url 'mailguard:index' %}">{% translate "Back to email protection" %}</a></p>
+  <h1 class="h3">{% translate "Email protection settings" %}</h1>
+
+  <section class="card mb-4" aria-labelledby="modeTitle"><div class="card-body">
+    <h2 class="h5" id="modeTitle">{% translate "What HISN may do" %}</h2>
+    <form method="post" data-mode-form>
+      {% csrf_token %}<input type="hidden" name="form" value="mode">
+      <fieldset class="mb-3"><legend class="visually-hidden">{% translate "Mode" %}</legend>
+        {% for mode, label, help, perms in mode_help %}
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="radio" name="mode" id="mode-{{ mode }}" value="{{ mode }}" {% if connection.mode == mode %}checked{% endif %}>
+            <label class="form-check-label" for="mode-{{ mode }}"><strong>{{ label }}</strong> · {{ help }}
+              <span class="d-block small text-body-secondary">{% translate "Access:" %} {% for p in perms %}<code dir="ltr">{{ p }}</code>{% endfor %}</span></label>
+          </div>
+        {% endfor %}
+      </fieldset>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="confirm" id="confirm-mode" required>
+        <label class="form-check-label" for="confirm-mode">{% translate "I am the owner and I approve this level of access." %}</label>
+      </div>
+      {% if mode_form.errors %}<p class="text-danger small">{% translate "Choose a mode and confirm it." %}</p>{% endif %}
+      <button class="btn btn-primary" type="submit">{% translate "Save mode" %}</button>
+      <p class="small text-body-secondary mt-2 mb-0">{% translate "Moving up from Monitor asks your admin for write access again. Moving back to Monitor stops using write access at once; remove it in your admin center too." %}</p>
+    </form>
+  </div></section>
+
+  <section class="card mb-4" aria-labelledby="thresholdTitle"><div class="card-body">
+    <h2 class="h5" id="thresholdTitle">{% translate "Thresholds and mailboxes" %}</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="form" value="thresholds">{% include "partials/_form.html" with form=threshold_form %}<button class="btn btn-outline-primary" type="submit">{% translate "Save" %}</button></form>
+  </div></section>
+
+  <section class="card mb-4" aria-labelledby="rulesTitle"><div class="card-body">
+    <h2 class="h5" id="rulesTitle">{% translate "Allow and block lists" %}</h2>
+    {% if rules %}
+      <ul class="list-group mb-3">{% for rule in rules %}
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-2" data-rule="{{ rule.kind }}">
+          <span>{{ rule.get_kind_display }} · <bdi dir="ltr">{{ rule.value }}</bdi></span>
+          <form method="post" action="{% url 'mailguard:delete_rule' rule.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Remove" %}</button></form>
+        </li>{% endfor %}</ul>
+    {% endif %}
+    <form method="post" class="row g-2 align-items-end">{% csrf_token %}<input type="hidden" name="form" value="rule">
+      <div class="col-sm-3"><label class="form-label" for="{{ rule_form.kind.id_for_label }}">{{ rule_form.kind.label }}</label>{{ rule_form.kind }}</div>
+      <div class="col-sm-6"><label class="form-label" for="{{ rule_form.value.id_for_label }}">{{ rule_form.value.label }}</label>{{ rule_form.value }}{% for e in rule_form.value.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+      <div class="col-sm-3"><button class="btn btn-outline-primary w-100" type="submit">{% translate "Add" %}</button></div>
+    </form>
+  </div></section>
+
+  <section class="card mb-4" aria-labelledby="disconnectTitle"><div class="card-body">
+    <h2 class="h5" id="disconnectTitle">{% translate "Disconnect" %}</h2>
+    <p>{% translate "HISN stops reading mail at once and forgets the access." %}</p>
+    <form method="post" action="{% url 'mailguard:disconnect' %}">{% csrf_token %}<button class="btn btn-outline-danger" type="submit">{% translate "Disconnect email" %}</button></form>
+  </div></section>
+{% endblock %}
