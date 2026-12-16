@@ -4,31 +4,36 @@
 {% block title %}{% translate "Overview" %}{% endblock %}
 
 {% block app_content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-    <h1 class="h3 mb-0">{{ workspace.name }}</h1>
-    <span class="badge text-bg-light border">{% blocktranslate with plan=plan.name %}Plan: {{ plan }}{% endblocktranslate %}</span>
+  <div class="dash-head">
+    <h1>{{ workspace.name }}</h1>
+    <a class="badge text-bg-light border text-decoration-none" href="{% url 'billing:index' %}">{% blocktranslate with plan=plan.name %}Plan: {{ plan }}{% endblocktranslate %}</a>
   </div>
 
-  <div class="row g-4 align-items-start mb-4">
-    <section class="col-md-4" aria-labelledby="scoreTitle" data-workspace-score>
-      <div class="card h-100"><div class="card-body">
-        <h2 class="h6 text-muted-hisn" id="scoreTitle">{% translate "Security score" %}</h2>
-        {% if score %}
-          <p class="stat-value mb-1"><bdi>{{ score.value }}</bdi><span class="fs-5 text-muted-hisn"> / 100</span></p>
-          <p class="small text-muted-hisn mb-0">{% blocktranslate count n=score.domains with coverage=score.coverage %}Across {{ n }} domain, {{ coverage }}% of checks had enough evidence.{% plural %}Across {{ n }} domains, {{ coverage }}% of checks had enough evidence.{% endblocktranslate %}</p>
-        {% else %}
-          <p class="stat-value text-muted-hisn mb-1" aria-hidden="true">–</p>
-          <p class="small text-muted-hisn mb-0">{% translate "Your score appears after the first check of a verified domain." %}</p>
-        {% endif %}
-      </div></div>
+  <div class="dash">
+    {# The one bold element: the score. #}
+    <section class="glass pane score-pane span-5" aria-labelledby="scoreTitle" data-workspace-score>
+      <h2 class="pane-title" id="scoreTitle">{% translate "Security score" %}</h2>
+      {% if score %}
+        <p class="score-figure"><span class="num"><bdi>{{ score.value }}</bdi></span><span class="of">/ 100</span></p>
+        <p class="score-verdict tone-{{ score_tone.tone }}">{{ score_tone.label }}</p>
+        <svg class="meter" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="{% blocktranslate with value=score.value %}Score {{ value }} out of 100{% endblocktranslate %}">
+          <rect class="track" width="100" height="10"/>
+          <rect class="fill-{{ score_tone.tone }}" width="{{ score_width|stringformat:'s' }}" height="10" rx="5"/>
+        </svg>
+        <p class="small text-muted-hisn mt-3 mb-0">{% blocktranslate count n=score.domains with coverage=score.coverage %}Across {{ n }} domain, {{ coverage }}% of checks had enough evidence.{% plural %}Across {{ n }} domains, {{ coverage }}% of checks had enough evidence.{% endblocktranslate %}</p>
+      {% else %}
+        <p class="score-figure text-muted-hisn" aria-hidden="true"><span class="num">–</span></p>
+        <p class="text-muted-hisn mb-0">{% translate "Your score appears after the first check of a verified domain." %}</p>
+      {% endif %}
     </section>
-    <section class="col-md-8" aria-labelledby="nextTitle" data-next-actions>
-      <h2 class="h5" id="nextTitle">{% translate "Your next 3 actions" %}</h2>
+
+    <section class="glass pane span-7" aria-labelledby="nextTitle" data-next-actions>
+      <h2 class="pane-title" id="nextTitle">{% translate "Your next 3 actions" %}</h2>
       {% if next_actions %}
-        <ol class="list-group list-group-numbered">
+        <ol class="action-list">
           {% for action in next_actions %}
-            <li class="list-group-item d-flex justify-content-between align-items-start gap-2" data-action="{{ action.kind }}">
-              <a class="me-auto ms-2{% if forloop.first %} fw-semibold{% endif %}" href="{{ action.url }}">{{ action.text }}</a>
+            <li data-action="{{ action.kind }}">
+              <a href="{{ action.url }}">{{ action.text }}</a>
               {% if action.severity %}{% severity_badge action.severity %}{% endif %}
             </li>
           {% endfor %}
@@ -37,129 +42,158 @@
         <p class="text-muted-hisn mb-0">{% translate "Nothing needs your attention right now." %}</p>
       {% endif %}
     </section>
-  </div>
 
-  {% if phishing %}
-    <section aria-labelledby="phishTitle" class="card mb-4" data-phishing-summary><div class="card-body">
-      <h2 class="h5" id="phishTitle">{% translate "Phishing practice" %}</h2>
-      {% if phishing.campaign %}
-        <p class="mb-2"><a href="{% url 'awareness:results' phishing.campaign.pk %}" dir="auto">{{ phishing.campaign.name }}</a>:
-          {% blocktranslate with clicked=phishing.totals.clicked total=phishing.totals.total rate=phishing.rate reported=phishing.totals.reported %}{{ clicked }} of {{ total }} fell for it ({{ rate }}%), {{ reported }} reported it.{% endblocktranslate %}</p>
-        {% for target in phishing.fell %}
-          <div class="d-flex justify-content-between border-bottom py-1 small">
-            <span dir="auto">{{ target.name|default:target.email }}</span>
-            <span class="text-body-secondary">{{ target.clicked_at|timesince }}</span>
-          </div>
-        {% empty %}
-          <p class="small text-body-secondary mb-0">{% translate "Nobody has fallen for a test yet." %}</p>
-        {% endfor %}
+    <section class="glass pane {% if trend %}span-7{% else %}span-12{% endif %}" aria-labelledby="issuesTitle" data-severity-split>
+      <h2 class="pane-title" id="issuesTitle">{% translate "Open issues by urgency" %}<a href="{% url 'findings:index' %}">{% translate "All findings" %}</a></h2>
+      {% if split.total %}
+        <p class="stat-value mb-3"><bdi>{{ split.total }}</bdi></p>
+        <svg class="split" viewBox="0 0 1000 36" preserveAspectRatio="none" role="img" aria-label="{% translate 'Open issues split by urgency; the numbers are listed below.' %}">
+          {% for seg in split.segments %}
+            <rect class="seg-{{ seg.key }}" x="{{ seg.x|stringformat:'s' }}" width="{{ seg.width|stringformat:'s' }}" height="36" rx="6"><title>{{ seg.label }}: {{ seg.count }}</title></rect>
+          {% endfor %}
+        </svg>
+        <ul class="legend">
+          {% for row in split.legend %}
+            <li><span class="swatch swatch-{{ row.key }}" aria-hidden="true"></span>{{ row.label }} <b><bdi>{{ row.count }}</bdi></b></li>
+          {% endfor %}
+        </ul>
       {% else %}
-        <p class="small text-body-secondary mb-0"><a href="{% url 'awareness:create' %}">{% translate "Send your team a safe practice phishing email" %}</a></p>
+        <p class="text-muted-hisn mb-0">{% translate "No open issues. New ones from checks and connected services appear here." %}</p>
       {% endif %}
-    </div></section>
-  {% endif %}
+    </section>
+
+    {% if trend %}
+      <section class="glass pane span-5" aria-labelledby="trendTitle" data-score-trend>
+        <h2 class="pane-title" id="trendTitle">{% translate "Score over 12 weeks" %}
+          <span class="small fw-semibold {% if trend.change > 0 %}tone-good{% elif trend.change < 0 %}tone-critical{% else %}text-muted-hisn{% endif %}"><bdi dir="ltr">{% if trend.change > 0 %}+{% endif %}{{ trend.change }}</bdi></span>
+        </h2>
+        <svg class="trend" viewBox="0 0 {{ trend.width }} {{ trend.height }}" role="img" aria-label="{% blocktranslate with first=trend.first.value last=trend.last.value %}Score went from {{ first }} to {{ last }}.{% endblocktranslate %}">
+          {% for line in trend.grid %}<line class="grid" x1="0" x2="{{ trend.width }}" y1="{{ line.y|stringformat:'s' }}" y2="{{ line.y|stringformat:'s' }}"/>{% endfor %}
+          <path class="area" d="{{ trend.area }}"/>
+          <path class="line" d="{{ trend.line }}"/>
+          {% for p in trend.points %}
+            <g tabindex="-1"><rect class="hit" x="{{ p.hit_x|stringformat:'s' }}" y="0" width="{{ p.hit_w|stringformat:'s' }}" height="{{ trend.height }}"/><circle class="dot{% if forloop.last %} dot-last{% endif %}" cx="{{ p.x|stringformat:'s' }}" cy="{{ p.y|stringformat:'s' }}" r="{% if forloop.last %}5{% else %}3{% endif %}"/><title>{{ p.date|date:"j M" }}: {{ p.value }}</title></g>
+          {% endfor %}
+        </svg>
+        <div class="trend-meta"><span>{{ trend.first.date|date:"j M" }}</span><span>{{ trend.last.date|date:"j M" }}</span></div>
+        <details class="chart-table">
+          <summary>{% translate "Show as a table" %}</summary>
+          <table class="table table-sm mb-0">
+            <thead><tr><th scope="col">{% translate "Week" %}</th><th scope="col">{% translate "Score" %}</th></tr></thead>
+            <tbody>{% for p in trend.points %}<tr><td>{{ p.date|date:"j M Y" }}</td><td><bdi>{{ p.value }}</bdi></td></tr>{% endfor %}</tbody>
+          </table>
+        </details>
+      </section>
+    {% endif %}
+
+    <section class="glass pane {% if phishing %}span-7{% else %}span-12{% endif %}" aria-labelledby="domainScores" data-domain-scores>
+      <h2 class="pane-title" id="domainScores">{% translate "Domains" %}<a href="{% url 'domains:index' %}">{% translate "Manage" %}</a></h2>
+      <ul class="meter-list">
+        {% for row in domain_meters %}
+          <li>
+            <a href="{% url 'domains:detail' row.domain.pk %}"><bdi dir="ltr">{{ row.domain.display_name }}</bdi></a>
+            {% if row.score is not None %}
+              <span class="figure"><span class="visually-hidden">{% translate "Score" %} </span><bdi>{{ row.score }}</bdi> <span class="small fw-normal tone-{{ row.tone.tone }}">{{ row.tone.label }}</span></span>
+              <svg class="meter" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="fill-{{ row.tone.tone }}" width="{{ row.width|stringformat:'s' }}" height="10" rx="5"/></svg>
+            {% elif row.run %}
+              <span class="small text-muted-hisn">{% translate "Score withheld: not enough evidence" %}</span>
+            {% elif row.domain.is_verified %}
+              <span class="small text-muted-hisn">{% translate "No checks yet" %}</span>
+            {% else %}
+              <span class="badge text-bg-warning">{% translate "Pending verification" %}</span>
+            {% endif %}
+          </li>
+        {% empty %}
+          <li><a href="{% url 'domains:index' %}">{% translate "Add your company domain" %}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if phishing %}
+      <section class="glass pane span-5" aria-labelledby="phishTitle" data-phishing-summary>
+        <h2 class="pane-title" id="phishTitle">{% translate "Phishing practice" %}</h2>
+        {% if phishing.campaign %}
+          <p class="mb-2"><a href="{% url 'awareness:results' phishing.campaign.pk %}" dir="auto">{{ phishing.campaign.name }}</a>:
+            {% blocktranslate with clicked=phishing.totals.clicked total=phishing.totals.total rate=phishing.rate reported=phishing.totals.reported %}{{ clicked }} of {{ total }} fell for it ({{ rate }}%), {{ reported }} reported it.{% endblocktranslate %}</p>
+          <svg class="meter mb-3" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="track" width="100" height="10"/><rect class="fill-{% if phishing.rate >= 30 %}critical{% elif phishing.rate >= 10 %}warning{% else %}good{% endif %}" width="{{ phish_width|stringformat:'s' }}" height="10" rx="5"/></svg>
+          {% for target in phishing.fell %}
+            <div class="person-row">
+              <span dir="auto">{{ target.name|default:target.email }}</span>
+              <span class="text-muted-hisn">{{ target.clicked_at|timesince }}</span>
+            </div>
+          {% empty %}
+            <p class="small text-muted-hisn mb-0">{% translate "Nobody has fallen for a test yet." %}</p>
+          {% endfor %}
+        {% else %}
+          <p class="mb-0"><a href="{% url 'awareness:create' %}">{% translate "Send your team a safe practice phishing email" %}</a></p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
 
   <details class="overview-details">
-    <summary class="h5 mb-3">{% translate "Details" %}</summary>
-  <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
-      <div class="card h-100"><div class="card-body">
-        <h2 class="h6 text-body-secondary">{% translate "Open issues" %}</h2>
-        <p class="fs-3 fw-semibold mb-1"><bdi>{{ counts.total }}</bdi></p>
-        <p class="small mb-0">
-          {% if counts.critical or counts.high %}<span class="text-danger">{% blocktranslate count n=counts.critical|add:counts.high %}{{ n }} urgent{% plural %}{{ n }} urgent{% endblocktranslate %}</span>{% else %}{% translate "No urgent issues" %}{% endif %}
-        </p>
-      </div></div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-      <div class="card h-100"><div class="card-body">
-        <h2 class="h6 text-body-secondary">{% translate "Overdue issues" %}</h2>
-        <p class="fs-3 fw-semibold mb-1 {% if counts.overdue %}text-danger{% endif %}"><bdi>{{ counts.overdue }}</bdi></p>
+    <summary>{% translate "Details" %}</summary>
+    <div class="dash">
+      <div class="glass pane span-4">
+        <h2 class="pane-title">{% translate "Overdue issues" %}</h2>
+        <p class="stat-value mb-1{% if counts.overdue %} tone-critical{% endif %}"><bdi>{{ counts.overdue }}</bdi></p>
         <p class="small mb-0"><a href="{% url 'findings:index' %}?assignee=me">{% blocktranslate count n=counts.mine %}{{ n }} assigned to you{% plural %}{{ n }} assigned to you{% endblocktranslate %}</a></p>
-      </div></div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-      <div class="card h-100"><div class="card-body">
-        <h2 class="h6 text-body-secondary">{% translate "Waiting for a recheck" %}</h2>
-        <p class="fs-3 fw-semibold mb-1"><bdi>{{ counts.awaiting }}</bdi></p>
-        <p class="small mb-0">{% translate "Fixes close only after a recheck confirms them." %}</p>
-      </div></div>
-    </div>
-    <div class="col-sm-6 col-xl-3">
-      <div class="card h-100"><div class="card-body">
-        <h2 class="h6 text-body-secondary">{% translate "Message reviews" %}</h2>
-        <p class="fs-3 fw-semibold mb-1"><bdi>{{ open_reviews }}</bdi></p>
-        <p class="small mb-0">{% blocktranslate count n=reviews_remaining %}{{ n }} review left this month{% plural %}{{ n }} reviews left this month{% endblocktranslate %}</p>
-      </div></div>
-    </div>
-  </div>
+      </div>
+      <div class="glass pane span-4">
+        <h2 class="pane-title">{% translate "Waiting for a recheck" %}</h2>
+        <p class="stat-value mb-1"><bdi>{{ counts.awaiting }}</bdi></p>
+        <p class="small text-muted-hisn mb-0">{% translate "Fixes close only after a recheck confirms them." %}</p>
+      </div>
+      <div class="glass pane span-4">
+        <h2 class="pane-title">{% translate "Message reviews" %}</h2>
+        <p class="stat-value mb-1"><bdi>{{ open_reviews }}</bdi></p>
+        <p class="small text-muted-hisn mb-0">{% blocktranslate count n=reviews_remaining %}{{ n }} review left this month{% plural %}{{ n }} reviews left this month{% endblocktranslate %}</p>
+      </div>
 
-  <div class="row g-4">
-    <div class="col-xl-7">
-      <section aria-labelledby="topIssues">
-        <h2 class="h5" id="topIssues">{% translate "Fix these first" %}</h2>
+      <section class="glass pane span-7" aria-labelledby="topIssues">
+        <h2 class="pane-title" id="topIssues">{% translate "Fix these first" %}<a href="{% url 'findings:index' %}">{% translate "All findings" %}</a></h2>
         {% if top_findings %}
-          <ul class="list-group mb-2">
+          <ul class="list-group list-group-flush">
             {% for finding in top_findings %}
-              <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+              <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-2">
                 <div>
                   <a class="fw-semibold" href="{% url 'findings:detail' finding.pk %}">{{ finding.title }}</a>
-                  <p class="small text-body-secondary mb-0"><bdi dir="ltr">{{ finding.asset }}</bdi>{% if finding.assignee %} · {{ finding.assignee.get_username }}{% endif %}{% if finding.is_overdue %} · <span class="text-danger">{% translate "Overdue" %}</span>{% endif %}</p>
+                  <p class="small text-muted-hisn mb-0"><bdi dir="ltr">{{ finding.asset }}</bdi>{% if finding.assignee %} · {{ finding.assignee.get_username }}{% endif %}{% if finding.is_overdue %} · <span class="tone-critical">{% translate "Overdue" %}</span>{% endif %}</p>
                 </div>
                 <div>{% severity_badge finding.severity %}</div>
               </li>
             {% endfor %}
           </ul>
-          <a href="{% url 'findings:index' %}">{% translate "All findings" %}</a>
         {% else %}
           {% translate "No open issues" as empty_title %}
           {% translate "Open issues from checks and connected services appear here, most urgent first." as empty_text %}
           {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
         {% endif %}
       </section>
-    </div>
-    <div class="col-xl-5">
-      <section aria-labelledby="domainScores" class="mb-4">
-        <h2 class="h5" id="domainScores">{% translate "Domains" %}</h2>
-        {% for row in domains %}
-          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-            <a href="{% url 'domains:detail' row.domain.pk %}"><bdi dir="ltr">{{ row.domain.display_name }}</bdi></a>
-            {% if row.run and row.run.score is not None %}
-              <span>{% blocktranslate with score=row.run.score coverage=row.run.coverage %}Score {{ score }}% · coverage {{ coverage }}%{% endblocktranslate %}</span>
-            {% elif row.run %}
-              <span class="text-body-secondary small">{% translate "Score withheld: not enough evidence" %}</span>
-            {% elif row.domain.is_verified %}
-              <span class="text-body-secondary small">{% translate "No checks yet" %}</span>
-            {% else %}
-              <span class="badge text-bg-warning">{% translate "Pending verification" %}</span>
-            {% endif %}
-          </div>
-        {% empty %}
-          <p class="text-body-secondary">{% translate "No domains yet." %}</p>
-        {% endfor %}
-      </section>
-      <section aria-labelledby="services" class="mb-4">
-        <h2 class="h5" id="services">{% translate "Connected services" %}</h2>
-        {% for connection in connections %}
-          <div class="d-flex justify-content-between align-items-center border-bottom py-2">
-            <a href="{% url 'integrations:detail' connection.pk %}">{{ connection.get_provider_display }}{% if connection.mode == "fixture" %} <span class="badge text-bg-light border">{% translate "Sample data" %}</span>{% endif %}</a>
-            {% if connection.is_stale %}<span class="badge text-bg-warning">{% translate "Stale" %}</span>{% else %}<span class="badge {% if connection.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ connection.get_status_display }}</span>{% endif %}
-          </div>
-        {% empty %}
-          <p class="text-body-secondary"><a href="{% url 'integrations:index' %}">{% translate "Connect Microsoft 365 or Cloudflare read-only" %}</a></p>
-        {% endfor %}
-      </section>
-      <section aria-labelledby="recent">
-        <h2 class="h5" id="recent">{% translate "Recent changes" %}</h2>
-        <ul class="list-unstyled small mb-0">
-          {% for event in recent_events %}
-            <li class="border-bottom py-2"><a href="{% url 'findings:detail' event.finding_id %}">{{ event.finding.title }}</a>: {{ event.get_kind_display }} <span class="text-body-secondary">· {{ event.created_at|timesince }}</span></li>
+
+      <div class="span-5 d-grid gap-3 align-content-start">
+        <section class="glass pane" aria-labelledby="services">
+          <h2 class="pane-title" id="services">{% translate "Connected services" %}</h2>
+          {% for connection in connections %}
+            <div class="person-row align-items-center">
+              <a href="{% url 'integrations:detail' connection.pk %}">{{ connection.get_provider_display }}{% if connection.mode == "fixture" %} <span class="badge text-bg-light border">{% translate "Sample data" %}</span>{% endif %}</a>
+              {% if connection.is_stale %}<span class="badge text-bg-warning">{% translate "Stale" %}</span>{% else %}<span class="badge {% if connection.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">{{ connection.get_status_display }}</span>{% endif %}
+            </div>
           {% empty %}
-            <li class="text-body-secondary">{% translate "Relevant changes from checks and connected services will be listed here." %}</li>
+            <p class="mb-0"><a href="{% url 'integrations:index' %}">{% translate "Connect Microsoft 365 or Cloudflare read-only" %}</a></p>
           {% endfor %}
-        </ul>
-      </section>
+        </section>
+        <section class="glass pane" aria-labelledby="recent">
+          <h2 class="pane-title" id="recent">{% translate "Recent changes" %}</h2>
+          <ul class="list-unstyled small mb-0">
+            {% for event in recent_events %}
+              <li class="person-row"><span><a href="{% url 'findings:detail' event.finding_id %}">{{ event.finding.title }}</a>: {{ event.get_kind_display }}</span><span class="text-muted-hisn text-nowrap">{{ event.created_at|timesince }}</span></li>
+            {% empty %}
+              <li class="text-muted-hisn">{% translate "Relevant changes from checks and connected services will be listed here." %}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      </div>
     </div>
-  </div>
   </details>
 {% endblock %}

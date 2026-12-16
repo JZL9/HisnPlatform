@@ -1,8 +1,8 @@
 {% load i18n %}
 {% with url_name=request.resolver_match.url_name app=request.resolver_match.app_name %}
-<ul class="nav nav-pills flex-column gap-1 app-nav" data-nav="primary">
-  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'home' %} active" aria-current="page{% endif %}" href="{% url 'consultants:home' %}">{% translate "Tickets" %}</a></li>
-  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'payouts' %} active" aria-current="page{% endif %}" href="{% url 'consultants:payouts' %}">{% translate "Payouts" %}</a></li>
-  <li class="nav-item"><a class="nav-link{% if app == 'accounts' %} active" aria-current="page{% endif %}" href="{% url 'accounts:profile' %}">{% translate "My account" %}</a></li>
+<ul class="nav flex-column gap-1 app-nav" data-nav="primary">
+  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'home' %} active" aria-current="page{% endif %}" href="{% url 'consultants:home' %}">{% include "partials/_icon.html" with name="list" %}<span>{% translate "Tickets" %}</span></a></li>
+  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'payouts' %} active" aria-current="page{% endif %}" href="{% url 'consultants:payouts' %}">{% include "partials/_icon.html" with name="card" %}<span>{% translate "Payouts" %}</span></a></li>
+  <li class="nav-item"><a class="nav-link{% if app == 'accounts' %} active" aria-current="page{% endif %}" href="{% url 'accounts:profile' %}">{% include "partials/_icon.html" with name="user" %}<span>{% translate "My account" %}</span></a></li>
 </ul>
 {% endwith %}

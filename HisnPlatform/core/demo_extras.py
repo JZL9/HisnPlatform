@@ -29,6 +29,7 @@ def seed_extras(organization, owner):
         for record in provider.search_domain(domain.name):
             record_exposure(organization, domain.name, record)
     seed_campaign(organization, owner, domains[0].name)
+    seed_history(organization, owner)
     if mail.active_connection(organization) is None:
         connection = mail.start_connection(organization, owner, MailConnection.Provider.FIXTURE)
         mail.finish_consent(connection, owner, {})
@@ -87,3 +88,26 @@ def seed_consultant(password=None):
         availability="Sunday to Thursday", status=ConsultantProfile.Status.VERIFIED,
     ))
     return user
+
+
+def seed_history(organization, owner):
+    """Earlier sample checks, so the dashboard's 12-week score chart has a story to show."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from domains.models import CheckRun
+
+    now = timezone.now()
+    for domain in organization.domains.filter(status="verified"):
+        latest = domain.runs.filter(score__isnull=False).order_by("-created_at").first()
+        if latest is None:
+            continue
+        for weeks_ago, drop in ((10, 27), (8, 21), (6, 14), (4, 9), (2, 4)):
+            run = CheckRun.objects.create(
+                organization=organization, domain=domain, trigger="seed", requested_by=owner,
+                source=CheckRun.Source.FIXTURE, status=CheckRun.Status.COMPLETE,
+                score=max(5, latest.score - drop), coverage=latest.coverage, score_version=latest.score_version,
+            )
+            when = now - timedelta(weeks=weeks_ago)
+            CheckRun.objects.filter(pk=run.pk).update(created_at=when, finished_at=when)

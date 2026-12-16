@@ -7566,6 +7566,19 @@ msgstr[5] "%(used)s من %(count)s مقعد مستخدم."
 msgid "Install it"
 msgstr "طريقة التثبيت"
 
+msgid "Add to browser"
+msgstr "إضافة إلى المتصفح"
+
+#, python-format
+msgid "Open <code dir=\"ltr\">%(address)s</code> in your browser."
+msgstr "افتح <code dir=\"ltr\">%(address)s</code> في متصفحك."
+
+msgid "Turn on Developer mode, choose Load unpacked, then select this folder."
+msgstr "فعّل وضع المطوّر، واختر «تحميل إضافة غير مضغوطة»، ثم حدّد هذا المجلد."
+
+msgid "Return here and reload this page to activate the extension."
+msgstr "عد إلى هنا وأعد تحميل الصفحة لتفعيل الإضافة."
+
 msgid ""
 "Click the button, choose Add, then come back to this page. HISN switches it "
 "on by itself; there is nothing to type."
@@ -7589,3 +7602,47 @@ msgid ""
 msgstr ""
 "سيظهر التثبيت بنقرة واحدة هنا بعد نشر حارس المواقع من حصن في متجر Chrome "
 "وإضافات Edge."
+
+msgid "At risk"
+msgstr "في خطر"
+
+msgid "Fair"
+msgstr "مقبول"
+
+msgid "Manage"
+msgstr "إدارة"
+
+msgid "Strong"
+msgstr "قوي"
+
+msgid "Weak"
+msgstr "ضعيف"
+
+msgid "Week"
+msgstr "الأسبوع"
+
+msgid ""
+"No open issues. New ones from checks and connected services appear here."
+msgstr ""
+"لا توجد مشكلات مفتوحة. ستظهر هنا المشكلات الجديدة من الفحوصات والخدمات "
+"المربوطة."
+
+msgid "Open issues by urgency"
+msgstr "المشكلات المفتوحة حسب الأولوية"
+
+msgid "Open issues split by urgency; the numbers are listed below."
+msgstr "المشكلات المفتوحة موزعة حسب الأولوية؛ الأعداد مذكورة أدناه."
+
+#, python-format
+msgid "Score %(value)s out of 100"
+msgstr "الدرجة %(value)s من 100"
+
+msgid "Score over 12 weeks"
+msgstr "الدرجة خلال 12 أسبوعًا"
+
+#, python-format
+msgid "Score went from %(first)s to %(last)s."
+msgstr "تغيّرت الدرجة من %(first)s إلى %(last)s."
+
+msgid "Show as a table"
+msgstr "عرض كجدول"

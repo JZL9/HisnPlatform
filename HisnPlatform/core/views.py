@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import messages
@@ -14,6 +14,7 @@ from django.views.decorators.http import require_POST
 from accounts import onboarding
 from billing import entitlements
 from billing.plans import PLANS, yearly_prices_exist
+from core import charts
 from core.flags import flag_enabled
 from domains.models import CheckRun
 from findings.models import Finding, FindingEvent
@@ -184,7 +185,31 @@ def overview(request):
     context["phishing"] = _phishing_summary(request, organization)
     context["score"] = _workspace_score(domains)
     context["next_actions"] = _next_actions(request, organization, domains, top)[:3]
+    context.update(_dashboard_charts(organization, domains, counts, context["score"], context["phishing"]))
     return render(request, "core/overview.html", context)
+
+
+def _dashboard_charts(organization, domains, counts, score, phishing):
+    """Geometry for the overview charts, all from data the page already shows."""
+    since = timezone.now() - timedelta(weeks=12)
+    runs = {}
+    for run in CheckRun.objects.filter(domain__organization=organization, score__isnull=False, created_at__gte=since,
+                                       status__in=[CheckRun.Status.COMPLETE, CheckRun.Status.PARTIAL]).only(
+            "domain_id", "score", "created_at"):
+        runs.setdefault(run.domain_id, []).append(run)
+    domain_meters = []
+    for row in domains:
+        run = row["run"]
+        value = run.score if run and run.score is not None else None
+        domain_meters.append({**row, "score": value, "width": charts.meter(value or 0), "tone": charts.tone(value)})
+    return {
+        "score_tone": charts.tone(score["value"]) if score else None,
+        "score_width": charts.meter(score["value"]) if score else 0,
+        "trend": charts.score_trend(runs),
+        "split": charts.severity_split(counts),
+        "domain_meters": domain_meters,
+        "phish_width": charts.meter(phishing["rate"]) if phishing and phishing.get("campaign") else 0,
+    }
 
 
 def healthz(request):
