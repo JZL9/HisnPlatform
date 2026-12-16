@@ -1,0 +1,41 @@
+{% load i18n %}
+<h1 class="h3">{% translate "Consultant directory" %}</h1>
+{% if in_workspace %}
+  <p><a href="{% url 'tickets:index' %}">{% translate "Workspace tickets" %}</a></p>
+{% elif user.is_company %}
+  <p><a href="{% url 'consultants:workspace_directory' %}">{% translate "Open directory in workspace" %}</a></p>
+{% endif %}
+<form method="get" class="border rounded p-3 mb-4">
+  <div class="row g-3">
+    {% for field in form %}
+      <div class="col-sm-6 col-xl-3">
+        <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+  <button class="btn btn-primary mt-3">{% translate "Apply filters" %}</button>
+</form>
+{% for profile in page %}
+  <article class="border-bottom py-3">
+    <div class="d-flex flex-wrap align-items-baseline gap-2">
+      <h2 class="h5 mb-0">{{ profile.display_name }}</h2>
+      <span class="badge text-bg-success">{% translate "Verified" %}</span>
+    </div>
+    <p class="mb-2">{{ profile.specialties }} · {{ profile.languages }}</p>
+    {% if profile.rating_count %}
+      <p class="small text-body-secondary mb-2">
+        {% blocktranslate with score=profile.weighted_rating|floatformat:2 count count=profile.rating_count %}Weighted rating {{ score }} out of 5 from {{ count }} review{% plural %}Weighted rating {{ score }} out of 5 from {{ count }} reviews{% endblocktranslate %}
+      </p>
+    {% endif %}
+    <details class="mb-2">
+      <summary>{% translate "View profile" %}</summary>
+      <div class="pt-2 text-break">{% include "consultants/_profile_details.html" %}</div>
+    </details>
+    {% if can_open %}<a class="btn btn-outline-primary btn-sm" href="{% url 'tickets:open' profile.pk %}">{% translate "Open ticket" %}</a>{% endif %}
+  </article>
+{% empty %}
+  <p>{% translate "No verified consultants match your filters." %}</p>
+{% endfor %}
+{% include "consultants/_pagination.html" %}

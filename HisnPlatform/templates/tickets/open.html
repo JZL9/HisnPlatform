@@ -1,0 +1,15 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Open consultation ticket" %}{% endblock %}
+{% block app_content %}
+  <p><a href="{% url 'consultants:workspace_directory' %}">{% translate "Back to directory" %}</a></p>
+  <div class="row"><div class="col-xl-8">
+    <h1 class="h3">{% translate "Open consultation ticket" %}</h1>
+    <p>{% blocktranslate with name=consultant.display_name %}Send a request to {{ name }}.{% endblocktranslate %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% include "partials/_form.html" %}
+      <button class="btn btn-primary">{% translate "Send request" %}</button>
+    </form>
+  </div></div>
+{% endblock %}

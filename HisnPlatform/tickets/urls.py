@@ -1,0 +1,15 @@
+from django.urls import path
+
+from . import views
+
+app_name = "tickets"
+
+participant_patterns = [
+    path("", views.index, name="index"),
+    path("<int:pk>/", views.detail, name="detail"),
+]
+
+urlpatterns = [
+    path("new/<int:consultant_pk>/", views.open_ticket, name="open"),
+    *participant_patterns,
+]

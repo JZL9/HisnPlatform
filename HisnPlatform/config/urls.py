@@ -23,6 +23,7 @@ urlpatterns = [
     path("app/billing/", include("billing.urls")),
     path("staff/", include("staff.urls")),
     path("consultant/", include("consultants.urls")),
+    path("app/tickets/", include("tickets.urls")),
     path("i18n/", include("django.conf.urls.i18n")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]

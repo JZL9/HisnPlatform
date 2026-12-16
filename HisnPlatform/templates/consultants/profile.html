@@ -1,0 +1,31 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Consultant profile" %}{% endblock %}
+{% block app_content %}
+  <nav class="d-flex gap-3 mb-3" aria-label="{% translate 'Marketplace' %}">
+    <a href="{% url 'consultants:consultant_tickets:index' %}">{% translate "My tickets" %}</a>
+    <a href="{% url 'consultants:directory' %}">{% translate "Consultant directory" %}</a>
+  </nav>
+  <div class="row"><div class="col-xl-8">
+    <h1 class="h3">{% translate "Consultant profile" %}</h1>
+    {% if profile %}
+      <p><span class="badge text-bg-secondary">{{ profile.get_status_display }}</span></p>
+      {% if profile.decision_reason %}<p>{{ profile.decision_reason|linebreaksbr }}</p>{% endif %}
+    {% endif %}
+    {% if profile.status == "pending" %}
+      <p>{% translate "HISN is reviewing your profile. Your application is hidden from the directory during review." %}</p>
+    {% else %}
+      {% if profile.status == "verified" %}
+        <p>{% translate "Saving changes hides your profile until HISN approves it again." %}</p>
+      {% endif %}
+      <form method="post">
+        {% csrf_token %}
+        {% include "partials/_form.html" %}
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" name="action" value="submit">{% translate "Submit for verification" %}</button>
+          <button class="btn btn-outline-secondary" name="action" value="save">{% translate "Save draft" %}</button>
+        </div>
+      </form>
+    {% endif %}
+  </div></div>
+{% endblock %}

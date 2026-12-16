@@ -34,6 +34,7 @@ from .forms import (
 )
 from .middleware import mark_2fa_verified
 from .models import QUEUE_GROUPS, QueueItem, StaffAuditEvent, StaffGroup, StaffInvitation, StaffProfile
+from .queues import KINDS, visible_items
 from .settings_registry import SPECS, InvalidSetting, get_setting
 
 logger = logging.getLogger(__name__)
@@ -145,7 +146,7 @@ def dashboard(request):
     now = timezone.now()
     queues = []
     for code in permissions.queue_groups(request.user):
-        active = QueueItem.objects.filter(queue=code, status__in=QueueItem.ACTIVE)
+        active = visible_items(QueueItem.objects.filter(queue=code, status__in=QueueItem.ACTIVE))
         stats = active.aggregate(total=Count("pk"), breached=Count("pk", filter=Q(due_at__lt=now)),
                                  oldest=Min("created_at"))
         queues.append({"code": code, "label": _queue_label(code), **stats})
@@ -165,7 +166,7 @@ def _queue_or_403(request, queue):
 @staff_required()
 def queue_list(request, queue):
     _queue_or_403(request, queue)
-    items = QueueItem.objects.filter(queue=queue).select_related("assignee")
+    items = visible_items(QueueItem.objects.filter(queue=queue)).select_related("assignee")
     status = request.GET.get("status", "active")
     if status == "active":
         items = items.filter(status__in=QueueItem.ACTIVE)
@@ -182,7 +183,8 @@ def queue_list(request, queue):
 
 def _item(request, queue, pk):
     _queue_or_403(request, queue)
-    return get_object_or_404(QueueItem.objects.select_related("assignee", "organization"), queue=queue, pk=pk)
+    items = visible_items(QueueItem.objects.select_related("assignee", "organization"))
+    return get_object_or_404(items, queue=queue, pk=pk)
 
 
 @staff_required()
@@ -194,7 +196,11 @@ def queue_item(request, queue, pk):
     if permissions.is_lead(request.user, queue):
         members = [p.user for p in StaffProfile.objects.filter(
             memberships__group__name=queue, deactivated_at__isnull=True).select_related("user")]
-    return render(request, "staff/queue_item.html", {
+    kind = KINDS.get(item.kind)
+    template = kind.detail_template if kind else "staff/queue_item.html"
+    if template != "staff/queue_item.html" and item.organization_id:
+        services.grant_customer_view(request.user, item, request=request)
+    return render(request, template, {
         "item": item, "queue_label": _queue_label(queue), "notes": item.notes.select_related("author"),
         "history": history, "members": members, "note_form": NoteForm(),
         "can_claim": item.status == QueueItem.Status.OPEN and item.assignee_id is None,

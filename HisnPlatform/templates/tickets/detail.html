@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{{ ticket.title }}{% endblock %}
+{% block app_content %}
+  <p><a href="{% if user.is_consultant %}{% url 'consultants:consultant_tickets:index' %}{% else %}{% url 'tickets:index' %}{% endif %}">{% translate "Back to tickets" %}</a></p>
+  <div class="row"><div class="col-xl-8">
+    <h1 class="h3 text-break">{{ ticket.title }}</h1>
+    <p><span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span></p>
+    {% if ticket.stuck_reason %}
+      <div class="alert alert-warning">
+        <strong>{% translate "Customer service is reviewing this ticket." %}</strong>
+        {{ ticket.get_stuck_reason_display }}
+      </div>
+    {% endif %}
+    {% if user.is_company and ticket.finding.organization_id == workspace.pk %}
+      <p>{% translate "Related finding" %} <a href="{% url 'findings:detail' ticket.finding_id %}">{{ ticket.finding }}</a></p>
+    {% endif %}
+    {% if actions %}
+      <form method="post" class="d-flex flex-wrap gap-2 mb-4">
+        {% csrf_token %}
+        {% for action, label in actions %}
+          <button class="btn {% if action == 'decline' or action == 'reopen' %}btn-outline-secondary{% else %}btn-primary{% endif %}" name="action" value="{{ action }}">{{ label }}</button>
+        {% endfor %}
+      </form>
+    {% endif %}
+    <h2 class="h5">{% translate "Conversation" %}</h2>
+    <ol class="list-group mb-4">
+      {% for entry in thread %}
+        <li class="list-group-item">
+          <p class="small text-body-secondary mb-2">
+            {% if entry.by_consultant %}{{ ticket.consultant.display_name }}{% else %}{{ ticket.organization.name }}{% endif %}
+            · <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at }}</time>
+          </p>
+          <p class="text-break mb-0">{{ entry.body|linebreaksbr }}</p>
+        </li>
+      {% endfor %}
+    </ol>
+    {% if message_form %}
+      <form method="post">
+        {% csrf_token %}
+        {% include "partials/_form.html" with form=message_form %}
+        <button class="btn btn-primary" name="action" value="message">{% translate "Send message" %}</button>
+      </form>
+    {% endif %}
+  </div></div>
+{% endblock %}

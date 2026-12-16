@@ -1,0 +1,10 @@
+{% extends "staff/queue_item.html" %}
+{% load i18n %}
+{% block staff_content %}
+  {% with ticket=item.subject %}
+    {% if ticket %}
+      <p class="text-break"><strong>{% translate "Ticket" %}</strong> {{ ticket.title }} · {{ ticket.get_status_display }}</p>
+    {% endif %}
+  {% endwith %}
+  {{ block.super }}
+{% endblock %}

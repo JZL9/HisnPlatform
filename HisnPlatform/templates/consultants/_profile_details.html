@@ -1,0 +1,15 @@
+{% load i18n %}
+{% get_current_language as language %}
+{% if language == "ar" and profile.bio_ar %}{{ profile.bio_ar|linebreaks }}{% else %}{{ profile.bio|linebreaks }}{% endif %}
+<dl class="mb-0">
+  <dt>{% translate "Specialties" %}</dt><dd>{{ profile.specialties }}</dd>
+  <dt>{% translate "Languages" %}</dt><dd>{{ profile.languages }}</dd>
+  <dt>{% translate "Years of experience" %}</dt><dd>{{ profile.years_experience }}</dd>
+  <dt>{% translate "Availability" %}</dt><dd>{{ profile.availability }}</dd>
+  {% if profile.certifications %}<dt>{% translate "Certifications" %}</dt><dd>{{ profile.certifications|linebreaksbr }}</dd>{% endif %}
+  {% if profile.portfolio %}<dt>{% translate "Portfolio" %}</dt><dd>{{ profile.portfolio|linebreaksbr }}</dd>{% endif %}
+</dl>
+<ul class="list-inline mb-2">
+  {% if profile.portfolio_url %}<li class="list-inline-item"><a href="{{ profile.portfolio_url }}" rel="noreferrer">{% translate "View portfolio" %}</a></li>{% endif %}
+  {% if profile.website_url %}<li class="list-inline-item"><a href="{{ profile.website_url }}" rel="noreferrer">{% translate "Visit website" %}</a></li>{% endif %}
+</ul>

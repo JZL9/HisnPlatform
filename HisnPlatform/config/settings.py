@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "django_otp",
     "staff",
     "consultants",
+    "tickets",
     "axes",
 ]
 

@@ -1,0 +1,16 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+{% block title %}{% translate "Consultant verification" %}{% endblock %}
+{% block staff_content %}
+  <p><a href="{% url 'staff:queue_item' item.queue item.pk %}">{% translate "Back to queue item" %}</a></p>
+  <h1 class="h3">{{ profile.display_name }}</h1>
+  <p>{{ profile.get_status_display }}</p>
+  <div class="text-break">{% include "consultants/_profile_details.html" %}</div>
+  {% if can_decide %}
+    <form method="post" class="mt-3">
+      {% csrf_token %}
+      {% include "partials/_form.html" %}
+      <button class="btn btn-primary">{% translate "Record decision" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}
