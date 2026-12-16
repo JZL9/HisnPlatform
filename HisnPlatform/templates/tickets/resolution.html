@@ -4,7 +4,7 @@
 {% block staff_content %}
   <p><a href="{% url 'staff:queue_item' item.queue item.pk %}">{% translate "Back to queue item" %}</a></p>
   <h1 class="h3 text-break">{{ ticket.title }}</h1>
-  <p>{% blocktranslate with amount=ticket.quote_halalas|sar %}Paid amount: {{ amount }} SAR{% endblocktranslate %}</p>
+  <p>{% riyal ticket.quote_halalas|sar as amount %}{% blocktranslate %}Paid amount: {{ amount }}{% endblocktranslate %}</p>
   {% if ticket.dispute_reason %}
     <h2 class="h5">{% translate "Dispute reason" %}</h2>
     <p class="text-break">{{ ticket.dispute_reason|linebreaksbr }}</p>
@@ -12,7 +12,7 @@
   {% if ticket.stuck_reason %}<p>{{ ticket.get_stuck_reason_display }}</p>{% endif %}
   {% if refund %}
     <p>{{ refund.get_status_display }}</p>
-    <p>{% blocktranslate with amount=refund.amount_halalas|sar %}Refund requested: {{ amount }} SAR{% endblocktranslate %}</p>
+    <p>{% riyal refund.amount_halalas|sar as amount %}{% blocktranslate %}Refund requested: {{ amount }}{% endblocktranslate %}</p>
     <p class="text-break">{{ refund.reason|linebreaksbr }}</p>
     {% if can_approve %}
       <form method="post">

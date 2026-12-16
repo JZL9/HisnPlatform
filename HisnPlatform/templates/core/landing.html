@@ -32,8 +32,8 @@
                 <span class="text-muted-hisn">/ 100</span>
               </div>
               <ol>
-                <li><span>{% translate "Email can be faked (no DMARC)" %}</span><span class="states"><span class="is-open">{% translate "Open" %}</span><span class="is-fixed">{% translate "Fixed" %} ✓</span></span></li>
-                <li><span>{% translate "Login page without HTTPS redirect" %}</span><span class="states"><span class="is-open">{% translate "Open" %}</span><span class="is-fixed">{% translate "Fixed" %} ✓</span></span></li>
+                <li><span>{% translate "Email can be faked (no DMARC)" %}</span><span class="states"><span class="is-open">{% translate "Open" %}</span><span class="is-fixed">{% translate "Fixed" %} {% include "partials/_icon.html" with name="check" %}</span></span></li>
+                <li><span>{% translate "Login page without HTTPS redirect" %}</span><span class="states"><span class="is-open">{% translate "Open" %}</span><span class="is-fixed">{% translate "Fixed" %} {% include "partials/_icon.html" with name="check" %}</span></span></li>
                 <li><span>{% translate "Old TLS version allowed" %}</span><span class="is-static">{% translate "Next" %}</span></li>
               </ol>
             </div>

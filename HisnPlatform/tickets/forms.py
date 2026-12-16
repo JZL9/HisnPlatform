@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django import forms
-from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_lazy as _, ngettext
 
 from consultants.forms import BootstrapFormMixin
 from findings.models import Finding
@@ -56,11 +56,30 @@ class DisputeForm(BootstrapFormMixin, forms.Form):
     dispute_reason = forms.CharField(label=_("Dispute reason"), max_length=500, widget=forms.Textarea(attrs={"rows": 3}))
 
 
+class StarRating(forms.RadioSelect):
+    """Five Material star icons over plain radio buttons: keyboard and screen readers get a normal radio group."""
+    template_name = "widgets/star_rating.html"
+
+    def __init__(self, attrs=None):
+        super().__init__(attrs, [(n, n) for n in range(1, 6)])
+
+    def build_attrs(self, base_attrs, extra_attrs=None):
+        attrs = super().build_attrs(base_attrs, extra_attrs)
+        attrs.pop("class", None)  # the inputs are hidden behind their star labels
+        return attrs
+
+    def create_option(self, name, value, label, *args, **kwargs):
+        # Translated while rendering, so each visitor gets their own language.
+        label = ngettext("%(count)s star", "%(count)s stars", value) % {"count": value}
+        return super().create_option(name, value, label, *args, **kwargs)
+
+
 class RatingForm(BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Rating
         fields = ("stars", "expertise", "communication", "timeliness", "comment")
-        widgets = {"comment": forms.Textarea(attrs={"rows": 3})}
+        widgets = {"stars": StarRating(), "expertise": StarRating(), "communication": StarRating(),
+                   "timeliness": StarRating(), "comment": forms.Textarea(attrs={"rows": 3})}
 
 
 class ReplyForm(BootstrapFormMixin, forms.ModelForm):

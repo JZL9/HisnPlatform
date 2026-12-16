@@ -21,7 +21,7 @@
         <h2 class="h5">{% translate "Telegram" %}</h2>
         <p class="small text-body-secondary">{% translate "Telegram messages only say that there is a new alert, with a link to HISN. They never include domain names, findings or customer data." %}</p>
         {% if preference.telegram_ready %}
-          <p>✓ {% translate "Telegram alerts are on." %}</p>
+          <p>{% include "partials/_icon.html" with name="check" %} {% translate "Telegram alerts are on." %}</p>
           <form method="post" action="{% url 'notifications:telegram_disconnect' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Turn off Telegram" %}</button></form>
         {% elif not telegram_allowed %}
           <p class="mb-0">{% translate "Telegram alerts are available on the Business plan." %}</p>

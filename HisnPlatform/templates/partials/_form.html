@@ -6,7 +6,13 @@
 {% endif %}
 {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 {% for field in form.visible_fields %}
-  {% if field.widget_type == "checkbox" %}
+  {% if field.widget_type == "starrating" %}
+    <fieldset class="mb-3">
+      <legend class="form-label fs-6 mb-1">{{ field.label }}</legend>
+      {{ field }}
+      {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{% for error in field.errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>{% endif %}
+    </fieldset>
+  {% elif field.widget_type == "checkbox" %}
     <div class="form-check mb-3">
       {{ field }}
       <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>

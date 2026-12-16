@@ -1,0 +1,1 @@
+{% load i18n hisn %}{% blocktranslate with stars=value|floatformat:"-1" asvar stars_label %}{{ stars }} out of 5 stars{% endblocktranslate %}<span class="stars" role="img" aria-label="{{ stars_label }}" title="{{ stars_label }}">{% for name in value|star_icons %}{% include "partials/_icon.html" with name=name cls="star-"|add:name %}{% endfor %}</span>

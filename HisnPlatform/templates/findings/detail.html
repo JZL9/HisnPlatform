@@ -25,7 +25,7 @@
   {% if finding.status == "awaiting" %}
     <div class="alert alert-info" role="status">{% translate "Marked as fixed. It closes only when a recheck confirms the change." %}</div>
   {% elif finding.status == "resolved" %}
-    <div class="alert alert-success" role="status">✓ {% blocktranslate with when=finding.resolved_at|date:"Y-m-d H:i" %}Verified fixed by a recheck on {{ when }}.{% endblocktranslate %}</div>
+    <div class="alert alert-success" role="status">{% include "partials/_icon.html" with name="check" %} {% blocktranslate with when=finding.resolved_at|date:"Y-m-d H:i" %}Verified fixed by a recheck on {{ when }}.{% endblocktranslate %}</div>
   {% elif active_exception %}
     <div class="alert alert-secondary" role="status">{% blocktranslate with until=active_exception.expires_at|date:"Y-m-d" reason=active_exception.reason %}Risk accepted until {{ until }}: {{ reason }}{% endblocktranslate %}</div>
   {% endif %}

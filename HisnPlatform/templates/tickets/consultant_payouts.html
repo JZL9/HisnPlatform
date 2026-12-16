@@ -15,7 +15,7 @@
       <caption class="visually-hidden">{% translate "Earnings" %}</caption>
       <thead><tr><th scope="col">{% translate "Ticket" %}</th><th scope="col">{% translate "Paid by the company" %}</th><th scope="col">{% translate "HISN commission" %}</th><th scope="col">{% translate "Your share" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
       <tbody>{% for p in payouts %}
-        <tr data-payout="{{ p.status }}"><td dir="auto">{{ p.ticket.title }}</td><td><bdi>{{ p.gross_halalas|sar }}</bdi></td><td><bdi>{{ p.commission_halalas|sar }}</bdi></td><td><bdi>{{ p.net_halalas|sar }}</bdi> {% translate "SAR" %}</td>
+        <tr data-payout="{{ p.status }}"><td dir="auto">{{ p.ticket.title }}</td><td>{% riyal p.gross_halalas|sar %}</td><td>{% riyal p.commission_halalas|sar %}</td><td>{% riyal p.net_halalas|sar %}</td>
           <td>{{ p.get_status_display }}{% if p.status == "recorded" and p.transfer_error %}<div class="small text-warning-emphasis">{% translate "The automatic transfer did not go through. HISN will pay it by hand." %}</div>{% endif %}{% if p.paid_at %}<div class="small text-body-secondary">{{ p.paid_at|date:"Y-m-d" }} · <bdi dir="ltr">{{ p.bank_reference }}</bdi></div>{% endif %}</td></tr>
       {% endfor %}</tbody>
     </table></div>

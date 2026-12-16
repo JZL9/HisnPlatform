@@ -1,4 +1,7 @@
 from django import template
+from django.templatetags.static import static
+from django.utils.html import format_html
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from domains.controls import REASONS, SEVERITY_LABELS, control_for
@@ -116,3 +119,28 @@ def person(user):
     if not user:
         return ""
     return user.get_full_name() or user.get_username()
+
+
+@register.filter
+def star_icons(value):
+    """Five icon names for a 0-5 rating, rounded to the nearest half star."""
+    try:
+        halves = round(float(value) * 2)
+    except (TypeError, ValueError):
+        halves = 0
+    halves = max(0, min(10, halves))
+    return ["star"] * (halves // 2) + ["star-half"] * (halves % 2) + ["star-empty"] * (5 - halves // 2 - halves % 2)
+
+
+@register.simple_tag
+def riyal(amount):
+    """An amount with the official Saudi riyal symbol, laid out as SAMA's guideline asks.
+
+    The symbol sits to the left of the number (and of any minus sign) in Arabic and English, with a space between
+    them, at the height of the text and in its colour, never mirrored. Screen readers hear the number, then "SAR".
+    """
+    return format_html(
+        '<span class="money" dir="ltr"><svg class="riyal" aria-hidden="true" focusable="false">'
+        '<use href="{}#riyal"></use></svg>\u00a0<span class="money-value">{}</span>'
+        '<span class="visually-hidden"> {}</span></span>',
+        static("img/icons.svg"), amount, gettext("SAR"))

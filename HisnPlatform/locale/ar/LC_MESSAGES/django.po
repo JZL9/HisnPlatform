@@ -8108,3 +8108,27 @@ msgid ""
 msgstr ""
 "يؤمّن يوسف المتجر الإلكتروني مقابل 1,800 ريال، ويحوّل له حصن المبلغ تلقائيًا"
 " بعد خصم رسومه البالغة 20%."
+
+msgid "%(price)s / month"
+msgstr "%(price)s / شهريًا"
+
+msgid "%(price)s every month"
+msgstr "%(price)s شهريًا"
+
+msgid "Fixed quote: %(amount)s"
+msgstr "عرض سعر ثابت: %(amount)s"
+
+msgid "Paid amount: %(amount)s"
+msgstr "المبلغ المدفوع: %(amount)s"
+
+msgid "Refund requested: %(amount)s"
+msgstr "الاسترداد المطلوب: %(amount)s"
+
+msgid "%(count)s star"
+msgid_plural "%(count)s stars"
+msgstr[0] "%(count)s نجوم"
+msgstr[1] "نجمة واحدة"
+msgstr[2] "نجمتان"
+msgstr[3] "%(count)s نجوم"
+msgstr[4] "%(count)s نجمة"
+msgstr[5] "%(count)s نجمة"

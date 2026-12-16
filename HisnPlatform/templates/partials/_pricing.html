@@ -1,11 +1,11 @@
-{% load i18n %}
+{% load i18n hisn %}
 <div class="plans" data-plans>
   {% for plan in plans %}
     <article class="plan{% if plan.is_featured %} is-featured{% endif %}" data-plan="{{ plan.code }}" aria-labelledby="plan-{{ plan.code }}">
       {% if plan.is_featured %}<span class="badge-featured">{% translate "Most popular" %}</span>{% endif %}
       <h3 class="h4 mb-0" id="plan-{{ plan.code }}">{{ plan.name }}</h3>
       <p class="plan-price">
-        {% blocktranslate with price=plan.monthly_price_sar|floatformat:0 %}<bdi>{{ price }}</bdi> SAR / month{% endblocktranslate %}
+        {% riyal plan.monthly_price_sar|floatformat:0 as price %}{% blocktranslate %}{{ price }} / month{% endblocktranslate %}
       </p>
       <p class="plan-for">{{ plan.best_for }}</p>
       <ul>

@@ -26,6 +26,7 @@
     <p class="mb-2">{{ profile.specialties }} · {{ profile.languages }}</p>
     {% if profile.public_rating_count %}
       <p class="small text-body-secondary mb-2">
+        {% include "partials/_stars.html" with value=profile.weighted_rating %}
         {% blocktranslate with score=profile.weighted_rating|floatformat:2 count count=profile.public_rating_count %}Weighted rating {{ score }} out of 5 from {{ count }} review{% plural %}Weighted rating {{ score }} out of 5 from {{ count }} reviews{% endblocktranslate %}
       </p>
     {% endif %}
@@ -34,7 +35,7 @@
       <div class="pt-2 text-break">{% include "consultants/_profile_details.html" %}</div>
       {% for review in profile.recent_reviews %}
         <div class="border-top pt-2 mt-2">
-          <p class="mb-1">{% blocktranslate with stars=review.rating.stars %}{{ stars }} out of 5 stars{% endblocktranslate %}</p>
+          <p class="mb-1">{% include "partials/_stars.html" with value=review.rating.stars %}</p>
           <p class="small text-body-secondary mb-1">
             {% blocktranslate with expertise=review.rating.expertise communication=review.rating.communication timeliness=review.rating.timeliness %}Expertise {{ expertise }}/5 · Communication {{ communication }}/5 · Timeliness {{ timeliness }}/5{% endblocktranslate %}
           </p>

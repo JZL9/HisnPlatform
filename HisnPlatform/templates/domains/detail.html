@@ -35,11 +35,11 @@
   {% endif %}
 
   {% if domain.is_verified %}
-    <p class="text-success mb-3">✓ {% blocktranslate with date=domain.verified_at|date:"Y-m-d" %}Ownership verified on {{ date }}. HISN re-confirms it weekly.{% endblocktranslate %}</p>
+    <p class="text-success mb-3">{% include "partials/_icon.html" with name="check" %} {% blocktranslate with date=domain.verified_at|date:"Y-m-d" %}Ownership verified on {{ date }}. HISN re-confirms it weekly.{% endblocktranslate %}</p>
   {% elif not workspace.is_demo %}
     <section class="card mb-4" aria-labelledby="verifyTitle">
       <div class="card-body">
-        <h2 class="h5" id="verifyTitle">⏳ {% translate "Prove you own this domain" %}</h2>
+        <h2 class="h5" id="verifyTitle">{% include "partials/_icon.html" with name="hourglass" %} {% translate "Prove you own this domain" %}</h2>
         <p class="text-body-secondary">{% translate "Add this TXT record in your DNS provider. It can take a few minutes to appear. No check runs before ownership is proven." %}</p>
         <dl class="row mb-0">
           <dt class="col-sm-3">{% translate "Type" %}</dt><dd class="col-sm-9"><code>TXT</code></dd>

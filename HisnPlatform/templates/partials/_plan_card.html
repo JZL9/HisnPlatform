@@ -1,9 +1,9 @@
-{% load i18n %}
+{% load i18n hisn %}
 <div class="card h-100 plan-card{% if current_plan and current_plan.code == plan.code %} border-primary{% endif %}">
   <div class="card-body d-flex flex-column">
     <h2 class="h4">{{ plan.name }}{% if current_plan and current_plan.code == plan.code %} <span class="badge text-bg-primary fs-6">{% translate "Current" %}</span>{% endif %}</h2>
     <p class="fs-3 fw-semibold mb-1">
-      {% blocktranslate with price=plan.monthly_price_sar|floatformat:0 %}<bdi>{{ price }}</bdi> SAR / month{% endblocktranslate %}
+      {% riyal plan.monthly_price_sar|floatformat:0 as price %}{% blocktranslate %}{{ price }} / month{% endblocktranslate %}
     </p>
     <p class="small text-body-secondary">
       {% blocktranslate with domains=plan.max_domains members=plan.max_members %}<bdi>{{ domains }}</bdi> domains · <bdi>{{ members }}</bdi> members{% endblocktranslate %}

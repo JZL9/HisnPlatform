@@ -937,3 +937,39 @@ details > summary { cursor: pointer; }
   .fortress-wall .stone, .fortress-wall .merlon { fill: Canvas; stroke: CanvasText; }
   .fortress-wall .on, .fortress-wall.is-crowned .merlon { fill: CanvasText; }
 }
+
+/* Star ratings: Material Symbols stars. Empty stars are outlines, so the state never rests on colour alone. */
+:root { --star: #a86f00; --star-off: #7f8b86; }
+[data-bs-theme="dark"] { --star: #f5bd3d; --star-off: #93a19b; }
+.stars { display: inline-flex; gap: 0.1em; vertical-align: -0.15em; }
+.stars .icon { inline-size: 1.15em; block-size: 1.15em; vertical-align: 0; }
+.stars .star-star, .stars .star-star-half { color: var(--star); }
+.stars .star-star-empty { color: var(--star-off); }
+[dir="rtl"] .stars .star-star-half { transform: scaleX(-1); }
+
+.star-input { display: inline-flex; gap: 0.15rem; }
+.star-input input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; pointer-events: none; }
+.star-input label { cursor: pointer; padding: 0.2rem; border-radius: 0.5rem; line-height: 0; }
+.star-input .icon { inline-size: 2rem; block-size: 2rem; vertical-align: 0; transition: transform 0.12s ease; }
+.star-input .star-off { color: var(--star-off); }
+.star-input .star-on { color: var(--star); display: none; }
+.star-input input:checked + label .star-on, .star-input label:has(~ input:checked) .star-on { display: inline; }
+.star-input input:checked + label .star-off, .star-input label:has(~ input:checked) .star-off { display: none; }
+@media (hover: hover) {
+  .star-input:hover label .star-on { display: none; }
+  .star-input:hover label .star-off { display: inline; }
+  .star-input label:hover .star-on, .star-input label:has(~ label:hover) .star-on { display: inline; }
+  .star-input label:hover .star-off, .star-input label:has(~ label:hover) .star-off { display: none; }
+  .star-input label:hover .icon { transform: scale(1.12); }
+}
+.star-input input:focus-visible + label { outline: 2px solid var(--hisn-oasis); outline-offset: 1px; }
+.star-input input.is-invalid + label .star-off { color: var(--status-critical); }
+@media (prefers-reduced-motion: reduce) { .star-input .icon { transition: none; } }
+@media (forced-colors: active) { .star-input .star-on, .stars .star-star, .stars .star-star-half { color: Highlight; } }
+
+/* Saudi riyal symbol (SAMA guideline): left of the number with a space, as tall as the text, in the text colour,
+   never mirrored, with clear space of a third of its height. */
+.money { white-space: nowrap; unicode-bidi: isolate; }
+.riyal { inline-size: 0.617em; block-size: 0.69em; vertical-align: 0; margin-inline: 0.24em 0; fill: currentColor; overflow: visible; }
+.money:first-child .riyal { margin-inline-start: 0; }
+@media (forced-colors: active) { .riyal { fill: CanvasText; } }

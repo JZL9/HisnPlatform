@@ -42,13 +42,13 @@ class LandingPageTests(TestCase):
         for plan in PLANS:
             self.assertIn(f'data-plan="{plan.code}"', html)
             if plan.is_paid:
-                self.assertIn(f"<bdi>{plan.monthly_price_sar:.0f}</bdi>", html)
+                self.assertIn(f'<span class="money-value">{plan.monthly_price_sar:.0f}</span>', html)
         self.assertEqual(html.count('class="badge-featured"'), 1)
         changed = tuple(dataclasses.replace(p, amount_halalas=12300) if p.code == "essential" else p
                         for p in PLANS)
         with mock.patch("core.views.PLANS", changed):
             html = self.client.get(reverse("core:home")).content.decode()
-        self.assertIn("<bdi>123</bdi>", html)
+        self.assertIn('<span class="money-value">123</span>', html)
 
     def test_highlights_stay_within_five(self):
         for plan in PLANS:

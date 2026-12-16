@@ -52,11 +52,11 @@
           <div class="d-flex gap-2 align-items-center">
             {% if row.run and row.run.score is not None %}<span class="badge text-bg-light border">{% blocktranslate with score=row.run.score %}Score {{ score }}%{% endblocktranslate %}</span>{% endif %}
             {% if row.domain.is_verified %}
-              <span class="badge text-bg-success">✓ {% translate "Verified" %}</span>
+              <span class="badge text-bg-success">{% include "partials/_icon.html" with name="check" %} {% translate "Verified" %}</span>
             {% elif row.domain.status == "lapsed" %}
               <span class="badge text-bg-danger">{% translate "Ownership lapsed" %}</span>
             {% else %}
-              <span class="badge text-bg-warning">⏳ {% translate "Pending verification" %}</span>
+              <span class="badge text-bg-warning">{% include "partials/_icon.html" with name="hourglass" %} {% translate "Pending verification" %}</span>
             {% endif %}
           </div>
         </li>

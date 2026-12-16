@@ -7,11 +7,11 @@
     <h1 class="h3 text-break">{{ ticket.title }}</h1>
     <p><span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span></p>
     {% if ticket.quote_halalas %}
-      <p>{% blocktranslate with amount=ticket.quote_halalas|sar %}Fixed quote: {{ amount }} SAR{% endblocktranslate %}</p>
+      <p>{% riyal ticket.quote_halalas|sar as amount %}{% blocktranslate %}Fixed quote: {{ amount }}{% endblocktranslate %}</p>
       {% if demo_payment %}<p class="small text-body-secondary" data-demo-payment>{% translate "In a real workspace you would accept this quote and pay through Moyasar here. The demo never charges anything." %}</p>{% endif %}
     {% endif %}
     {% if ticket.refund %}
-      <p>{{ ticket.refund.get_status_display }} · {% blocktranslate with amount=ticket.refund.amount_halalas|sar %}{{ amount }} SAR{% endblocktranslate %}</p>
+      <p>{{ ticket.refund.get_status_display }} · {% riyal ticket.refund.amount_halalas|sar %}</p>
     {% endif %}
     {% if ticket.dispute_reason %}<p class="text-break">{{ ticket.dispute_reason|linebreaksbr }}</p>{% endif %}
     {% if ticket.stuck_reason %}
@@ -66,7 +66,7 @@
     </ol>
     {% if rating %}
       <h2 class="h5">{% translate "Rating" %}</h2>
-      <p>{% blocktranslate with stars=rating.stars %}{{ stars }} out of 5 stars{% endblocktranslate %} · {{ rating.get_visibility_display }}</p>
+      <p>{% include "partials/_stars.html" with value=rating.stars %} · {{ rating.get_visibility_display }}</p>
       <p class="text-break">{{ rating.comment|linebreaksbr }}</p>
       {% if reply %}
         <h3 class="h6">{% translate "Consultant reply" %}</h3>
