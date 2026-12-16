@@ -30,7 +30,7 @@
   <li class="nav-item"><a class="nav-link{% if app == 'findings' %} active" aria-current="page{% endif %}" href="{% url 'findings:index' %}">{% translate "Findings" %}</a></li>
   {% if mailguard_on %}
     {% if mail_ok %}
-      <li class="nav-item"><a class="nav-link{% if app == 'reviews' %} active" aria-current="page{% endif %}" href="{% url 'reviews:index' %}">{% translate "Email protection" %}</a></li>
+      <li class="nav-item"><a class="nav-link{% if app == 'reviews' or app == 'mailguard' or app == 'brandwatch' or app == 'breaches' or app == 'awareness' %} active" aria-current="page{% endif %}" href="{% url 'mailguard:index' %}">{% translate "Email protection" %}</a></li>
     {% else %}
       <li class="nav-item nav-locked d-flex align-items-center gap-2 px-3 py-2" data-locked-feature="mail_flag">
         {% include "partials/_icon.html" with name="lock" %}<span class="flex-grow-1">{% translate "Email protection" %}</span>
@@ -41,7 +41,7 @@
     <li class="nav-item"><a class="nav-link{% if app == 'reviews' %} active" aria-current="page{% endif %}" href="{% url 'reviews:index' %}">{% translate "Message review" %}</a></li>
   {% endif %}
   {% if marketplace_on %}
-    <li class="nav-item"><span class="nav-link disabled" aria-disabled="true">{% translate "Experts" %} <span class="small">({% translate "coming soon" %})</span></span></li>
+    <li class="nav-item"><a class="nav-link{% if app == 'consultants' or app == 'tickets' %} active" aria-current="page{% endif %}" href="{% url 'consultants:workspace_directory' %}">{% translate "Experts" %}</a></li>
   {% endif %}
   <li class="nav-item"><a class="nav-link{% if app == 'reports' %} active" aria-current="page{% endif %}" href="{% url 'reports:index' %}">{% translate "Reports" %}</a></li>
 </ul>

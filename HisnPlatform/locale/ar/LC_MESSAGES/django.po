@@ -6600,3 +6600,398 @@ msgstr "اخترت وضع <strong>%(mode)s</strong>."
 #, python-format
 msgid "checked %(when)s ago"
 msgstr "فُحص قبل %(when)s"
+
+#, python-format
+msgid "A domain imitating yours can now send email: %(asset)s"
+msgstr "نطاق ينتحل نطاقك أصبح قادرًا على إرسال البريد: %(asset)s"
+
+#, python-format
+msgid "A domain imitating yours was registered: %(asset)s"
+msgstr "سُجّل نطاق ينتحل نطاقك: %(asset)s"
+
+#, python-format
+msgid "A reported email was confirmed as phishing: %(reference)s"
+msgstr "تأكد أن رسالة مُبلّغ عنها رسالة تصيّد: %(reference)s"
+
+msgid "An employee reported this message."
+msgstr "أبلغ موظف عن هذه الرسالة."
+
+msgid ""
+"Ask staff to forward suspicious emails here as an attachment. Only addresses"
+" on your verified domains can report. HISN replies with a verdict and keeps "
+"no message text."
+msgstr ""
+"اطلب من الموظفين إعادة توجيه الرسائل المشبوهة إلى هنا كمرفق. يمكن الإبلاغ "
+"فقط من عناوين نطاقاتك الموثّقة. يرد حصن بالحكم ولا يحتفظ بنص الرسالة."
+
+msgid "Assigned training"
+msgstr "تدريب مُسند"
+
+msgid "BREACH_PROVIDER must be set to 'mock'."
+msgstr "يجب ضبط BREACH_PROVIDER على 'mock'."
+
+msgid "Back to reported emails"
+msgstr "العودة إلى الرسائل المُبلّغ عنها"
+
+#, python-format
+msgid "Breach date: %(date)s"
+msgstr "تاريخ التسريب: %(date)s"
+
+msgid "Breached addresses"
+msgstr "العناوين المسرّبة"
+
+msgid "Breached credential alerts"
+msgstr "تنبيهات تسريب بيانات الدخول"
+
+msgid "By department"
+msgstr "حسب القسم"
+
+msgid "By person"
+msgstr "حسب الشخص"
+
+msgid "CEO request"
+msgstr "طلب من الرئيس التنفيذي"
+
+msgid "CSV file"
+msgstr "ملف CSV"
+
+msgid "Campaign name"
+msgstr "اسم الحملة"
+
+msgid "Campaign pages"
+msgstr "صفحات الحملات"
+
+msgid "Campaigns"
+msgstr "الحملات"
+
+msgid "Can send email"
+msgstr "يمكنه إرسال البريد"
+
+msgid "Cancel campaign"
+msgstr "إلغاء الحملة"
+
+msgid "Check for unexpected mail forwarding rules."
+msgstr "تحقق من عدم وجود قواعد إعادة توجيه بريد غير متوقعة."
+
+#, python-format
+msgid ""
+"Check lines %(lines)s. Each row must be valid and use a verified workspace "
+"domain or subdomain."
+msgstr ""
+"راجع الأسطر %(lines)s. يجب أن يكون كل سطر صالحًا ويستخدم نطاقًا موثّقًا "
+"لمساحة العمل أو نطاقًا فرعيًا منه."
+
+msgid "Clicked"
+msgstr "نقر"
+
+#, python-format
+msgid "Company email addresses appeared in a data breach: %(reference)s"
+msgstr "ظهرت عناوين بريد الشركة في تسريب بيانات: %(reference)s"
+
+msgid "Confirm phishing and quarantine copies"
+msgstr "تأكيد التصيّد وعزل النسخ"
+
+#, python-format
+msgid "Confirmed as phishing. %(count)s copies were quarantined."
+msgstr "تأكد أنها رسالة تصيّد. عُزلت %(count)s نسخة."
+
+msgid "Confirmed phishing"
+msgstr "تصيّد مؤكد"
+
+msgid ""
+"Copies in other mailboxes are quarantined only in Quarantine or Block mode."
+msgstr "تُعزل النسخ في صناديق البريد الأخرى فقط في وضع العزل أو الحظر."
+
+msgid "Copies quarantined"
+msgstr "النسخ المعزولة"
+
+msgid "Create a phishing simulation"
+msgstr "إنشاء محاكاة تصيّد"
+
+msgid "Create campaign"
+msgstr "إنشاء الحملة"
+
+msgid "Decided"
+msgstr "القرار"
+
+msgid "Delivered"
+msgstr "تم التسليم"
+
+msgid "Demo workspaces cannot send simulation email."
+msgstr "لا يمكن لمساحات العمل التجريبية إرسال بريد المحاكاة."
+
+msgid "Department"
+msgstr "القسم"
+
+msgid "Difficulty"
+msgstr "الصعوبة"
+
+msgid "Dismissed as harmless"
+msgstr "استُبعد كغير ضار"
+
+msgid "Easy"
+msgstr "سهل"
+
+msgid "Email protection sections"
+msgstr "أقسام حماية البريد"
+
+msgid "Email template"
+msgstr "قالب الرسالة"
+
+msgid "Employee notification must be acknowledged before sending."
+msgstr "يجب الإقرار بإبلاغ الموظفين قبل الإرسال."
+
+msgid "Employees have been informed according to company policy"
+msgstr "أُبلغ الموظفون وفق سياسة الشركة"
+
+msgid ""
+"Every day HISN checks hundreds of misspellings, look-alike letters and other"
+" endings of your verified domains. A lookalike with mail servers (MX) is "
+"ready to send phishing in your name."
+msgstr ""
+"يفحص حصن يوميًا مئات الأخطاء الإملائية والأحرف المتشابهة والامتدادات الأخرى "
+"لنطاقاتك الموثّقة. النطاق المشابه الذي لديه خوادم بريد (MX) جاهز لإرسال "
+"رسائل تصيّد باسمك."
+
+msgid "Every target must use a currently verified workspace domain."
+msgstr "يجب أن يستخدم كل مستهدف نطاقًا موثّقًا حاليًا لمساحة العمل."
+
+msgid "First seen"
+msgstr "أول ظهور"
+
+msgid "HISN checked the email you reported"
+msgstr "فحص حصن الرسالة التي أبلغت عنها"
+
+msgid "Handled"
+msgstr "تمت المعالجة"
+
+msgid "Hard"
+msgstr "صعب"
+
+msgid "Harmless"
+msgstr "غير ضار"
+
+msgid ""
+"I confirm that employees have been informed according to company policy."
+msgstr "أؤكد أن الموظفين أُبلغوا وفق سياسة الشركة."
+
+msgid "Imitates"
+msgstr "ينتحل"
+
+msgid "Invoice"
+msgstr "فاتورة"
+
+msgid "Leave blank to send as soon as you start the campaign."
+msgstr "اتركه فارغًا للإرسال فور بدء الحملة."
+
+msgid "Lookalike domains"
+msgstr "النطاقات المشابهة"
+
+msgid "Mark as handled"
+msgstr "تعليم كمُعالج"
+
+msgid "Mark reported"
+msgstr "تعليم كمُبلّغ عنه"
+
+msgid "Marked as not phishing."
+msgstr "عُلّمت بأنها ليست تصيّدًا."
+
+msgid "No"
+msgstr "لا"
+
+msgid "No breaches found for this workspace."
+msgstr "لم تُعثر على تسريبات لمساحة العمل هذه."
+
+msgid "No campaigns yet."
+msgstr "لا توجد حملات بعد."
+
+msgid "No longer registered"
+msgstr "لم يعد مسجلًا"
+
+msgid "No registered lookalikes found yet. HISN checks again every day."
+msgstr "لم تُعثر على نطاقات مشابهة مسجلة بعد. يفحص حصن مجددًا كل يوم."
+
+msgid "No repeat clickers in this workspace."
+msgstr "لا يوجد من نقر أكثر من مرة في مساحة العمل هذه."
+
+msgid "No reports yet."
+msgstr "لا توجد بلاغات بعد."
+
+msgid "Not phishing"
+msgstr "ليست تصيّدًا"
+
+msgid "Only a draft campaign can be started."
+msgstr "يمكن بدء الحملة المسودة فقط."
+
+msgid "Opened"
+msgstr "فُتحت"
+
+msgid "Parcel"
+msgstr "طرد"
+
+msgid "Password reset"
+msgstr "إعادة تعيين كلمة المرور"
+
+msgid "Paste targets"
+msgstr "لصق المستهدفين"
+
+msgid "Person"
+msgstr "الشخص"
+
+msgid "Phishing awareness"
+msgstr "التوعية بالتصيّد"
+
+msgid "Phishing tests"
+msgstr "اختبارات التصيّد"
+
+msgid "Provide at least one target."
+msgstr "أدخل مستهدفًا واحدًا على الأقل."
+
+msgid "Provide at most 500 target rows."
+msgstr "أدخل 500 سطر مستهدف كحد أقصى."
+
+msgid "Recommended actions"
+msgstr "الإجراءات الموصى بها"
+
+msgid "Reported"
+msgstr "أُبلغ عنها"
+
+msgid "Reported by"
+msgstr "المُبلّغ"
+
+msgid "Reported by an employee"
+msgstr "أبلغ عنها موظف"
+
+msgid "Reported email"
+msgstr "رسالة مُبلّغ عنها"
+
+msgid "Reported emails"
+msgstr "الرسائل المُبلّغ عنها"
+
+msgid "Reset the password for each affected account."
+msgstr "أعد تعيين كلمة مرور كل حساب متأثر."
+
+msgid "Saved."
+msgstr "تم الحفظ."
+
+msgid "Scheduled send time"
+msgstr "وقت الإرسال المجدول"
+
+msgid "Scored mail"
+msgstr "البريد المقيّم"
+
+msgid "Send now"
+msgstr "إرسال الآن"
+
+msgid "Sending"
+msgstr "جارٍ الإرسال"
+
+msgid "Start with scheduled time"
+msgstr "البدء في الوقت المجدول"
+
+msgid "Takedown requested"
+msgstr "طُلبت الإزالة"
+
+msgid "Targets"
+msgstr "المستهدفون"
+
+#, python-format
+msgid ""
+"Thank you for reporting this email. HISN checked it.\n"
+"\n"
+"Verdict: %(verdict)s\n"
+"%(reasons)s\n"
+"\n"
+"Do not open its links or attachments while your team reviews it."
+msgstr ""
+"شكرًا لإبلاغك عن هذه الرسالة. فحصها حصن.\n"
+"\n"
+"الحكم: %(verdict)s\n"
+"%(reasons)s\n"
+"\n"
+"لا تفتح روابطها أو مرفقاتها بينما يراجعها فريقك."
+
+msgid "The target list must be 200 KB or smaller."
+msgstr "يجب ألا يتجاوز حجم قائمة المستهدفين 200 كيلوبايت."
+
+msgid "The uploaded file must have the text/csv content type."
+msgstr "يجب أن يكون نوع محتوى الملف المرفوع text/csv."
+
+msgid "This campaign has already ended."
+msgstr "انتهت هذه الحملة بالفعل."
+
+msgid ""
+"To take a lookalike down, report it to its registrar's abuse contact and, "
+"for .sa names, to SaudiNIC."
+msgstr ""
+"لإزالة نطاق مشابه، أبلغ جهة إساءة الاستخدام لدى مسجّله، وللنطاقات ‎.sa أبلغ "
+"المركز السعودي لمعلومات الشبكة (SaudiNIC)."
+
+msgid "Totals"
+msgstr "الإجماليات"
+
+msgid "Turn on multi-factor authentication (MFA)."
+msgstr "فعّل التحقق متعدد العوامل (MFA)."
+
+msgid "Upload a CSV file or paste targets. Choose one method."
+msgstr "ارفع ملف CSV أو الصق المستهدفين. اختر طريقة واحدة."
+
+msgid ""
+"Use UTF-8 with the header email,name,department. Maximum 500 rows and 200 "
+"KB."
+msgstr ""
+"استخدم ترميز UTF-8 مع الترويسة email,name,department. الحد الأقصى 500 سطر "
+"و200 كيلوبايت."
+
+msgid ""
+"Use one email per line. To include a name and department, separate the "
+"fields with commas."
+msgstr "عنوان بريد في كل سطر. لإضافة الاسم والقسم افصل الحقول بفواصل."
+
+msgid "Use the CSV header email,name,department."
+msgstr "استخدم ترويسة CSV التالية: email,name,department."
+
+msgid "Use valid UTF-8 CSV for the target list."
+msgstr "استخدم ملف CSV صالحًا بترميز UTF-8 لقائمة المستهدفين."
+
+msgid "Verify a domain first. HISN only watches verified domains."
+msgstr "وثّق نطاقًا أولًا. يراقب حصن النطاقات الموثّقة فقط."
+
+msgid "Waiting for review"
+msgstr "بانتظار المراجعة"
+
+msgid "Watch again"
+msgstr "المراقبة مجددًا"
+
+msgid "Watching"
+msgstr "قيد المراقبة"
+
+msgid "Yes, MX set"
+msgstr "نعم، لديه MX"
+
+#, python-format
+msgid "Your phishing test finished: %(reference)s"
+msgstr "انتهى اختبار التصيّد: %(reference)s"
+
+msgid "Your team's report address"
+msgstr "عنوان الإبلاغ الخاص بفريقك"
+
+#, python-format
+msgid "%(count)s campaign clicked"
+msgid_plural "%(count)s campaigns clicked"
+msgstr[0] "لم ينقر في أي حملة"
+msgstr[1] "نقر في حملة واحدة"
+msgstr[2] "نقر في حملتين"
+msgstr[3] "نقر في %(count)s حملات"
+msgstr[4] "نقر في %(count)s حملة"
+msgstr[5] "نقر في %(count)s حملة"
+
+#, python-format
+msgid "%(count)s exposed address"
+msgid_plural "%(count)s exposed addresses"
+msgstr[0] "لا توجد عناوين مكشوفة"
+msgstr[1] "عنوان مكشوف واحد"
+msgstr[2] "عنوانان مكشوفان"
+msgstr[3] "%(count)s عناوين مكشوفة"
+msgstr[4] "%(count)s عنوانًا مكشوفًا"
+msgstr[5] "%(count)s عنوان مكشوف"

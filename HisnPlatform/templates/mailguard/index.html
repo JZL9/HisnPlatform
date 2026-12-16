@@ -14,6 +14,7 @@
     {% endif %}
   </div>
 
+  {% include "mailguard/_subnav.html" with section="inbox" %}
   {% if not connection %}
     <section class="card mb-4" data-connect><div class="card-body">
       <h2 class="h5">{% translate "Connect your company email" %}</h2>

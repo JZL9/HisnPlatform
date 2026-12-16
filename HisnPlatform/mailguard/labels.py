@@ -22,6 +22,7 @@ REASONS = {
     "urgency": _("Pushes for urgent action."),
     "secrecy": _("Asks to keep it secret or not to call."),
     "ai_assessment": _("AI review of the signals above."),
+    "reported_by_staff": _("An employee reported this message."),
 }
 
 MODE_HELP = {

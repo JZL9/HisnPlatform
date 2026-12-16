@@ -9,10 +9,10 @@ from django.views.decorators.http import require_http_methods, require_POST
 from core.flags import flag_required
 from organizations.tenancy import audit, owner_required, worker_required, workspace_required
 
-from . import services
+from . import reporting, services
 from .forms import GoogleConsentForm, ModeForm, ReleaseForm, SenderRuleForm, ThresholdForm
 from .labels import MODE_HELP, PERMISSIONS, REASONS
-from .models import ACCESS_FOR_MODE, DEFAULT_THRESHOLDS, Detection, MailConnection, Mode, SenderRule
+from .models import ACCESS_FOR_MODE, DEFAULT_THRESHOLDS, Detection, MailConnection, Mode, PhishReport, SenderRule
 from .providers import ProviderError
 from .providers import google as google_provider
 
@@ -230,3 +230,40 @@ def release_view(request, pk):
     else:
         messages.success(request, _("Message released."))
     return redirect("mailguard:detection", pk=item.pk)
+
+
+@flag_required("mailguard")
+@workspace_required()
+def reports(request):
+    page = Paginator(PhishReport.objects.filter(organization=request.organization), 25).get_page(request.GET.get("page"))
+    return render(request, "mailguard/reports.html", {
+        "page": page, "report_address": reporting.address_for(request.organization).address,
+        "connection": services.active_connection(request.organization),
+    })
+
+
+@flag_required("mailguard")
+@workspace_required()
+def report_detail(request, pk):
+    report = get_object_or_404(PhishReport.objects.select_related("review_case"), pk=pk,
+                               organization=request.organization)
+    reasons = [{**reason, "text": REASONS.get(reason["code"], reason["code"])} for reason in report.reasons]
+    return render(request, "mailguard/report.html", {
+        "report": report, "reasons": reasons,
+        "can_decide": request.membership.role in ("owner", "analyst") and report.status == PhishReport.Status.RECEIVED,
+    })
+
+
+@flag_required("mailguard")
+@worker_required
+@require_POST
+def report_decide(request, pk):
+    report = get_object_or_404(PhishReport, pk=pk, organization=request.organization)
+    if request.POST.get("decision") == "confirm":
+        report = reporting.confirm(report, request.user)
+        messages.success(request, _("Confirmed as phishing. %(count)s copies were quarantined.")
+                         % {"count": report.copies_quarantined})
+    elif request.POST.get("decision") == "dismiss":
+        reporting.dismiss(report, request.user)
+        messages.success(request, _("Marked as not phishing."))
+    return redirect("mailguard:report", pk=report.pk)

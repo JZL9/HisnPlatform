@@ -1,0 +1,11 @@
+{% load i18n hisn %}{% flag "brandwatch" as brandwatch_on %}{% flag "awareness" as awareness_on %}
+<nav class="nav nav-underline mb-3 small" aria-label="{% translate 'Email protection sections' %}" data-mail-subnav>
+  <a class="nav-link{% if section == 'inbox' %} active" aria-current="page{% endif %}" href="{% url 'mailguard:index' %}">{% translate "Scored mail" %}</a>
+  <a class="nav-link{% if section == 'reports' %} active" aria-current="page{% endif %}" href="{% url 'mailguard:reports' %}">{% translate "Reported emails" %}</a>
+  <a class="nav-link" href="{% url 'reviews:index' %}">{% translate "Message review" %}</a>
+  {% if brandwatch_on %}
+    <a class="nav-link" href="{% url 'brandwatch:index' %}">{% translate "Lookalike domains" %}</a>
+    <a class="nav-link" href="{% url 'breaches:index' %}">{% translate "Breached addresses" %}</a>
+  {% endif %}
+  {% if awareness_on %}<a class="nav-link" href="{% url 'awareness:index' %}">{% translate "Phishing tests" %}</a>{% endif %}
+</nav>

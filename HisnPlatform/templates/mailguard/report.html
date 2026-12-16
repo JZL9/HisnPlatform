@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Reported email" %}{% endblock %}
+{% block app_content %}
+  <p><a href="{% url 'mailguard:reports' %}">{% translate "Back to reported emails" %}</a></p>
+  <h1 class="h4 text-break" dir="auto">{{ report.subject|default:_("(no subject)") }}</h1>
+  <p>{% include "mailguard/_verdict.html" with item=report %} · {% blocktranslate with c=report.confidence %}Confidence {{ c }}%{% endblocktranslate %} · <span data-status="{{ report.status }}">{{ report.get_status_display }}</span>
+    {% if report.review_case %} · <a href="{% url 'reviews:detail' report.review_case.pk %}">{{ report.review_case.reference }}</a>{% endif %}</p>
+  <dl class="row small">
+    <dt class="col-sm-3">{% translate "Reported by" %}</dt><dd class="col-sm-9"><bdi dir="ltr">{{ report.reporter }}</bdi></dd>
+    <dt class="col-sm-3">{% translate "Sender" %}</dt><dd class="col-sm-9"><bdi dir="ltr">{{ report.sender }}</bdi></dd>
+    <dt class="col-sm-3">{% translate "Received" %}</dt><dd class="col-sm-9">{{ report.created_at|date:"Y-m-d H:i" }}</dd>
+    {% if report.status == "confirmed" %}<dt class="col-sm-3">{% translate "Copies quarantined" %}</dt><dd class="col-sm-9" data-copies="{{ report.copies_quarantined }}">{{ report.copies_quarantined }} / {{ report.copies_found }}</dd>{% endif %}
+    {% if report.decided_at %}<dt class="col-sm-3">{% translate "Decided" %}</dt><dd class="col-sm-9">{% if report.decided_by %}{{ report.decided_by.get_username }}{% else %}{% translate "Automatic check" %}{% endif %} · {{ report.decided_at|date:"Y-m-d H:i" }}</dd>{% endif %}
+  </dl>
+  <h2 class="h6">{% translate "Why" %}</h2>
+  {% if reasons %}<ul>{% for reason in reasons %}<li data-reason="{{ reason.code }}">{{ reason.text }}</li>{% endfor %}</ul>{% else %}<p>{% translate "No warning signs were found." %}</p>{% endif %}
+  {% if can_decide %}
+    <form method="post" action="{% url 'mailguard:report_decide' report.pk %}" class="d-flex flex-wrap gap-2">
+      {% csrf_token %}
+      <button class="btn btn-danger" type="submit" name="decision" value="confirm">{% translate "Confirm phishing and quarantine copies" %}</button>
+      <button class="btn btn-outline-secondary" type="submit" name="decision" value="dismiss">{% translate "Not phishing" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}

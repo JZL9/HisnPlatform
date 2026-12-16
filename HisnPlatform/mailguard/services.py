@@ -122,7 +122,10 @@ def _context(organization):
     rules = SenderRule.objects.filter(organization=organization)
     allowed = {r.value for r in rules if r.kind in (SenderRule.Kind.ALLOW, SenderRule.Kind.LEARNED)}
     blocked = {r.value for r in rules if r.kind == SenderRule.Kind.BLOCK}
-    return Context(company_domains=domains, staff_names=names, allowed=allowed, blocked=blocked)
+    from brandwatch.services import known_lookalikes
+
+    return Context(company_domains=domains, staff_names=names, allowed=allowed, blocked=blocked,
+                   known_lookalikes=known_lookalikes(organization))
 
 
 def choose_action(connection, verdict, confidence):

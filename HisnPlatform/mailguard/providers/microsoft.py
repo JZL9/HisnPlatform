@@ -132,6 +132,26 @@ class GraphProvider:
         moved = self._call(connection, "POST", f"{base}/move", token=token, json={"destinationId": destination})
         return moved.get("id", "")
 
+    def find_copies(self, connection, internet_message_id, sender, subject):
+        """Other mailboxes holding the same message: by Message-ID, else sender plus subject (F2c)."""
+        token = self._token(connection)
+
+        def quoted(value):
+            return "'" + value.replace("'", "''") + "'"
+
+        if internet_message_id:
+            query = f"internetMessageId eq {quoted(internet_message_id)}"
+        elif sender and subject:
+            query = f"from/emailAddress/address eq {quoted(sender)} and subject eq {quoted(subject)}"
+        else:
+            return []
+        found = []
+        for mailbox in self._mailboxes(connection, token):
+            data = self._call(connection, "GET", f"/users/{mailbox}/messages", token=token,
+                              params={"$filter": query, "$select": "id", "$top": "10"})
+            found.extend((mailbox, item["id"]) for item in data.get("value", []) if item.get("id"))
+        return found
+
     def release(self, connection, detection):
         token = self._token(connection)
         moved = self._call(connection, "POST", f"/users/{detection.mailbox}/messages/{detection.message_id}/move",

@@ -1,0 +1,25 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Phishing awareness" %}{% endblock %}
+{% block app_content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">{% translate "Phishing awareness" %}</h1>
+    {% if is_owner %}<a class="btn btn-primary" href="{% url 'awareness:create' %}">{% translate "Create campaign" %}</a>{% endif %}
+  </div>
+  <ul class="list-group mb-3">
+    {% for campaign in page.object_list %}
+      <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
+        <a href="{% url 'awareness:results' campaign.pk %}" dir="auto">{{ campaign.name }}</a>
+        <span>{{ campaign.get_status_display }}</span>
+      </li>
+    {% empty %}
+      <li class="list-group-item">{% translate "No campaigns yet." %}</li>
+    {% endfor %}
+  </ul>
+  {% if page.has_other_pages %}
+    <nav aria-label="{% translate 'Campaign pages' %}" class="d-flex gap-3">
+      {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">{% translate "Previous" %}</a>{% endif %}
+      {% if page.has_next %}<a href="?page={{ page.next_page_number }}">{% translate "Next" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

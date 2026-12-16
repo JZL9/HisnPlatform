@@ -1,0 +1,32 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Lookalike domains" %}{% endblock %}
+{% block app_content %}
+  <h1 class="h3">{% translate "Lookalike domains" %}</h1>
+  <p class="text-body-secondary">{% translate "Every day HISN checks hundreds of misspellings, look-alike letters and other endings of your verified domains. A lookalike with mail servers (MX) is ready to send phishing in your name." %}</p>
+  {% if not has_domains %}
+    <p>{% translate "Verify a domain first. HISN only watches verified domains." %}</p>
+  {% elif items %}
+    <div class="table-responsive"><table class="table align-middle">
+      <caption class="visually-hidden">{% translate "Lookalike domains" %}</caption>
+      <thead><tr><th scope="col">{% translate "Domain" %}</th><th scope="col">{% translate "Imitates" %}</th><th scope="col">{% translate "Can send email" %}</th><th scope="col">{% translate "First seen" %}</th><th scope="col">{% translate "Status" %}</th>{% if can_decide %}<th scope="col"><span class="visually-hidden">{% translate "Actions" %}</span></th>{% endif %}</tr></thead>
+      <tbody>{% for item in items %}
+        <tr data-lookalike="{{ item.name }}">
+          <td><bdi dir="ltr">{{ item.display_name }}</bdi>{% if item.is_punycode %}<div class="small text-body-secondary"><bdi dir="ltr">{{ item.name }}</bdi></div>{% endif %}</td>
+          <td><bdi dir="ltr">{{ item.source.name }}</bdi></td>
+          <td>{% if item.has_mx %}<span class="badge text-bg-danger" data-mx>{% translate "Yes, MX set" %}</span>{% else %}<span class="badge text-bg-secondary">{% translate "No" %}</span>{% endif %}</td>
+          <td class="small">{{ item.first_seen|date:"Y-m-d" }}</td>
+          <td class="small">{{ item.get_status_display }}</td>
+          {% if can_decide %}<td>
+            <form method="post" action="{% url 'brandwatch:decide' item.pk %}" class="d-flex flex-wrap gap-1">{% csrf_token %}
+              {% if item.status != "dismissed" %}<button class="btn btn-sm btn-outline-secondary" type="submit" name="decision" value="dismiss">{% translate "Harmless" %}</button>{% endif %}
+              {% if item.status != "takedown" %}<button class="btn btn-sm btn-outline-danger" type="submit" name="decision" value="takedown">{% translate "Takedown requested" %}</button>{% endif %}
+              {% if item.status != "active" %}<button class="btn btn-sm btn-outline-primary" type="submit" name="decision" value="watch">{% translate "Watch again" %}</button>{% endif %}
+            </form></td>{% endif %}
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="small text-body-secondary">{% translate "To take a lookalike down, report it to its registrar's abuse contact and, for .sa names, to SaudiNIC." %}</p>
+  {% else %}
+    <p>{% translate "No registered lookalikes found yet. HISN checks again every day." %}</p>
+  {% endif %}
+{% endblock %}

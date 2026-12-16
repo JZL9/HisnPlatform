@@ -3,6 +3,8 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from mailguard.inbound import report_phish
+
 def _superusers_only(request):
     # Django admin is break-glass for superusers only; platform staff use /staff/.
     return request.user.is_active and request.user.is_superuser
@@ -28,6 +30,11 @@ urlpatterns = [
     path("app/tickets/", include("tickets.urls")),
     path("moderation/", include("moderation.urls")),
     path("app/email/", include("mailguard.urls")),
+    path("app/brand/", include("brandwatch.urls")),
+    path("app/breaches/", include("breaches.urls")),
+    path("app/awareness/", include("awareness.urls")),
+    path("t/", include("awareness.public_urls")),
+    path("hooks/report-phish/", report_phish, name="report_phish_hook"),
     path("i18n/", include("django.conf.urls.i18n")),
     path(settings.ADMIN_URL, admin.site.urls),
 ]

@@ -24,6 +24,11 @@ def render_message(kind, params):
         "report_ready": _("A scheduled report is ready"),
         "billing": _("Billing update for your workspace"),
         "test": _("This is a test alert from HISN"),
+        "lookalike": _("A domain imitating yours was registered: %(asset)s"),
+        "lookalike_mx": _("A domain imitating yours can now send email: %(asset)s"),
+        "breach": _("Company email addresses appeared in a data breach: %(reference)s"),
+        "phish_reported": _("A reported email was confirmed as phishing: %(reference)s"),
+        "simulation_done": _("Your phishing test finished: %(reference)s"),
     }
     template = templates.get(kind, _("You have a new alert"))
     try:

@@ -51,4 +51,12 @@ def schedule_due(now=None):
         from mailguard.jobs import schedule_polls
 
         counts["mail_polls"] = schedule_polls(now)
+    if flag_enabled("brandwatch"):
+        from brandwatch.jobs import schedule_checks
+
+        counts["lookalike_checks"] = schedule_checks(now)
+
+        from breaches.jobs import schedule_breach_checks
+
+        counts["breach_checks"] = schedule_breach_checks(now)
     return counts

@@ -1,0 +1,109 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{{ campaign.name }}{% endblock %}
+{% block app_content %}
+  <a href="{% url 'awareness:index' %}">{% translate "Campaigns" %}</a>
+  <h1 class="h3 mt-2" dir="auto">{{ campaign.name }}</h1>
+  <p>{{ campaign.get_status_display }}{% if campaign.scheduled_at %} · {{ campaign.scheduled_at }}{% endif %}</p>
+  {% if is_owner %}
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      {% if campaign.status == "draft" %}
+        <form method="post" action="{% url 'awareness:send' campaign.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">{% if campaign.scheduled_at %}{% translate "Start with scheduled time" %}{% else %}{% translate "Send now" %}{% endif %}</button>
+        </form>
+      {% endif %}
+      {% if can_cancel %}
+        <form method="post" action="{% url 'awareness:cancel' campaign.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-outline-danger">{% translate "Cancel campaign" %}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <section class="mb-4" aria-labelledby="totals-heading">
+    <h2 id="totals-heading" class="h5">{% translate "Totals" %}</h2>
+    <dl class="row row-cols-2 row-cols-md-5 g-2">
+      <div class="col"><dt>{% translate "Targets" %}</dt><dd>{{ totals.total }}</dd></div>
+      <div class="col"><dt>{% translate "Delivered" %}</dt><dd>{{ totals.delivered }}</dd></div>
+      <div class="col"><dt>{% translate "Opened" %}</dt><dd>{{ totals.opened }}</dd></div>
+      <div class="col"><dt>{% translate "Clicked" %}</dt><dd>{{ totals.clicked }}</dd></div>
+      <div class="col"><dt>{% translate "Reported" %}</dt><dd>{{ totals.reported }}</dd></div>
+    </dl>
+  </section>
+
+  {% if show_details %}
+    <section class="mb-4" aria-labelledby="department-heading">
+      <h2 id="department-heading" class="h5">{% translate "By department" %}</h2>
+      <div class="table-responsive">
+        <table class="table" aria-labelledby="department-heading">
+          <thead><tr>
+            <th scope="col">{% translate "Department" %}</th>
+            <th scope="col">{% translate "Targets" %}</th>
+            <th scope="col">{% translate "Delivered" %}</th>
+            <th scope="col">{% translate "Opened" %}</th>
+            <th scope="col">{% translate "Clicked" %}</th>
+            <th scope="col">{% translate "Reported" %}</th>
+          </tr></thead>
+          <tbody>
+            {% for row in departments %}
+              <tr>
+                <th scope="row"><bdi>{{ row.department|default:_("Unspecified") }}</bdi></th>
+                <td>{{ row.total }}</td><td>{{ row.delivered }}</td><td>{{ row.opened }}</td>
+                <td>{{ row.clicked }}</td><td>{{ row.reported }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-4" aria-labelledby="people-heading">
+      <h2 id="people-heading" class="h5">{% translate "By person" %}</h2>
+      <div class="table-responsive">
+        <table class="table align-middle" aria-labelledby="people-heading">
+          <thead><tr>
+            <th scope="col">{% translate "Person" %}</th>
+            <th scope="col">{% translate "Department" %}</th>
+            <th scope="col">{% translate "Clicked" %}</th>
+            <th scope="col">{% translate "Reported" %}</th>
+            <th scope="col">{% translate "Action" %}</th>
+          </tr></thead>
+          <tbody>
+            {% for target in targets %}
+              <tr>
+                <th scope="row">
+                  {% if target.name %}<div dir="auto">{{ target.name }}</div>{% endif %}
+                  <bdi dir="ltr">{{ target.email }}</bdi>
+                </th>
+                <td><bdi>{{ target.department|default:_("Unspecified") }}</bdi></td>
+                <td>{{ target.clicked_at|yesno:_("Yes,No") }}</td>
+                <td>{{ target.reported_at|yesno:_("Yes,No") }}</td>
+                <td>
+                  {% if target.delivered_at and not target.reported_at %}
+                    <form method="post" action="{% url 'awareness:mark_reported' campaign.pk target.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-secondary">{% translate "Mark reported" %}</button>
+                    </form>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="training-heading">
+      <h2 id="training-heading" class="h5">{% translate "Assigned training" %}</h2>
+      <ul>
+        {% for person in training %}
+          <li><bdi dir="ltr">{{ person.email }}</bdi> · {% blocktranslate count count=person.campaigns_clicked %}{{ count }} campaign clicked{% plural %}{{ count }} campaigns clicked{% endblocktranslate %}</li>
+        {% empty %}
+          <li>{% translate "No repeat clickers in this workspace." %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

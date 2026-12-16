@@ -69,6 +69,11 @@ VERDICTS = {
 def describe(signals):
     rows = []
     for signal in signals:
-        title, explanation = SIGNALS.get(signal["code"], (signal["code"], ""))
+        if signal["code"] in SIGNALS:
+            title, explanation = SIGNALS[signal["code"]]
+        else:  # codes from reported emails (mailguard) carry one plain sentence each
+            from mailguard.labels import REASONS
+
+            title, explanation = REASONS.get(signal["code"], signal["code"]), ""
         rows.append({**signal, "title": title, "explanation": explanation})
     return rows

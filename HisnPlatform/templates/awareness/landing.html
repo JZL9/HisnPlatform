@@ -1,0 +1,44 @@
+<!doctype html>
+{% load static %}
+<html lang="{{ language }}" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+    {% if rtl %}
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.rtl.min.css" integrity="sha384-fFMX5LqaHoT6olm8r/JTe3Dg4+vFEFXrVlhIo8IGs96iA+JhgKLLYwY4y2fHeyMY" crossorigin="anonymous">
+    {% else %}
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+    {% endif %}
+    <link rel="stylesheet" href="{% static 'css/hisn.css' %}">
+  </head>
+  <body>
+    <main class="container py-4">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <h1 class="h2 mb-4">{{ title }}</h1>
+          <section class="mb-4">
+            <h2 class="h4">{{ lesson_title }}</h2>
+            {% for paragraph in paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+          </section>
+          <section>
+            <h2 class="h4">{{ quiz_title }}</h2>
+            <ol class="ps-4">
+              {% for prompt, answers, feedback in quiz %}
+                <li class="mb-3" id="question-{{ forloop.counter }}">
+                  <p class="mb-2">{{ prompt }}</p>
+                  <ul class="list-unstyled d-flex flex-wrap gap-2 mb-2">
+                    {% for value, option in answers %}
+                      <li><a class="btn btn-outline-primary btn-sm" href="?a={{ value }}#question-{{ forloop.parentloop.counter }}">{{ option }}</a></li>
+                    {% endfor %}
+                  </ul>
+                  {% if feedback %}<p class="fw-semibold">{{ feedback }}</p>{% endif %}
+                </li>
+              {% endfor %}
+            </ol>
+          </section>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

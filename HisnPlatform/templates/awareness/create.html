@@ -1,0 +1,30 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Create a phishing simulation" %}{% endblock %}
+{% block app_content %}
+  <a href="{% url 'awareness:index' %}">{% translate "Campaigns" %}</a>
+  <h1 class="h3 mt-2">{% translate "Create a phishing simulation" %}</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      {% if field.name == "acknowledged" %}
+        <div class="form-check mb-3">
+          {{ field }}
+          <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field.errors }}
+        </div>
+      {% else %}
+        <div class="mb-3">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+          {{ field.errors }}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">{% translate "Save draft" %}</button>
+  </form>
+{% endblock %}

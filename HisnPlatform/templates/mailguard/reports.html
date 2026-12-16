@@ -1,0 +1,32 @@
+{% extends "app_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Reported emails" %}{% endblock %}
+{% block app_content %}
+  <p><a href="{% url 'mailguard:index' %}">{% translate "Back to email protection" %}</a></p>
+  <h1 class="h3">{% translate "Reported emails" %}</h1>
+  {% include "mailguard/_subnav.html" with section="reports" %}
+  <section class="card mb-4"><div class="card-body">
+    <h2 class="h6">{% translate "Your team's report address" %}</h2>
+    <p class="mb-2"><code dir="ltr" data-report-address>{{ report_address }}</code></p>
+    <p class="small text-body-secondary mb-0">{% translate "Ask staff to forward suspicious emails here as an attachment. Only addresses on your verified domains can report. HISN replies with a verdict and keeps no message text." %}</p>
+    {% if not connection or connection.effective_mode != "quarantine" and connection.effective_mode != "block" %}
+      <p class="small mb-0 mt-2">{% translate "Copies in other mailboxes are quarantined only in Quarantine or Block mode." %}</p>
+    {% endif %}
+  </div></section>
+  {% if page.object_list %}
+    <div class="table-responsive"><table class="table align-middle">
+      <caption class="visually-hidden">{% translate "Reported emails" %}</caption>
+      <thead><tr><th scope="col">{% translate "Reported by" %}</th><th scope="col">{% translate "Sender" %}</th><th scope="col">{% translate "Subject" %}</th><th scope="col">{% translate "Verdict" %}</th><th scope="col">{% translate "Status" %}</th></tr></thead>
+      <tbody>{% for report in page.object_list %}
+        <tr data-report="{{ report.pk }}">
+          <td><bdi dir="ltr">{{ report.reporter }}</bdi></td>
+          <td><bdi dir="ltr">{{ report.sender }}</bdi></td>
+          <td><a href="{% url 'mailguard:report' report.pk %}" dir="auto">{{ report.subject|default:_("(no subject)") }}</a></td>
+          <td>{% include "mailguard/_verdict.html" with item=report %}</td>
+          <td class="small">{{ report.get_status_display }}</td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+  {% else %}
+    <p>{% translate "No reports yet." %}</p>
+  {% endif %}
+{% endblock %}

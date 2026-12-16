@@ -60,6 +60,9 @@ INSTALLED_APPS = [
     "tickets",
     "moderation",
     "mailguard",
+    "brandwatch",
+    "breaches",
+    "awareness",
     "axes",
 ]
 
@@ -352,3 +355,11 @@ MICROSOFT_MAIL_REDIRECT_URI = os.getenv("MICROSOFT_MAIL_REDIRECT_URI", "")
 GOOGLE_MAIL_READ_SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_MAIL_READ_SERVICE_ACCOUNT_FILE", "")
 GOOGLE_MAIL_WRITE_SERVICE_ACCOUNT_FILE = os.getenv("GOOGLE_MAIL_WRITE_SERVICE_ACCOUNT_FILE", "")
 MAILGUARD_POLL_MINUTES = int(os.getenv("MAILGUARD_POLL_MINUTES", "5"))
+# Report-phish (F2c): employees forward to report+<token>@MAILGUARD_REPORT_DOMAIN; the mail
+# relay posts the raw message to /hooks/report-phish/ with this shared secret.
+MAILGUARD_REPORT_DOMAIN = os.getenv("MAILGUARD_REPORT_DOMAIN", "report.hisn.local")
+MAILGUARD_INBOUND_SECRET = os.getenv("MAILGUARD_INBOUND_SECRET", "")
+# Lookalike watch (F2b): Certificate Transparency search through crt.sh, off until enabled.
+BRANDWATCH_CT_ENABLED = os.getenv("BRANDWATCH_CT_ENABLED", "false").lower() == "true"
+# Breached-address alerts (F2d). Provider is open decision D9; only "mock" exists today.
+BREACH_PROVIDER = os.getenv("BREACH_PROVIDER", "mock")

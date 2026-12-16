@@ -275,3 +275,104 @@ class PageTests(TestCase):
         self.assertContains(self.client.get(reverse("mailguard:settings")), "data-mode-form")
         self.client.post(reverse("mailguard:check_now"))
         self.assertContains(self.client.get(reverse("mailguard:index")), "data-detection")
+
+
+FORWARD = b"""From: Staff Member <staff@najd-store.example>
+To: report+%(token)s@report.hisn.local
+Subject: Fwd: Urgent: new bank account
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="b1"
+
+--b1
+Content-Type: text/plain
+
+Looks wrong, please check.
+--b1
+Content-Type: message/rfc822
+
+From: "CEO" <ceo.office@najd-st0re.example>
+Reply-To: pay.team@freemail.example
+Subject: Urgent: new bank account for supplier
+Message-ID: <abc123@najd-st0re.example>
+Authentication-Results: mx.example; spf=fail; dmarc=fail
+Content-Type: text/plain
+
+Please transfer today to our new IBAN. Keep this confidential, do not call.
+--b1--
+"""
+
+
+@override_settings(HISN_FLAGS_ON=("mailguard",), LANGUAGE_CODE="en", MAILGUARD_INBOUND_SECRET="test-inbound-not-real",
+                   MAILGUARD_REPORT_DOMAIN="report.hisn.local")
+class ReportPhishTests(TestCase):
+    def setUp(self):
+        from .reporting import address_for
+
+        self.organization, self.owner = make_workspace("Najd", plan="business")
+        make_domain(self.organization, "najd-store.example")
+        self.analyst = add_member(self.organization, "analyst", "analyst")
+        self.connection = MailConnection.objects.create(
+            organization=self.organization, provider=MailConnection.Provider.FIXTURE,
+            status=MailConnection.Status.CONNECTED, granted_access="write", mode=Mode.QUARANTINE)
+        self.address = address_for(self.organization)
+
+    def post(self, raw=None, secret="test-inbound-not-real", recipient=None):
+        raw = raw if raw is not None else FORWARD % {b"token": self.address.token.encode()}
+        return self.client.post(reverse("report_phish_hook"), raw, content_type="message/rfc822",
+                                headers={"X-HISN-Inbound-Secret": secret,
+                                         "X-HISN-Recipient": recipient or self.address.address})
+
+    def test_em8_report_gets_verdict_reply_and_copies_are_quarantined(self):
+        from django.core import mail
+
+        from .models import PhishReport
+
+        self.assertEqual(self.post().status_code, 202)
+        report = PhishReport.objects.get()
+        self.assertEqual(report.verdict, "bec")
+        self.assertEqual(report.internet_message_id, "<abc123@najd-st0re.example>")
+        self.assertEqual(report.status, PhishReport.Status.CONFIRMED)
+        self.assertEqual((report.copies_found, report.copies_quarantined), (2, 2))
+        self.assertEqual(Detection.objects.filter(action=Detection.Action.QUARANTINED).count(), 2)
+        self.assertEqual(mail.outbox[0].to, ["staff@najd-store.example"])
+        self.assertIn("Business email compromise", mail.outbox[0].body)
+        self.assertEqual(report.review_case.outcome, "fraud")
+        stored = json.dumps([list(PhishReport.objects.values()), list(Detection.objects.values())], default=str)
+        self.assertNotIn("Keep this confidential", stored)
+
+    def test_monitor_mode_waits_for_a_person_and_never_quarantines(self):
+        from .models import PhishReport
+
+        self.connection.mode = Mode.MONITOR
+        self.connection.save()
+        self.post()
+        report = PhishReport.objects.get()
+        self.assertEqual(report.status, PhishReport.Status.RECEIVED)
+        use_workspace(self.client, self.analyst, self.organization)
+        self.client.post(reverse("mailguard:report_decide", args=[report.pk]), {"decision": "confirm"})
+        report.refresh_from_db()
+        self.assertEqual((report.status, report.copies_quarantined), (PhishReport.Status.CONFIRMED, 0))
+        self.assertFalse(Detection.objects.filter(action=Detection.Action.QUARANTINED).exists())
+
+    def test_hook_refuses_bad_secret_strangers_and_unknown_addresses(self):
+        from .models import PhishReport
+
+        self.assertEqual(self.post(secret="wrong").status_code, 401)
+        stranger = FORWARD.replace(b"staff@najd-store.example", b"someone@outside.example")
+        self.post(raw=stranger % {b"token": self.address.token.encode()})
+        self.post(recipient="report+unknowntokenvalue12@report.hisn.local")
+        self.assertFalse(PhishReport.objects.exists())
+        with override_settings(MAILGUARD_INBOUND_SECRET=""):
+            self.assertEqual(self.post().status_code, 404)
+
+    def test_reports_are_tenant_scoped(self):
+        from .models import PhishReport
+
+        self.post()
+        report = PhishReport.objects.get()
+        other, other_owner = make_workspace("Other")
+        use_workspace(self.client, other_owner, other)
+        self.assertEqual(self.client.get(reverse("mailguard:report", args=[report.pk])).status_code, 404)
+        use_workspace(self.client, self.owner, self.organization)
+        self.assertContains(self.client.get(reverse("mailguard:reports")), "data-report-address")
+        self.assertContains(self.client.get(reverse("mailguard:report", args=[report.pk])), 'data-copies="2"')

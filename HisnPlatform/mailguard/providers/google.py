@@ -180,6 +180,21 @@ class GmailProvider:
             })
         return ""
 
+    def find_copies(self, connection, internet_message_id, sender, subject):
+        """Other mailboxes holding the same message: by Message-ID, else sender plus subject (F2c)."""
+        if internet_message_id:
+            query = "rfc822msgid:" + internet_message_id.strip("<>")
+        elif sender and subject:
+            query = 'from:%s subject:"%s"' % (sender, subject.replace('"', " "))
+        else:
+            return []
+        found = []
+        for mailbox in connection.covered_mailboxes[:200]:
+            token = _token(connection.granted_access or "read", mailbox)
+            data = _call("GET", "/messages", token, params={"q": query, "maxResults": 10})
+            found.extend((mailbox, item["id"]) for item in data.get("messages", []) if item.get("id"))
+        return found
+
     def release(self, connection, detection):
         if connection.granted_access != "write":
             raise ProviderError("permission")

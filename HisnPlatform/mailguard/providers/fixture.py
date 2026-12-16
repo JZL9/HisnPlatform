@@ -40,5 +40,12 @@ class FixtureProvider:
     def apply(self, connection, detection, action):
         return ""
 
+    def find_copies(self, connection, internet_message_id, sender, subject):
+        if not (internet_message_id or sender):
+            return []
+        key = (internet_message_id or sender).strip("<>").replace("@", ".")[:40]
+        return [(mailbox, f"copy-{key}-{n}") for n, mailbox in enumerate(
+            ("sales@najd-store.example", "ceo@najd-store.example"))]
+
     def release(self, connection, detection):
         return ""

@@ -146,3 +146,49 @@ class Detection(models.Model):
 
     def __str__(self):
         return f"{self.verdict} {self.sender}"
+
+
+class ReportAddress(models.Model):
+    """Each workspace's private forwarding address for reporting suspicious mail (F2c)."""
+
+    organization = models.OneToOneField("organizations.Organization", on_delete=models.CASCADE,
+                                        related_name="phish_report_address")
+    token = models.CharField(max_length=40, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def address(self):
+        return f"report+{self.token}@{settings.MAILGUARD_REPORT_DOMAIN}"
+
+
+class PhishReport(models.Model):
+    """A message an employee forwarded. Analyzed in memory; only metadata is kept."""
+
+    class Status(models.TextChoices):
+        RECEIVED = "received", _("Waiting for review")
+        CONFIRMED = "confirmed", _("Confirmed phishing")
+        DISMISSED = "dismissed", _("Not phishing")
+
+    organization = models.ForeignKey("organizations.Organization", on_delete=models.CASCADE,
+                                     related_name="phish_reports")
+    review_case = models.OneToOneField("reviews.ReviewCase", null=True, blank=True, on_delete=models.SET_NULL,
+                                       related_name="phish_report")
+    reporter = models.EmailField(max_length=254)
+    sender = models.CharField(max_length=254, blank=True)
+    sender_domain = models.CharField(max_length=253, blank=True)
+    subject = models.CharField(max_length=200, blank=True)
+    internet_message_id = models.CharField(max_length=255, blank=True)
+    verdict = models.CharField(max_length=12, choices=Detection.Verdict.choices)
+    confidence = models.PositiveSmallIntegerField(default=0)
+    reasons = models.JSONField(default=list)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.RECEIVED)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                   related_name="+")
+    decided_at = models.DateTimeField(null=True, blank=True)
+    copies_found = models.PositiveIntegerField(default=0)
+    copies_quarantined = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        indexes = [models.Index(fields=["organization", "-created_at"])]

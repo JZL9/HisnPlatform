@@ -64,6 +64,7 @@ class Context:
     allowed: set = field(default_factory=set)
     blocked: set = field(default_factory=set)
     seen_before: bool = True
+    known_lookalikes: set = field(default_factory=set)  # registered lookalikes found by brandwatch (F2b)
 
 
 @dataclass
@@ -149,7 +150,8 @@ def signals(message, context):
     own_sender = any(_registrable(sender_domain) == _registrable(d) for d in context.company_domains)
     if display and not own_sender and any(name and name in display for name in context.staff_names):
         add("display_name_impersonation")
-    if is_lookalike(sender_domain, context.company_domains):
+    if is_lookalike(sender_domain, context.company_domains) or (
+            sender_domain and _registrable(sender_domain) in context.known_lookalikes):
         add("lookalike_domain", domain=sender_domain)
 
     for href, shown in message.links[:200]:
