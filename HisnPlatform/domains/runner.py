@@ -3,9 +3,11 @@ import logging
 from django.db import transaction
 from django.utils import timezone
 
+from core.jobs import enqueue
 from findings import scoring
 from findings.services import process_domain_observations
 
+from .ai_report import ai_allowed
 from .checks import unknown
 from .checks.dns_checks import check_dnssec, email_results
 from .checks.fixtures import fixture_results
@@ -101,4 +103,6 @@ def execute_run(run_id):
         domain.last_scanned_at = run.finished_at
         domain.save(update_fields=["last_scanned_at"])
         process_domain_observations(run, observations)
+    if run.source == CheckRun.Source.LIVE and ai_allowed(organization):
+        enqueue("write_run_report", organization, {"run": run.pk}, dedupe_key=f"report:{run.pk}", max_attempts=1)
     return run

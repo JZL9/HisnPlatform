@@ -7,7 +7,8 @@ from django.utils import timezone
 from core.jobs import handler
 from notifications.services import notify
 
-from .models import Domain
+from .ai_report import write_report
+from .models import CheckRun, Domain
 from .runner import execute_run
 from .services import stop_monitoring
 from .verification import VerificationError, has_verification_record
@@ -18,6 +19,13 @@ logger = logging.getLogger(__name__)
 @handler("run_domain_check")
 def run_domain_check(job):
     execute_run(job.payload["run"])
+
+
+@handler("write_run_report")
+def write_run_report(job):
+    run = CheckRun.objects.select_related("organization").filter(pk=job.payload["run"]).first()
+    if run is not None:
+        write_report(run)
 
 
 @handler("revalidate_domain")

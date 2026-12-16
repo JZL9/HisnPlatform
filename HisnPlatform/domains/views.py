@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import translation
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
@@ -12,6 +13,7 @@ from findings import scoring
 from findings.models import Finding
 from organizations.tenancy import audit, owner_required, worker_required, workspace_required
 
+from .ai_report import analysis_for
 from .controls import CONTROLS, REASONS, SEVERITY_LABELS
 from .forms import DomainForm, ImportFindingsForm
 from .models import CheckRun, Domain
@@ -118,8 +120,17 @@ def detail(request, pk):
         "open_findings": open_findings,
         "runs": domain.runs.all()[:10],
         "uptime": _uptime(domain),
+        "analysis": analysis_for(latest, translation.get_language() or "ar") if latest else None,
+        "show_technical": _can_see_technical(request, latest),
     }
     return render(request, "domains/detail.html", context)
+
+
+def _can_see_technical(request, run):
+    """Technical results are for people who work on the domain: not viewers, unless they ran the check."""
+    if request.membership.can_work:
+        return True
+    return run is not None and run.requested_by_id == request.user.pk
 
 
 def _uptime(domain):

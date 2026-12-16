@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n hisn %}
+{% load i18n hisn analysis %}
 
 {% block title %}{{ finding.title }}{% endblock %}
 
@@ -33,21 +33,26 @@
   <div class="row g-4">
     <div class="col-xl-7">
       <section class="mb-4">
-        <h2 class="h5">{% translate "Why it matters" %}</h2>
-        <p>{{ finding.impact }}</p>
-        <h2 class="h5">{% translate "How to fix it" %}</h2>
-        <p>{{ finding.remediation }}</p>
+        {% if explained %}
+          {% if explained.by_ai %}<span class="badge text-bg-info mb-2">{% translate "Written by AI. Review before acting" %}</span>{% endif %}
+          <h2 class="h5">{% translate "What is the problem?" %}</h2>
+          <p>{{ explained.problem|isolate_ltr }}</p>
+          {% if explained.effects %}
+            <h2 class="h5">{% translate "What can go wrong?" %}</h2>
+            <ul>{% for effect in explained.effects %}<li>{{ effect|isolate_ltr }}</li>{% endfor %}</ul>
+          {% endif %}
+          <h2 class="h5">{% translate "How to solve it" %}</h2>
+          <ol>{% for step in explained.steps %}<li class="mb-1">{{ step|isolate_ltr }}</li>{% endfor %}</ol>
+        {% else %}
+          <h2 class="h5">{% translate "Why it matters" %}</h2>
+          <p>{{ finding.impact }}</p>
+          <h2 class="h5">{% translate "How to fix it" %}</h2>
+          <p>{{ finding.remediation }}</p>
+        {% endif %}
         {% if finding.latest_observation.observed.action_url %}
           <p><a href="{{ finding.latest_observation.observed.action_url }}" rel="noopener noreferrer" target="_blank">{% translate "Open the provider's admin page" %}</a></p>
         {% endif %}
         <p class="small text-body-secondary">{% translate "HISN only reads settings. You make the change in your own provider, then recheck here." %}</p>
-        {% if can_work %}
-          <form hx-post="{% url 'findings:explain' finding.pk %}" hx-target="#explainSlot" hx-swap="innerHTML" method="post" action="{% url 'findings:explain' finding.pk %}">
-            {% csrf_token %}
-            <button class="btn btn-sm btn-outline-info" type="submit">{% if ai_available.live %}{% translate "Explain in simpler words (AI)" %}{% else %}{% translate "Explain in simpler words" %}{% endif %}</button>
-          </form>
-          <div id="explainSlot" class="mt-3"></div>
-        {% endif %}
       </section>
 
       {% if not hide_evidence %}

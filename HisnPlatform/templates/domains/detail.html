@@ -82,30 +82,39 @@
       </p>
     </div></section>
 
-    <div class="row g-4">
-      <div class="col-xl-8">
-        <h2 class="h5">{% translate "Latest results" %}</h2>
-        {% include "domains/_observations.html" with hide_evidence=False %}
-      </div>
-      <div class="col-xl-4">
-        <h2 class="h5">{% translate "Open issues" %}</h2>
-        <ul class="list-group mb-3">
-          {% for finding in open_findings %}
-            <li class="list-group-item"><a href="{% url 'findings:detail' finding.pk %}">{{ finding.title }}</a><div class="small">{% severity_badge finding.severity %} <span class="badge {% status_class finding.status %}">{{ finding.get_status_display }}</span></div></li>
-          {% empty %}
-            <li class="list-group-item text-body-secondary">{% translate "No open issues for this domain." %}</li>
-          {% endfor %}
-        </ul>
-        <h2 class="h6">{% translate "Recent checks" %}</h2>
-        <ul class="list-unstyled small">
-          {% for run in runs %}
-            <li><a href="{% url 'domains:run_detail' domain.pk run.pk %}">{{ run.created_at|date:"Y-m-d H:i" }}</a> · {{ run.get_status_display }}{% if run.score is not None %} · <bdi>{{ run.score }}%</bdi>{% endif %}</li>
-          {% endfor %}
-        </ul>
-        <a class="small" href="{% url 'domains:runs' domain.pk %}">{% translate "All checks" %}</a>
-        {% if workspace_role != "viewer" %} · <a class="small" href="{% url 'domains:import' domain.pk %}">{% translate "Import findings from another tool" %}</a>{% endif %}
-      </div>
-    </div>
+    {% include "domains/_analysis.html" %}
+
+    {% if show_technical %}
+      <details class="card mb-4">
+        <summary class="card-header fw-semibold">{% translate "Show technical results" %}</summary>
+        <div class="card-body">
+        <div class="row g-4">
+          <div class="col-xl-8">
+            <h2 class="h5">{% translate "Latest results" %}</h2>
+            {% include "domains/_observations.html" with hide_evidence=False %}
+          </div>
+          <div class="col-xl-4">
+            <h2 class="h5">{% translate "Open issues" %}</h2>
+            <ul class="list-group mb-3">
+              {% for finding in open_findings %}
+                <li class="list-group-item"><a href="{% url 'findings:detail' finding.pk %}">{{ finding.title }}</a><div class="small">{% severity_badge finding.severity %} <span class="badge {% status_class finding.status %}">{{ finding.get_status_display }}</span></div></li>
+              {% empty %}
+                <li class="list-group-item text-body-secondary">{% translate "No open issues for this domain." %}</li>
+              {% endfor %}
+            </ul>
+            <h2 class="h6">{% translate "Recent checks" %}</h2>
+            <ul class="list-unstyled small">
+              {% for run in runs %}
+                <li><a href="{% url 'domains:run_detail' domain.pk run.pk %}">{{ run.created_at|date:"Y-m-d H:i" }}</a> · {{ run.get_status_display }}{% if run.score is not None %} · <bdi>{{ run.score }}%</bdi>{% endif %}</li>
+              {% endfor %}
+            </ul>
+            <a class="small" href="{% url 'domains:runs' domain.pk %}">{% translate "All checks" %}</a>
+            {% if workspace_role != "viewer" %} · <a class="small" href="{% url 'domains:import' domain.pk %}">{% translate "Import findings from another tool" %}</a>{% endif %}
+          </div>
+        </div>
+        </div>
+      </details>
+    {% endif %}
   {% elif domain.can_be_checked or workspace.is_demo %}
     {% translate "No checks yet" as empty_title %}
     {% translate "Run the first check to see email, DNS and website results for this domain." as empty_text %}

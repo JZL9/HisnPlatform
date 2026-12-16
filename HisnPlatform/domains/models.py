@@ -205,3 +205,27 @@ class Observation(models.Model):
         if self.pk:
             raise ValueError("Observations are immutable")
         super().save(*args, **kwargs)
+
+
+class RunReport(models.Model):
+    """The AI-written analysis of one check run, in one language."""
+
+    run = models.ForeignKey(CheckRun, on_delete=models.CASCADE, related_name="reports")
+    organization = models.ForeignKey(
+        "organizations.Organization", on_delete=models.CASCADE, related_name="run_reports"
+    )
+    language = models.CharField(max_length=8)
+    headline = models.CharField(max_length=200)
+    summary = models.TextField()
+    priorities = models.JSONField(default=list, blank=True)
+    explanations = models.JSONField(default=dict, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["run", "language"], name="one_report_per_run_language"),
+        ]
+
+    def __str__(self):
+        return f"{self.run} report ({self.language})"

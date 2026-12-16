@@ -1,0 +1,55 @@
+{% load i18n hisn analysis %}
+<section class="card mb-4 border-primary-subtle" aria-labelledby="analysisTitle">
+  <div class="card-body">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+      <h2 class="h5 mb-0" id="analysisTitle">{% translate "HISN analysis" %}</h2>
+      {% if analysis.by_ai %}
+        <span class="badge text-bg-info">{% translate "Written by AI. Review before acting" %}</span>
+      {% else %}
+        <span class="badge text-bg-secondary">{% translate "Built-in guidance" %}</span>
+      {% endif %}
+    </div>
+
+    <p class="fs-5 fw-semibold mb-2">{{ analysis.headline|isolate_ltr }}</p>
+    <p class="mb-3">{{ analysis.summary|isolate_ltr }}</p>
+
+    {% if analysis.priorities %}
+      <h3 class="h6">{% if analysis.by_ai %}{% translate "Start with these steps" %}{% else %}{% translate "Start in this order" %}{% endif %}</h3>
+      <ol class="mb-4">
+        {% for step in analysis.priorities %}<li>{{ step|isolate_ltr }}</li>{% endfor %}
+      </ol>
+    {% endif %}
+
+    {% if analysis.items %}
+      <h3 class="h6">{% translate "Each problem explained" %}</h3>
+      <ul class="list-group mb-3">
+        {% for item in analysis.items %}
+          <li class="list-group-item py-3">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              {% severity_badge item.severity %}
+              <strong>{{ item.title }}</strong>
+            </div>
+            <h4 class="h6 mt-3 mb-1">{% translate "What is the problem?" %}</h4>
+            <p class="mb-2">{{ item.problem|isolate_ltr }}</p>
+            {% if item.effects %}
+              <h4 class="h6 mb-1">{% translate "What can go wrong?" %}</h4>
+              <ul class="mb-2">
+                {% for effect in item.effects %}<li>{{ effect|isolate_ltr }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+            <h4 class="h6 mb-1">{% translate "How to solve it" %}</h4>
+            <ol class="mb-0">
+              {% for step in item.steps %}<li class="mb-1">{{ step|isolate_ltr }}</li>{% endfor %}
+            </ol>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <button class="btn btn-outline-primary" type="button" disabled aria-disabled="true">{% translate "Request a security consultant" %}</button>
+      <span class="small text-body-secondary">{% translate "Coming soon" %}</span>
+    </div>
+    <p class="small text-body-secondary mb-0 mt-3">{% translate "The severity of each problem comes from the check itself, not from AI. HISN only reads public settings." %}</p>
+  </div>
+</section>
