@@ -7,7 +7,7 @@ from PIL import Image
 
 from accounts.models import AccountType
 from core.testing import make_user, make_workspace
-from staff.tests.helpers import make_staff, sign_in
+from staff.tests.helpers import TEST_KEY, make_staff, sign_in
 
 from .models import ConsultantProfile
 from .tests import PROFILE_DATA
@@ -92,6 +92,7 @@ class ConsultantPhotoTests(TestCase):
         self.assertEqual(response["Content-Type"], "image/webp")
         self.assertEqual(response["X-Content-Type-Options"], "nosniff")
 
+    @override_settings(CREDENTIALS_ENCRYPTION_KEY=TEST_KEY)
     def test_unverified_photo_is_private_to_the_consultant_and_reviewers(self):
         self.save_profile(photo_upload=image_file())
         url = reverse("consultants:photo", args=[ConsultantProfile.objects.get(user=self.consultant).pk])
