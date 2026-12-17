@@ -88,7 +88,7 @@ def send(organization, now=None):
         summary = build(organization, now)
     if summary is None:
         return 0
-    sent = 0
+    sent = failed = 0
     for membership in recipients(organization):
         preference = preference_for(membership)
         if not preference.weekly_summary:
@@ -104,9 +104,17 @@ def send(organization, now=None):
                 "settings_url": settings.SITE_URL + reverse("notifications:preferences"),
             })
         except Exception:
-            logger.warning("weekly summary email failed")
+            logger.warning("weekly summary email to membership %s failed", membership.pk, exc_info=True)
+            failed += 1
             continue
         preference.weekly_summary_sent_at = now
         preference.save(update_fields=["weekly_summary_sent_at"])
         sent += 1
+    if failed:
+        # Fail the job so the worker retries; people already emailed this week are skipped.
+        raise WeeklySummaryIncomplete(f"{failed} of {sent + failed} weekly summaries failed")
     return sent
+
+
+class WeeklySummaryIncomplete(Exception):
+    pass

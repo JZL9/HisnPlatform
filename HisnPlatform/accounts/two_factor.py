@@ -5,6 +5,8 @@ rather than to staff. A password alone never starts a session once two-step sign
 waits in the session for at most five minutes until a code from the authenticator app, or a recovery
 code, completes it.
 """
+import logging
+import secrets
 import time
 
 from django.utils import timezone
@@ -17,6 +19,18 @@ PENDING = "hisn-2fa-pending"
 PENDING_SECONDS = 300
 VERIFY_LIMIT = 5
 VERIFY_WINDOW_SECONDS = 15 * 60
+BROKEN = "broken"  # the authenticator secret cannot be read; only recovery codes can sign in
+
+logger = logging.getLogger(__name__)
+
+
+def _totp_ok(device, code):
+    """Check a code, or return None when the stored secret cannot be decrypted (key changed or removed)."""
+    try:
+        return device.verify_token(code)
+    except crypto.CredentialsUnavailable:
+        logger.error("two-step secret for user %s cannot be decrypted; check CREDENTIALS_ENCRYPTION_KEY", device.user_id)
+        return None
 
 
 def available():
@@ -42,19 +56,22 @@ def blocked_for(user):
 
 
 def start(user):
+    """The pending device and its otpauth URI. A pending device sealed with an older key is replaced."""
     device = StaffTOTPDevice.objects.filter(user=user, confirmed=False).first()
-    if device is None:
-        import secrets
-
-        device = StaffTOTPDevice.objects.create(user=user, name="authenticator", confirmed=False,
-                                                encrypted_key=StaffTOTPDevice.seal(secrets.token_hex(20)))
+    if device is not None:
+        try:
+            return device, provisioning_uri(device)
+        except crypto.CredentialsUnavailable:
+            device.delete()
+    device = StaffTOTPDevice.objects.create(user=user, name="authenticator", confirmed=False,
+                                            encrypted_key=StaffTOTPDevice.seal(secrets.token_hex(20)))
     return device, provisioning_uri(device)
 
 
 def confirm(user, token):
     """Confirm the pending device with its first code. Returns the recovery codes, or None for a wrong code."""
     device = StaffTOTPDevice.objects.filter(user=user, confirmed=False).first()
-    if device is None or not device.verify_token(token):
+    if device is None or not _totp_ok(device, token):
         return None
     device.confirmed = True
     device.confirmed_at = timezone.now()
@@ -63,15 +80,20 @@ def confirm(user, token):
 
 
 def check(user, code):
-    """A current authenticator code, or an unused recovery code. Returns "totp", "recovery" or ""."""
+    """A current authenticator code, or an unused recovery code.
+
+    Returns "totp", "recovery", "" for a wrong code, or BROKEN when the authenticator cannot be checked
+    on this server and the code was not a recovery code either.
+    """
     device = device_for(user)
     if device is None:
         return ""
-    if device.verify_token(code):
+    totp = _totp_ok(device, code)
+    if totp:
         return "totp"
     if use_recovery_code(user, code):
         return "recovery"
-    return ""
+    return BROKEN if totp is None else ""
 
 
 def recovery_left(user):

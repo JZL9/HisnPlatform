@@ -9,6 +9,7 @@ from django.utils import translation
 from django_otp.oath import totp
 
 from accounts import two_factor
+from integrations.crypto import generate_key
 from core.testing import PASSWORD, make_workspace
 from staff.models import RecoveryCode, StaffTOTPDevice
 from staff.tests.helpers import TEST_KEY
@@ -153,3 +154,46 @@ class TwoStepWithoutKeyTests(TestCase):
         response = self.client.get(reverse("accounts:two_factor_setup"))
         self.assertRedirects(response, reverse("accounts:profile"), fetch_redirect_response=False)
         self.assertFalse(StaffTOTPDevice.objects.exists())
+
+
+@override_settings(CREDENTIALS_ENCRYPTION_KEY=TEST_KEY)
+class TwoStepKeyChangeTests(TestCase):
+    """If the encryption key changes after people turn two-step on, sign-in must not crash or lock them out."""
+
+    def setUp(self):
+        cache.clear()
+        self.organization, self.owner = make_workspace("Nakheel")
+        self.client.force_login(self.owner)
+        self.client.get(reverse("accounts:two_factor_setup"))
+        self.codes = self.client.post(reverse("accounts:two_factor_setup"),
+                                      {"code": code_for(self.owner)}).context["codes"]
+        self.client.logout()
+
+    def sign_in_with_password(self):
+        self.client.post(reverse("accounts:login"), {"username": self.owner.username, "password": PASSWORD})
+
+    def test_a_recovery_code_still_signs_in(self):
+        with self.settings(CREDENTIALS_ENCRYPTION_KEY=generate_key()):
+            self.sign_in_with_password()
+            self.client.post(reverse("accounts:login_verify"), {"code": self.codes[0]})
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.owner.pk)
+
+    def test_an_authenticator_code_gets_a_clear_message_not_a_crash(self):
+        from django.conf import settings
+
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
+        with self.settings(CREDENTIALS_ENCRYPTION_KEY=generate_key()):
+            self.sign_in_with_password()
+            response = self.client.post(reverse("accounts:login_verify"), {"code": "123456"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "recovery codes")
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_setup_replaces_a_pending_device_sealed_with_an_old_key(self):
+        two_factor.turn_off(self.owner)
+        self.client.force_login(self.owner)
+        self.client.get(reverse("accounts:two_factor_setup"))
+        with self.settings(CREDENTIALS_ENCRYPTION_KEY=generate_key()):
+            response = self.client.get(reverse("accounts:two_factor_setup"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(StaffTOTPDevice.objects.filter(user=self.owner).count(), 1)

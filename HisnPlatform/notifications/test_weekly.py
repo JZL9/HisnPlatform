@@ -95,3 +95,24 @@ class WeeklySummaryTests(TestCase):
         self.assertContains(response, "data-weekly-preview")
         self.assertContains(response, "DMARC is not enforced")
         self.assertEqual(len(mail.outbox), 0)
+
+    def test_a_failed_email_is_retried_without_repeating_the_others(self):
+        from unittest import mock
+
+        add_member(self.organization, "lama", "analyst")
+        real = weekly.send_templated_email
+        calls = {"n": 0}
+
+        def flaky(to, *args, **kwargs):
+            calls["n"] += 1
+            if to.startswith("lama") and calls["n"] <= 2:
+                raise ConnectionError("smtp down")
+            return real(to, *args, **kwargs)
+
+        with mock.patch.object(weekly, "send_templated_email", side_effect=flaky):
+            with self.assertRaises(weekly.WeeklySummaryIncomplete):
+                weekly.send(self.organization)
+            self.assertEqual(len(mail.outbox), 1)
+            weekly.send(self.organization)  # the job's retry
+        self.assertEqual(sorted(m.to[0] for m in mail.outbox), ["lama@example.com", f"{self.owner.username}@example.com"])
+

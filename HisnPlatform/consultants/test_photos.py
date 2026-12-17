@@ -112,3 +112,29 @@ class ConsultantPhotoTests(TestCase):
     def test_listing_pages_do_not_load_photo_bytes(self):
         ConsultantProfile.objects.create(user=self.consultant, **PROFILE_DATA)
         self.assertIn("photo", ConsultantProfile.objects.get(user=self.consultant).get_deferred_fields())
+
+
+@override_settings(HISN_FLAGS_ON={"marketplace", "staff_console"}, HISN_FLAGS_OFF=set(), LANGUAGE_CODE="en")
+class BrokenPhotoTests(TestCase):
+    def test_damaged_images_are_a_form_error_not_a_server_error(self):
+        from django.core.exceptions import ValidationError
+
+        from . import photos
+
+        good = image_file().read()
+        damaged = good[:200]  # a JPEG cut off mid-stream
+        for data in (damaged, b"\x89PNG\r\n\x1a\n" + b"\x00" * 64):
+            with self.subTest(size=len(data)), self.assertRaises(ValidationError):
+                photos.process(SimpleUploadedFile("x.jpg", data))
+
+    def test_any_decoder_error_becomes_a_form_error(self):
+        from unittest import mock
+
+        from django.core.exceptions import ValidationError
+
+        from . import photos
+
+        for error in (IndexError, ZeroDivisionError, MemoryError):
+            with self.subTest(error=error.__name__), mock.patch.object(photos.ImageOps, "fit", side_effect=error):
+                with self.assertRaises(ValidationError):
+                    photos.process(image_file())

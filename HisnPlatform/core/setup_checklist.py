@@ -3,6 +3,8 @@
 Each step reads the real state of the workspace, so the list ticks itself off as the owner works and
 nothing needs to be marked by hand. It disappears once every step is done or the owner hides it.
 """
+import logging
+
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -11,6 +13,8 @@ from domains.models import CheckRun
 from organizations.models import Role
 
 SETUP_KINDS = {"email", "domain", "verify"}  # next actions the list already covers
+
+logger = logging.getLogger(__name__)
 
 
 def steps(request, organization):
@@ -56,7 +60,12 @@ def checklist(request, organization):
     """The list to show, or None. Owners only; never in demos, once hidden, or once everything is done."""
     if organization.is_demo or organization.setup_hidden_at or request.membership.role != Role.OWNER:
         return None
-    items = steps(request, organization)
+    try:
+        items = steps(request, organization)
+    except Exception:
+        # A helper list must never take the dashboard down with it.
+        logger.exception("getting-started list failed for organization %s", organization.pk)
+        return None
     done = sum(item["done"] for item in items)
     if done == len(items):
         return None

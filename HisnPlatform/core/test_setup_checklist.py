@@ -83,3 +83,12 @@ class SetupChecklistTests(TestCase):
         self.organization.setup_hidden_at = timezone.now()
         self.organization.save()
         self.assertNotContains(self.overview(), "data-setup-checklist")
+
+    def test_a_failing_list_never_breaks_the_dashboard(self):
+        from unittest import mock
+
+        with mock.patch("core.setup_checklist.steps", side_effect=RuntimeError("boom")):
+            response = self.overview()
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.context["setup"])
+

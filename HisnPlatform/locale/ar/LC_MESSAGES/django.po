@@ -8548,3 +8548,19 @@ msgstr "ارفع صورة JPEG أو PNG أو WebP."
 
 msgid "Without a photo, companies see this outline in the directory."
 msgstr "بدون صورة، ترى الشركات هذا الرمز في دليل المستشارين."
+
+msgid ""
+"Authenticator codes cannot be checked right now. Sign in with one of your "
+"recovery codes, or contact HISN support."
+msgstr ""
+"لا يمكن التحقق من رموز تطبيق المصادقة الآن. سجّل الدخول بأحد رموز الاسترداد،"
+" أو تواصل مع دعم حصن."
+
+msgid ""
+"Authenticator codes cannot be checked right now. Use one of your recovery "
+"codes."
+msgstr ""
+"لا يمكن التحقق من رموز تطبيق المصادقة الآن. استخدم أحد رموز الاسترداد."
+
+msgid "The photo could not be saved. Try another one."
+msgstr "تعذّر حفظ الصورة. جرّب صورة أخرى."

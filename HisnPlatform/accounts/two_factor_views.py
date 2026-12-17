@@ -52,14 +52,18 @@ def verify(request):
             return render(request, "registration/two_factor_verify.html", {"form": form}, status=429)
         user = get_user_model().objects.filter(pk=pending["user"], is_active=True).first()
         how = two_factor.check(user, form.cleaned_data["code"]) if user else ""
-        if how:
+        if how == two_factor.BROKEN:
+            form.add_error("code", _("Authenticator codes cannot be checked right now. Sign in with one of your "
+                                     "recovery codes, or contact HISN support."))
+        elif how:
             two_factor.release(request)
             login(request, user, backend=pending["backend"])
             if how == "recovery":
                 messages.warning(request, _("You used a recovery code. %(left)s are left; make new ones in Settings if "
                                             "you are running low.") % {"left": two_factor.recovery_left(user)})
             return redirect(routing.destination(user, pending.get("next"), request))
-        form.add_error("code", _("That code did not work. Check the time on your phone and try again."))
+        else:
+            form.add_error("code", _("That code did not work. Check the time on your phone and try again."))
     return render(request, "registration/two_factor_verify.html", {"form": form})
 
 
@@ -72,7 +76,12 @@ def setup(request):
     if not two_factor.available():
         messages.error(request, _("Two-step sign-in is not available on this server yet."))
         return redirect("accounts:profile")
-    device, uri = two_factor.start(user)
+    try:
+        device, uri = two_factor.start(user)
+    except Exception:
+        logger.exception("two-step setup could not start")
+        messages.error(request, _("Two-step sign-in is not available on this server yet."))
+        return redirect("accounts:profile")
     form = CodeForm(request.POST or None)
     form.fields["code"].help_text = _("The 6-digit code your authenticator app shows for HISN.")
     if request.method == "POST" and form.is_valid():
@@ -97,7 +106,11 @@ def _confirmed_action(request):
     if _limited(request, request.user.pk):
         messages.error(request, _("Too many attempts. Wait 15 minutes and try again."))
         return False
-    if not two_factor.check(request.user, form.cleaned_data["code"]):
+    how = two_factor.check(request.user, form.cleaned_data["code"])
+    if how == two_factor.BROKEN:
+        messages.error(request, _("Authenticator codes cannot be checked right now. Use one of your recovery codes."))
+        return False
+    if not how:
         messages.error(request, _("That code did not work. Nothing was changed."))
         return False
     return True
