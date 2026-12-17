@@ -8505,3 +8505,46 @@ msgstr[2] "يحتاج الدخول إلى رمز من جوالك. بقي رمز�
 msgstr[3] "يحتاج الدخول إلى رمز من جوالك. بقيت %(n)s رموز استرداد."
 msgstr[4] "يحتاج الدخول إلى رمز من جوالك. بقي %(n)s رمز استرداد."
 msgstr[5] "يحتاج الدخول إلى رمز من جوالك. بقي %(n)s رمز استرداد."
+
+msgid ""
+"A clear photo of your face helps companies trust you. JPEG, PNG or WebP, up "
+"to 5 MB. We crop it to a square."
+msgstr ""
+"صورة واضحة لوجهك تساعد الشركات على الثقة بك. JPEG أو PNG أو WebP، حتى 5 "
+"ميجابايت. نقصّها إلى مربع."
+
+msgid ""
+"Check that the photo shows the consultant and nothing offensive or "
+"misleading."
+msgstr "تأكد أن الصورة تُظهر المستشار وليس فيها ما يسيء أو يضلّل."
+
+msgid "No photo"
+msgstr "لا توجد صورة"
+
+msgid "Photo"
+msgstr "الصورة"
+
+#, python-format
+msgid "Photo of %(name)s"
+msgstr "صورة %(name)s"
+
+msgid "Remove my photo"
+msgstr "إزالة صورتي"
+
+msgid "The photo must be 5 MB or smaller."
+msgstr "يجب ألا يتجاوز حجم الصورة 5 ميجابايت."
+
+msgid "This file is not a photo HISN can read. Upload a JPEG, PNG or WebP."
+msgstr "هذا الملف ليس صورة يستطيع حصن قراءتها. ارفع صورة JPEG أو PNG أو WebP."
+
+msgid "This is how companies see you in the directory."
+msgstr "هكذا تراك الشركات في دليل المستشارين."
+
+msgid "This photo is too large. Use one under 40 megapixels."
+msgstr "هذه الصورة كبيرة جدًا. استخدم صورة أقل من 40 ميجابكسل."
+
+msgid "Upload a JPEG, PNG or WebP photo."
+msgstr "ارفع صورة JPEG أو PNG أو WebP."
+
+msgid "Without a photo, companies see this outline in the directory."
+msgstr "بدون صورة، ترى الشركات هذا الرمز في دليل المستشارين."

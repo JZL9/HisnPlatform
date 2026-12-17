@@ -1153,3 +1153,21 @@ kbd { font-family: inherit; font-size: 0.72em; font-weight: 600; padding: 0.15em
 .setup-steps .is-current .setup-title { font-weight: 600; }
 .setup-text { padding-block-start: 0.2rem; min-inline-size: 0; }
 .setup-hide { margin-block-start: 0.5rem; text-align: end; }
+
+/* Consultant photos, and the anonymous person shown when there is none. */
+.avatar { flex: none; display: inline-block; inline-size: 3.5rem; block-size: 3.5rem; border-radius: 50%; object-fit: cover; vertical-align: middle; box-shadow: 0 0 0 2px var(--glass-edge); }
+.avatar-sm { inline-size: 2rem; block-size: 2rem; }
+.avatar-lg { inline-size: 6rem; block-size: 6rem; }
+.avatar-empty {
+  display: inline-block; overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--hisn-oasis) 14%, #eef2f0), color-mix(in srgb, var(--hisn-oasis) 26%, #d9e2de));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hisn-oasis) 22%, transparent), 0 0 0 2px var(--glass-edge);
+}
+.avatar-empty svg { display: block; inline-size: 100%; block-size: 100%; }
+.avatar-empty .avatar-head, .avatar-empty .avatar-body { fill: color-mix(in srgb, var(--hisn-oasis-strong) 55%, #8a9a94); }
+.avatar-empty .avatar-body { opacity: 0.9; }
+[data-bs-theme="dark"] .avatar-empty { background: linear-gradient(160deg, color-mix(in srgb, var(--hisn-oasis) 22%, #1f2a27), color-mix(in srgb, var(--hisn-oasis) 12%, #141b19)); }
+[data-bs-theme="dark"] .avatar-empty .avatar-head, [data-bs-theme="dark"] .avatar-empty .avatar-body { fill: color-mix(in srgb, var(--hisn-oasis) 45%, #9fb0aa); }
+.person-line { display: flex; align-items: center; gap: 0.875rem; min-inline-size: 0; }
+.person-line > div { min-inline-size: 0; }
+.photo-field { display: flex; align-items: center; gap: 1.25rem; margin-block-end: 1.25rem; }

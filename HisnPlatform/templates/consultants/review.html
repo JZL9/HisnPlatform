@@ -3,7 +3,11 @@
 {% block title %}{% translate "Consultant verification" %}{% endblock %}
 {% block staff_content %}
   <p><a href="{% url 'staff:queue_item' item.queue item.pk %}">{% translate "Back to queue item" %}</a></p>
-  <h1 class="h3">{{ profile.display_name }}</h1>
+  <div class="person-line mb-2">
+    {% include "consultants/_avatar.html" with consultant=profile size="lg" %}
+    <h1 class="h3 mb-0">{{ profile.display_name }}</h1>
+  </div>
+  {% if profile.has_photo %}<p class="small text-body-secondary">{% translate "Check that the photo shows the consultant and nothing offensive or misleading." %}</p>{% endif %}
   <p>{{ profile.get_status_display }}</p>
   <div class="text-break">{% include "consultants/_profile_details.html" %}</div>
   {% if can_decide %}

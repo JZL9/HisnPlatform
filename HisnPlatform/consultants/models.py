@@ -6,7 +6,16 @@ from django.utils.translation import gettext_lazy as _
 from accounts.models import AccountType
 
 
+class PhotoDeferredManager(models.Manager):
+    """Listing pages never need the photo bytes; the photo view asks for them explicitly."""
+
+    def get_queryset(self):
+        return super().get_queryset().defer("photo")
+
+
 class ConsultantProfile(models.Model):
+    objects = PhotoDeferredManager()
+
     class Status(models.TextChoices):
         DRAFT = "draft", _("Draft")
         PENDING = "pending", _("In review")
@@ -32,9 +41,21 @@ class ConsultantProfile(models.Model):
         validators=[MinValueValidator(0), MaxValueValidator(5)],
     )
     rating_count = models.PositiveIntegerField(_("Rating count"), default=0)
+    # A 320 x 320 WebP re-encoded on upload (no EXIF or location data), kept in the database so every
+    # environment and backup has it without a media volume. Served by ``consultants:photo``.
+    photo = models.BinaryField(_("Photo"), blank=True, null=True, editable=False)
+    photo_updated_at = models.DateTimeField(null=True, blank=True, editable=False)
 
     def __str__(self):
         return self.display_name
+
+    @property
+    def has_photo(self):
+        return self.photo_updated_at is not None  # set only while a photo is stored; never loads the bytes
+
+    @property
+    def photo_version(self):
+        return int(self.photo_updated_at.timestamp()) if self.photo_updated_at else 0
 
     @classmethod
     def public(cls):

@@ -13,7 +13,7 @@
       <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
         <div>
           <a href="{% if user.is_consultant %}{% url 'consultants:consultant_tickets:detail' ticket.pk %}{% else %}{% url 'tickets:detail' ticket.pk %}{% endif %}" class="fw-semibold text-break">{{ ticket.title }}</a>
-          <div class="small text-body-secondary">{% if user.is_consultant %}{{ ticket.organization.name }}{% else %}{{ ticket.consultant.display_name }}{% endif %}</div>
+          <div class="small text-body-secondary">{% if user.is_consultant %}{{ ticket.organization.name }}{% else %}{% include "consultants/_avatar.html" with consultant=ticket.consultant size="sm" decorative=True %} {{ ticket.consultant.display_name }}{% endif %}</div>
         </div>
         <div>
           <span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span>

@@ -5,7 +5,7 @@
   <p><a href="{% url 'consultants:workspace_directory' %}">{% translate "Back to directory" %}</a></p>
   <div class="row"><div class="col-xl-8">
     <h1 class="h3">{% translate "Open consultation ticket" %}</h1>
-    <p>{% blocktranslate with name=consultant.display_name %}Send a request to {{ name }}.{% endblocktranslate %}</p>
+    <p class="person-line">{% include "consultants/_avatar.html" with consultant=consultant size="md" decorative=True %}<span>{% blocktranslate with name=consultant.display_name %}Send a request to {{ name }}.{% endblocktranslate %}</span></p>
     <form method="post">
       {% csrf_token %}
       {% include "partials/_form.html" %}

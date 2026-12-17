@@ -1,6 +1,9 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+from django.utils import timezone
+
+from . import photos
 from .models import ConsultantProfile
 
 
@@ -24,6 +27,41 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
             "certifications": _("Include the issuer, credential ID, verification link and expiry where available."),
         }
         widgets = {field: forms.Textarea(attrs={"rows": 4}) for field in ("bio", "bio_ar", "certifications", "portfolio")}
+
+    photo_upload = forms.FileField(
+        label=_("Photo"), required=False,
+        help_text=_("A clear photo of your face helps companies trust you. JPEG, PNG or WebP, up to 5 MB. "
+                    "We crop it to a square."),
+        widget=forms.FileInput(attrs={"accept": "image/jpeg,image/png,image/webp"}),
+    )
+    remove_photo = forms.BooleanField(label=_("Remove my photo"), required=False)
+
+    field_order = ["photo_upload", "remove_photo"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not (self.instance and self.instance.has_photo):
+            del self.fields["remove_photo"]
+        else:
+            self.fields["remove_photo"].widget.attrs["class"] = "form-check-input"
+
+    def clean_photo_upload(self):
+        upload = self.cleaned_data.get("photo_upload")
+        if upload:
+            self._new_photo = photos.process(upload)
+        return upload
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        if getattr(self, "_new_photo", None):
+            profile.photo = self._new_photo
+            profile.photo_updated_at = timezone.now()
+        elif self.cleaned_data.get("remove_photo"):
+            profile.photo = None
+            profile.photo_updated_at = None
+        if commit:
+            profile.save()
+        return profile
 
 
 class DirectoryForm(BootstrapFormMixin, forms.Form):

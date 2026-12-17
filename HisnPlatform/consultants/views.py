@@ -2,6 +2,7 @@ from functools import partial
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
@@ -45,7 +46,7 @@ def home(request):
             action = request.POST.get("action")
             if action not in {"save", "submit"}:
                 return HttpResponseBadRequest(_("Choose how to save your profile."))
-            form = ProfileForm(request.POST, instance=profile)
+            form = ProfileForm(request.POST, request.FILES, instance=profile)
             if form.is_valid():
                 profile = form.save(commit=False)
                 profile.user = request.user
@@ -159,3 +160,22 @@ def review(request, pk):
     return render(request, "consultants/review.html", {
         "profile": profile, "item": item, "form": form, "can_decide": can_decide,
     }, status=400 if form.errors else 200)
+
+
+@login_required
+@require_safe
+def photo(request, pk):
+    """A consultant's photo. Public once verified; before that only the consultant and reviewing staff."""
+    profile = get_object_or_404(ConsultantProfile.objects.only("pk", "user_id", "status", "photo", "photo_updated_at"), pk=pk)
+    visible = (
+        ConsultantProfile.public().filter(pk=pk).exists()
+        or profile.user_id == request.user.pk
+        or permissions.can_view_queue(request.user, StaffGroup.CONSULTANT_VERIFICATION)
+    )
+    if not visible or not profile.photo:
+        raise Http404
+    response = HttpResponse(bytes(profile.photo), content_type="image/webp")
+    response["Cache-Control"] = "private, max-age=86400"
+    response["Content-Disposition"] = 'inline; filename="photo.webp"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response

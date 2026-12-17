@@ -5,6 +5,7 @@
   <p><a href="{% if user.is_consultant %}{% url 'consultants:consultant_tickets:index' %}{% else %}{% url 'tickets:index' %}{% endif %}">{% translate "Back to tickets" %}</a></p>
   <div class="row"><div class="col-xl-8">
     <h1 class="h3 text-break">{{ ticket.title }}</h1>
+    {% if not user.is_consultant %}<p class="person-line text-body-secondary">{% include "consultants/_avatar.html" with consultant=ticket.consultant size="sm" decorative=True %}<span>{{ ticket.consultant.display_name }}</span></p>{% endif %}
     <p><span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span></p>
     {% if ticket.quote_halalas %}
       <p>{% riyal ticket.quote_halalas|sar as amount %}{% blocktranslate %}Fixed quote: {{ amount }}{% endblocktranslate %}</p>

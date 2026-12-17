@@ -18,8 +18,12 @@
       {% if profile.status == "verified" %}
         <p>{% translate "Saving changes hides your profile until HISN approves it again." %}</p>
       {% endif %}
-      <form method="post">
+      <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
+        <div class="photo-field">
+          {% include "consultants/_avatar.html" with consultant=profile size="lg" %}
+          <p class="small text-body-secondary mb-0">{% if profile.has_photo %}{% translate "This is how companies see you in the directory." %}{% else %}{% translate "Without a photo, companies see this outline in the directory." %}{% endif %}</p>
+        </div>
         {% include "partials/_form.html" %}
         <div class="d-flex flex-wrap gap-2">
           <button class="btn btn-primary" name="action" value="submit">{% translate "Submit for verification" %}</button>
