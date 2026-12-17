@@ -10,6 +10,7 @@ from django.utils import translation
 from core import ai_gateway as gateway
 
 from .controls import REASONS, SEVERITY_LABELS, control_for
+from .guidance import GUIDANCE, guidance_for
 
 SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3, "info": 4}
 MAX_OBSERVATIONS = 40
@@ -101,16 +102,10 @@ def fallback(payload):
     risks = []
     for item in failing[:5]:
         control = control_for(item["control"])
-        risks.append({
-            "title": str(control.title),
-            "problem": _problem_for(control),
-            "why_it_matters": str(control.impact),
-            "fix_steps": [str(control.remediation)],
-            "observation_ids": [item["id"]],
-        })
+        risks.append({"title": str(control.title), **_builtin_explanation(item["control"]),
+                      "observation_ids": [item["id"]]})
     quick = [item for item in failing if item["severity"] in ("low", "medium")][:3]
-    quick_wins = [{"text": str(control_for(item["control"]).remediation), "observation_ids": [item["id"]]}
-                  for item in quick]
+    quick_wins = [{"text": _quick_win(item["control"]), "observation_ids": [item["id"]]} for item in quick]
     if not failing:
         summary = translation.gettext("No failing checks were found in this scan. Keep monitoring turned on to catch changes.")
     else:
@@ -192,8 +187,31 @@ def finding_explanation(finding, language):
             if risk["observation_ids"] == [observation.pk] and risk["why_it_matters"] and risk["fix_steps"]:
                 return {**risk, "problem": risk.get("problem") or risk["title"], "by_ai": True}
 
+    if finding.control in GUIDANCE:
+        return _builtin_explanation(finding.control)
     return {
         "problem": REASONS.get(observation.reason) or _problem_for(finding.control_info),
         "why_it_matters": finding.impact,
         "fix_steps": [finding.remediation],
     }
+
+
+def _builtin_explanation(code):
+    """HISN's own three-part text for one control: the problem, what can go wrong (as a list) and the fix.
+
+    ``why_it_matters`` keeps the effects as one sentence for anything that reads the AI's shape.
+    """
+    if code not in GUIDANCE:
+        control = control_for(code)
+        return {"problem": _problem_for(control), "why_it_matters": str(control.impact),
+                "fix_steps": [str(control.remediation)]}
+    text = guidance_for(code)
+    return {"problem": text["problem"], "effects": text["effects"], "why_it_matters": " ".join(text["effects"]),
+            "fix_steps": text["steps"]}
+
+
+def _quick_win(code):
+    """A quick win is the first concrete step of the fix."""
+    if code in GUIDANCE:
+        return guidance_for(code)["steps"][0]
+    return str(control_for(code).remediation)
