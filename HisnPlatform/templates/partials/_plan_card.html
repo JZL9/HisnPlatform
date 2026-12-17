@@ -1,12 +1,13 @@
 {% load i18n hisn %}
-<div class="card h-100 plan-card{% if current_plan and current_plan.code == plan.code %} border-primary{% endif %}">
+<div class="card h-100 plan-card{% if current_plan and current_plan.code == plan.code %} border-primary{% elif in_billing and is_owner %} is-choosable{% endif %}">
   <div class="card-body d-flex flex-column">
     <h2 class="h4">{{ plan.name }}{% if current_plan and current_plan.code == plan.code %} <span class="badge text-bg-primary fs-6">{% translate "Current" %}</span>{% endif %}</h2>
     <p class="fs-3 fw-semibold mb-1">
       {% riyal plan.monthly_price_sar|floatformat:0 as price %}{% blocktranslate %}{{ price }} / month{% endblocktranslate %}
     </p>
     <p class="small text-body-secondary">
-      {% blocktranslate with domains=plan.max_domains members=plan.max_members %}<bdi>{{ domains }}</bdi> domains · <bdi>{{ members }}</bdi> members{% endblocktranslate %}
+      {% blocktranslate count n=plan.max_domains %}{{ n }} domain{% plural %}{{ n }} domains{% endblocktranslate %} ·
+      {% blocktranslate count n=plan.max_members %}{{ n }} member{% plural %}{{ n }} members{% endblocktranslate %}
     </p>
     <ul class="mb-4">
       {% for benefit in plan.benefits %}<li>{{ benefit }}</li>{% endfor %}
@@ -16,21 +17,19 @@
         {% if not user.is_authenticated %}
           <a class="btn btn-primary w-100" href="{% url 'accounts:signup' %}">{% translate "Start free" %}</a>
         {% endif %}
-      {% elif in_billing and is_owner and subscription %}
-        {% if subscription.next_plan_code == plan.code %}
-          <p class="small mb-2"><span class="badge text-bg-info">{% translate "Starts at next renewal" %}</span></p>
-          <form method="post" action="{% url 'billing:change_plan' %}">{% csrf_token %}<input type="hidden" name="plan" value="{{ subscription.plan_code }}"><button class="btn btn-outline-secondary w-100" type="submit">{% translate "Keep my current plan" %}</button></form>
-        {% elif subscription.plan_code != plan.code and not plan.is_paid and subscription.cancel_at_period_end %}
+      {% elif in_billing %}
+        {% if current_plan.code == plan.code %}
+          <p class="small text-body-secondary mb-0">{% translate "Your current plan." %}</p>
+        {% elif not is_owner %}
+          <p class="small text-body-secondary mb-0">{% translate "Only the workspace owner can change the plan." %}</p>
+        {% elif subscription and not plan.is_paid and subscription.cancel_at_period_end %}
           <p class="small text-body-secondary mb-0">{% translate "Starts when the paid period ends." %}</p>
-        {% elif subscription.plan_code != plan.code %}
-          <form method="post" action="{% url 'billing:change_plan' %}">{% csrf_token %}<input type="hidden" name="plan" value="{{ plan.code }}">
-            <button class="btn {% if plan.amount_halalas > current_plan.amount_halalas %}btn-primary{% else %}btn-outline-secondary{% endif %} w-100" type="submit">{% if plan.amount_halalas > current_plan.amount_halalas %}{% translate "Upgrade" %}{% else %}{% translate "Downgrade" %}{% endif %}</button></form>
-        {% endif %}
-      {% elif in_billing and is_owner and not subscription and not workspace.is_demo %}
-        {% if billing_ready %}
-          <a class="btn btn-primary w-100" href="{% url 'billing:checkout' plan.code %}">{% translate "Choose this plan" %}</a>
         {% else %}
-          <p class="small text-body-secondary mb-0">{% translate "Online payment is not configured on this server yet." %}</p>
+          {% if subscription.next_plan_code == plan.code %}<p class="small mb-2"><span class="badge text-bg-info">{% translate "Starts at next renewal" %}</span></p>{% endif %}
+          <button type="button" class="btn {% if plan.amount_halalas > current_plan.amount_halalas %}btn-primary{% else %}btn-outline-secondary{% endif %} w-100 plan-open"
+                  commandfor="planDialog-{{ plan.code }}" command="show-modal" aria-haspopup="dialog">
+            {% if subscription.next_plan_code == plan.code %}{% translate "Review the change" %}{% elif plan.amount_halalas > current_plan.amount_halalas %}{% blocktranslate with name=plan.name %}Upgrade to {{ name }}{% endblocktranslate %}{% elif plan.is_paid %}{% blocktranslate with name=plan.name %}Move to {{ name }}{% endblocktranslate %}{% else %}{% translate "Move to Free" %}{% endif %}
+          </button>
         {% endif %}
       {% elif not in_billing %}
         {% if user.is_authenticated %}

@@ -144,3 +144,36 @@ def riyal(amount):
         '<use href="{}#riyal"></use></svg>\u00a0<span class="money-value">{}</span>'
         '<span class="visually-hidden"> {}</span></span>',
         static("img/icons.svg"), amount, gettext("SAR"))
+
+
+PLAN_LIMITS = (
+    ("max_domains", _("Domains")),
+    ("max_members", _("Team members")),
+    ("monthly_message_reviews", _("Message reviews a month")),
+    ("extension_seats", _("Browser extension seats")),
+)
+
+
+@register.simple_tag
+def plan_change(current, target, usage=None):
+    """What moving from ``current`` to ``target`` changes, for the plan popup on the billing page."""
+    usage = usage or {}
+    rows = []
+    for attr, label in PLAN_LIMITS:
+        before, after = getattr(current, attr), getattr(target, attr)
+        rows.append({"label": label, "before": before, "after": after,
+                     "trend": "up" if after > before else "down" if after < before else "same"})
+    over = []
+    for key, attr in (("domains", "max_domains"), ("members", "max_members")):
+        used = usage.get(key)
+        if used is not None and used > getattr(target, attr):
+            over.append({"key": key, "used": used, "limit": getattr(target, attr), "extra": used - getattr(target, attr)})
+    return {"rows": rows, "over": over,
+            "direction": "up" if target.amount_halalas > current.amount_halalas else "down"}
+
+
+@register.simple_tag
+def billing_test_mode():
+    from django.conf import settings
+
+    return getattr(settings, "MOYASAR_ENVIRONMENT", "test") != "live"

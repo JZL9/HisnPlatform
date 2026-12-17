@@ -1220,3 +1220,54 @@ html.soft-dragging, html.soft-dragging * { user-select: none; cursor: default !i
   [data-soft-scroll] { -webkit-mask-image: none; mask-image: none; }
   .soft-thumb { background: CanvasText; }
 }
+
+/* Billing: a plan card opens a popup that shows what changes and takes the payment step. */
+.plan-card.is-choosable { cursor: pointer; transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), border-color var(--dur-base); }
+.plan-card.is-choosable:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--hisn-oasis) 45%, transparent); }
+.plan-card.is-choosable:has(.plan-open:focus-visible) { outline: 3px solid color-mix(in srgb, var(--hisn-oasis) 55%, transparent); outline-offset: 3px; }
+.plan-card .plan-open:focus-visible { box-shadow: none; }
+.plan-dialog {
+  inline-size: min(30rem, calc(100vw - 1.5rem)); max-block-size: calc(100dvh - 2rem);
+  padding: 0; border: 1px solid var(--glass-edge); border-radius: var(--radius-lg);
+  background: var(--glass-bg-strong); color: var(--bs-body-color); box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); overflow: auto;
+}
+.plan-dialog::backdrop { background: rgba(12, 24, 20, 0.36); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.plan-dialog[open] { animation: plan-dialog-in var(--dur-slow) var(--ease-out); }
+.plan-dialog[open]::backdrop { animation: plan-backdrop-in var(--dur-base) ease-out; }
+@keyframes plan-dialog-in { from { opacity: 0; transform: translateY(14px) scale(0.97); } }
+@keyframes plan-backdrop-in { from { opacity: 0; } }
+.plan-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem 0; }
+.plan-dialog-body { padding: 1rem 1.5rem 1.5rem; }
+.plan-price-move { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.6rem; margin-block-end: 1.1rem; }
+.plan-price-move > .icon { align-self: center; color: var(--hisn-muted); }
+.plan-price-was { color: var(--hisn-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.plan-price-now { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.01em; }
+.plan-diff { inline-size: 100%; margin-block-end: 1.1rem; border-collapse: collapse; font-size: 0.92rem; }
+.plan-diff th, .plan-diff td { padding: 0.5rem 0; border-block-end: 1px solid var(--hisn-line); }
+.plan-diff tr:last-child > * { border-block-end: 0; }
+.plan-diff th[scope="row"] { font-weight: 400; color: var(--hisn-muted); }
+.plan-diff td { text-align: end; inline-size: 4.5rem; font-variant-numeric: tabular-nums; }
+.plan-diff .plan-diff-was { color: var(--hisn-muted); }
+.plan-diff .plan-diff-now { font-weight: 600; }
+.plan-diff .is-up .plan-diff-now { color: var(--hisn-oasis); }
+.plan-diff .is-down .plan-diff-now { color: var(--bs-danger-text-emphasis); }
+.plan-diff .is-up .plan-diff-now::before { content: "▲ "; font-size: 0.6em; vertical-align: 0.2em; }
+.plan-diff .is-down .plan-diff-now::before { content: "▼ "; font-size: 0.6em; vertical-align: 0.2em; }
+.plan-over, .plan-off { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.75rem 0.9rem; margin-block-end: 1rem; border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--bs-warning) 14%, transparent); font-size: 0.9rem; }
+.plan-over > .icon, .plan-off > .icon { flex: none; margin-block-start: 0.15rem; color: var(--bs-warning-text-emphasis); }
+.plan-off { margin-block-end: 0; }
+.plan-pay { padding-block-start: 1rem; border-block-start: 1px solid var(--hisn-line); }
+.plan-when { display: flex; gap: 0.6rem; align-items: flex-start; }
+.plan-when > .icon { flex: none; margin-block-start: 0.2rem; color: var(--hisn-oasis); }
+.plan-terms { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.45rem; font-size: 0.92rem; }
+.plan-terms li { display: flex; gap: 0.55rem; align-items: flex-start; }
+.plan-terms .icon { flex: none; margin-block-start: 0.2rem; color: var(--hisn-oasis); }
+.plan-test { padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--bs-warning) 16%, transparent); font-size: 0.85rem; }
+.plan-consent .form-check { margin-block-end: 0.35rem; font-size: 0.92rem; }
+@media (prefers-reduced-motion: reduce) {
+  .plan-dialog[open], .plan-dialog[open]::backdrop { animation: none; }
+  .plan-card.is-choosable:hover { transform: none; }
+}
+@media (forced-colors: active) { .plan-dialog { border: 2px solid CanvasText; } }

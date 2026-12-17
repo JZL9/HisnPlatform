@@ -42,6 +42,9 @@
       <div class="col-md-4">{% include "partials/_plan_card.html" with in_billing=True %}</div>
     {% endfor %}
   </div>
+  {% if is_owner %}
+    {% for plan in plans %}{% if plan.code != current_plan.code %}{% include "billing/_plan_dialog.html" %}{% endif %}{% endfor %}
+  {% endif %}
 
   {% if synthetic_transitions and is_owner %}
     <section class="card border-warning mb-4"><div class="card-body">

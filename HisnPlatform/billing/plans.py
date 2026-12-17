@@ -92,7 +92,6 @@ PLANS = (
             _("150 message reviews per month"),
             _("Telegram alerts"),
             _("Scheduled reports"),
-            _("Microsoft 365 and Telegram"),
         ),
         best_for=_("Companies that want full protection"),
         highlights=(

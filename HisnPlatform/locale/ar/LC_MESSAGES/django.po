@@ -8564,3 +8564,152 @@ msgstr ""
 
 msgid "The photo could not be saved. Try another one."
 msgstr "تعذّر حفظ الصورة. جرّب صورة أخرى."
+
+#, python-format
+msgid ""
+"%(name)s starts at your next renewal on %(date)s. Nothing is charged now, "
+"and you keep your current plan until then."
+msgstr ""
+"تبدأ باقة %(name)s عند التجديد القادم في %(date)s. لن يُخصم شيء الآن، وتبقى "
+"على باقتك الحالية حتى ذلك الحين."
+
+#, python-format
+msgid "%(name)s starts on %(date)s. Nothing more is charged before then."
+msgstr "تبدأ باقة %(name)s في %(date)s. لن يُخصم أي مبلغ إضافي قبل ذلك."
+
+#, python-format
+msgid "%(price)s today, then every month until you cancel."
+msgstr "%(price)s اليوم، ثم كل شهر حتى تلغي الاشتراك."
+
+msgid "(less)"
+msgstr "(أقل)"
+
+msgid "(more)"
+msgstr "(أكثر)"
+
+msgid "Browser extension seats"
+msgstr "مقاعد إضافة المتصفح"
+
+msgid ""
+"Cancel any time in Billing. You keep the plan until the end of the paid "
+"month, then move to Free."
+msgstr ""
+"يمكنك الإلغاء في أي وقت من صفحة الفوترة. تبقى الباقة حتى نهاية الشهر "
+"المدفوع، ثم تنتقل إلى المجانية."
+
+msgid "Demo workspaces have no paid subscription to end."
+msgstr "مساحات العرض التجريبي ليس لها اشتراك مدفوع لإنهائه."
+
+msgid "Limit"
+msgstr "الحد"
+
+msgid "Message reviews a month"
+msgstr "مراجعات الرسائل شهريًا"
+
+#, python-format
+msgid "Move to %(name)s"
+msgstr "الانتقال إلى %(name)s"
+
+msgid "Move to Free"
+msgstr "الانتقال إلى المجانية"
+
+msgid "Move to Free at the end of the period"
+msgstr "الانتقال إلى المجانية في نهاية الفترة"
+
+msgid "Nothing is deleted. You can't add more until you are within the limit."
+msgstr "لن يُحذف شيء، لكن لا يمكنك إضافة المزيد حتى تصبح ضمن الحد."
+
+msgid ""
+"Online payment is not set up on this server yet, so this plan can't be "
+"bought here. Nothing will be charged."
+msgstr ""
+"الدفع الإلكتروني غير مُعدّ على هذا الخادم بعد، لذا لا يمكن شراء هذه الباقة "
+"هنا. لن يُخصم أي مبلغ."
+
+msgid "Only the workspace owner can change the plan."
+msgstr "مالك مساحة العمل وحده يمكنه تغيير الباقة."
+
+#, python-format
+msgid "Pay %(price)s with Moyasar"
+msgstr "ادفع %(price)s عبر ميسر"
+
+msgid "Review the change"
+msgstr "راجع التغيير"
+
+msgid "Simulate the change"
+msgstr "محاكاة التغيير"
+
+msgid "Simulate the payment"
+msgstr "محاكاة الدفع"
+
+msgid ""
+"This is a demo workspace, so no payment is taken. You can play the payment "
+"through to see what happens."
+msgstr ""
+"هذه مساحة عرض تجريبي، فلا يُؤخذ أي دفع. يمكنك محاكاة الدفع لترى ما يحدث."
+
+#, python-format
+msgid "Upgrade to %(name)s"
+msgstr "الترقية إلى %(name)s"
+
+#, python-format
+msgid "What changes from %(from)s to %(to)s"
+msgstr "ما الذي يتغير من %(from)s إلى %(to)s"
+
+msgid "You pay on Moyasar's secure page. HISN never sees your card."
+msgstr "تدفع في صفحة ميسر الآمنة. حصن لا يرى بطاقتك أبدًا."
+
+msgid "Your current plan."
+msgstr "باقتك الحالية."
+
+#, python-format
+msgid "Your move to %(name)s"
+msgstr "انتقالك إلى %(name)s"
+
+#, python-format
+msgid ""
+"Your paid plan stays active until %(date)s, then moves to Free. Your data is"
+" kept and nothing more is charged."
+msgstr ""
+"تبقى باقتك المدفوعة فعّالة حتى %(date)s، ثم تنتقل إلى المجانية. تُحفظ "
+"بياناتك ولا يُخصم أي مبلغ إضافي."
+
+#, python-format
+msgid "%(n)s domain"
+msgid_plural "%(n)s domains"
+msgstr[0] "لا نطاقات"
+msgstr[1] "نطاق واحد"
+msgstr[2] "نطاقان"
+msgstr[3] "%(n)s نطاقات"
+msgstr[4] "%(n)s نطاقًا"
+msgstr[5] "%(n)s نطاق"
+
+#, python-format
+msgid "%(n)s member"
+msgid_plural "%(n)s members"
+msgstr[0] "لا أعضاء"
+msgstr[1] "عضو واحد"
+msgstr[2] "عضوان"
+msgstr[3] "%(n)s أعضاء"
+msgstr[4] "%(n)s عضوًا"
+msgstr[5] "%(n)s عضو"
+
+#, python-format
+msgid "You have %(n)s domain and %(name)s allows %(limit)s."
+msgid_plural "You have %(n)s domains and %(name)s allows %(limit)s."
+msgstr[0] "ليس لديك نطاقات، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[1] "لديك نطاق واحد، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[2] "لديك نطاقان، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[3] "لديك %(n)s نطاقات، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[4] "لديك %(n)s نطاقًا، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[5] "لديك %(n)s نطاق، وباقة %(name)s تسمح بـ %(limit)s."
+
+#, python-format
+msgid "You have %(n)s team member and %(name)s allows %(limit)s."
+msgid_plural "You have %(n)s team members and %(name)s allows %(limit)s."
+msgstr[0] "ليس لديك أعضاء في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[1] "لديك عضو واحد في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[2] "لديك عضوان في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[3] "لديك %(n)s أعضاء في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[4] "لديك %(n)s عضوًا في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
+msgstr[5] "لديك %(n)s عضو في الفريق، وباقة %(name)s تسمح بـ %(limit)s."

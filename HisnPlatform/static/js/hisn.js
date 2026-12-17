@@ -466,7 +466,62 @@
     }
 
     document.querySelectorAll("[data-soft-scroll]").forEach(setUpSoftScroll);
+    setUpDialogButtons();
   });
+
+  // ---- Popups opened by <button commandfor command="show-modal|close">. Browsers that already support
+  // these buttons do it themselves; this fills in for older ones, and closes a popup on a backdrop click.
+  function setUpDialogButtons() {
+    var native = "commandForElement" in HTMLButtonElement.prototype;
+    if (!native) {
+      document.addEventListener("click", function (event) {
+        var button = event.target.closest("button[commandfor][command]");
+        if (!button) {
+          return;
+        }
+        var dialog = document.getElementById(button.getAttribute("commandfor"));
+        if (!dialog || dialog.tagName !== "DIALOG") {
+          return;
+        }
+        var command = button.getAttribute("command");
+        if (command === "show-modal" && !dialog.open) {
+          dialog.showModal();
+        } else if (command === "close" && dialog.open) {
+          dialog.close();
+        }
+      });
+    }
+    // A whole plan card opens its popup, not just the button at the bottom.
+    document.addEventListener("click", function (event) {
+      var card = event.target.closest(".plan-card.is-choosable");
+      if (!card || event.target.closest("a, button, input, label, select, textarea")) {
+        return;
+      }
+      var selection = window.getSelection && window.getSelection();
+      if (selection && String(selection).length) {
+        return;
+      }
+      var open = card.querySelector(".plan-open");
+      if (open) {
+        open.click();
+      }
+    });
+    document.querySelectorAll("dialog[closedby='any']").forEach(function (dialog) {
+      if ("closedBy" in dialog) {
+        return;
+      }
+      dialog.addEventListener("click", function (event) {
+        if (event.target !== dialog) {
+          return;
+        }
+        var box = dialog.getBoundingClientRect();
+        var inside = event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!inside) {
+          dialog.close();
+        }
+      });
+    });
+  }
 
   // ---- Soft scrolling: a floating thumb instead of the system scrollbar (see hisn.css).
   function setUpSoftScroll(area) {
