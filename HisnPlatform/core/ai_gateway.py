@@ -29,6 +29,7 @@ SCAN_REPORT = "scan_report"
 EMAIL_TRIAGE = "email_triage"
 MODERATION = "moderation"
 PENTEST_DEDUPE = "pentest_dedupe"
+PENTEST_REPORT = "pentest_report"
 FINDING_EXPLAIN = "finding_explain"
 
 
