@@ -2,7 +2,8 @@
 <header class="site-header">
   <nav class="navbar navbar-expand-md" aria-label="{% translate 'Main' %}">
     <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'core:home' %}">
-      <img src="{% static 'img/hisn-mark.svg' %}" alt="" width="32" height="32">
+      <img src="{% static 'img/hisn-mark-light.svg' %}" alt="" width="32" height="32" data-theme-icon-light>
+      <img src="{% static 'img/hisn-mark-dark.svg' %}" alt="" width="32" height="32" data-theme-icon-dark>
       <span class="brand-ar" lang="ar">حصن</span>
       <span class="brand-en" lang="en">HISN</span>
     </a>
@@ -14,14 +15,12 @@
         {% if user.is_authenticated %}
           {% if not workspace %}<li class="nav-item"><a class="nav-link" href="{% url 'accounts:after_login' %}">{% translate "Overview" %}</a></li>{% endif %}
         {% else %}
-          {% if request.resolver_match.url_name == "home" and compare_rows %}
-            <li class="nav-item"><a class="nav-link" href="#features">{% translate "Features" %}</a></li>
-            <li class="nav-item"><a class="nav-link" href="#pricing">{% translate "Pricing" %}</a></li>
-          {% else %}
-          <li class="nav-item"><a class="nav-link" href="{% url 'core:how_it_works' %}">{% translate "How it works" %}</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'core:pricing' %}">{% translate "Pricing" %}</a></li>
-          <li class="nav-item"><a class="nav-link" href="{% url 'core:demo' %}">{% translate "Demo" %}</a></li>
-          {% endif %}
+          {% with here=request.resolver_match.url_name %}
+          <li class="nav-item"><a class="nav-link{% if here == 'home' %} active{% endif %}" href="{% url 'core:home' %}"{% if here == 'home' %} aria-current="page"{% endif %}>{% translate "Home" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if here == 'pricing' %} active{% endif %}" href="{% url 'core:pricing' %}"{% if here == 'pricing' %} aria-current="page"{% endif %}>{% translate "Pricing" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if here == 'about' %} active{% endif %}" href="{% url 'core:about' %}"{% if here == 'about' %} aria-current="page"{% endif %}>{% translate "About" %}</a></li>
+          <li class="nav-item"><a class="nav-link{% if here == 'contact' or here == 'contact_sent' %} active{% endif %}" href="{% url 'core:contact' %}"{% if here == 'contact' %} aria-current="page"{% endif %}>{% translate "Contact us" %}</a></li>
+          {% endwith %}
         {% endif %}
       </ul>
       <div class="d-flex flex-wrap align-items-center gap-2">

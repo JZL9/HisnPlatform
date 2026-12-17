@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block extra_head %}<script src="{% static 'js/hisn-pages.js' %}" defer></script>{% endblock %}
+{% block title %}{% translate "Contact us" %}{% endblock %}
+
+{% block content %}
+  <div class="contact-page">
+    <header class="mb-4">
+      <h1 class="hero-title page-title">{% translate "Contact us" %}</h1>
+      {% if not sent %}<p class="hero-sub">{% translate "A question, a partnership or a problem with your account? Send us a message and the HISN team will reply by email." %}</p>{% endif %}
+    </header>
+
+    {% if sent %}
+      <div class="contact-sent card" role="status"><div class="card-body">
+        <div class="sent-seal" aria-hidden="true">
+          <img src="{% static 'img/hisn-mark-light.svg' %}" alt="" width="44" height="44" data-theme-icon-light>
+          <img src="{% static 'img/hisn-mark-dark.svg' %}" alt="" width="44" height="44" data-theme-icon-dark>
+        </div>
+        <h2 class="h3">{% translate "Thank you, your message reached us." %}</h2>
+        <p class="text-body-secondary mb-4">{% translate "The HISN team will reply to your email soon." %}</p>
+        <a class="btn btn-primary" href="{% url 'core:home' %}">{% translate "Back to the home page" %}</a>
+      </div></div>
+    {% else %}
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+          <form class="card contact-form" method="post" action="{% url 'core:contact' %}" data-contact-form novalidate><div class="card-body">
+            {% csrf_token %}
+            {{ form.website }}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger" role="alert">{% for error in form.non_field_errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>
+            {% endif %}
+
+            <fieldset class="mb-4">
+              <legend class="form-label">{{ form.topic.label }}</legend>
+              <div class="topic-chips">
+                {% for choice in form.topic %}
+                  <label class="topic-chip">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>
+                {% endfor %}
+              </div>
+            </fieldset>
+
+            <div class="row g-3 mb-3">
+              {% for field in form %}{% if field.name == "name" or field.name == "email" %}
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% if field.errors %}<div class="invalid-feedback d-block">{% for error in field.errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>{% endif %}
+                </div>
+              {% endif %}{% endfor %}
+            </div>
+
+            <div class="mb-3">
+              <div class="d-flex justify-content-between align-items-baseline">
+                <label class="form-label" for="{{ form.message.id_for_label }}">{{ form.message.label }}</label>
+                <span class="small text-body-secondary" data-count aria-hidden="true" dir="ltr">0 / 2000</span>
+              </div>
+              {{ form.message }}
+              {% if form.message.errors %}<div class="invalid-feedback d-block">{% for error in form.message.errors %}<p class="mb-0">{{ error }}</p>{% endfor %}</div>{% endif %}
+              <p class="form-text mb-0" data-topic-hint></p>
+            </div>
+
+            <button class="btn btn-primary btn-lg contact-send" type="submit">{% translate "Send message" %} {% include "partials/_icon.html" with name="arrow" dir=True %}</button>
+          </div></form>
+        </div>
+
+        <aside class="col-lg-5" aria-labelledby="previewTitle">
+          <div class="letter" data-letter>
+            <div class="letter-top">
+              <h2 class="h6 mb-0" id="previewTitle">{% translate "Preview of your message" %}</h2>
+              <span class="letter-stamp" aria-hidden="true">
+                <img src="{% static 'img/hisn-mark-light.svg' %}" alt="" width="26" height="26" data-theme-icon-light>
+                <img src="{% static 'img/hisn-mark-dark.svg' %}" alt="" width="26" height="26" data-theme-icon-dark>
+              </span>
+            </div>
+            <dl class="letter-meta">
+              <dt>{% translate "To" %}</dt><dd>{% translate "The HISN team" %}</dd>
+              <dt>{% translate "From" %}</dt><dd data-preview="name" data-empty="{% translate 'Your name' %}">{% translate "Your name" %}</dd>
+              <dt>{% translate "Topic" %}</dt><dd data-preview="topic"></dd>
+            </dl>
+            <p class="letter-body" data-preview="message" data-empty="{% translate 'Your message appears here as you write.' %}">{% translate "Your message appears here as you write." %}</p>
+          </div>
+          <div class="contact-quick">
+            <a href="{% url 'core:pricing' %}">{% include "partials/_icon.html" with name="card" %} {% translate "Pricing" %}</a>
+            <a href="{% url 'core:about' %}">{% include "partials/_icon.html" with name="shield" %} {% translate "About HISN" %}</a>
+            <a href="{% url 'core:privacy' %}">{% include "partials/_icon.html" with name="lock" %} {% translate "Privacy" %}</a>
+          </div>
+        </aside>
+      </div>
+      <template data-hints>
+        <span data-for="general">{% translate "Tell us what you would like to know." %}</span>
+        <span data-for="pricing">{% translate "Tell us how many domains and people you have, and we will suggest a plan." %}</span>
+        <span data-for="account">{% translate "Write the email you signed in with. Never send a password." %}</span>
+        <span data-for="partnership">{% translate "Tell us about your company and the idea." %}</span>
+      </template>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e7ece8" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b1c1a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#eceef1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#050506" media="(prefers-color-scheme: dark)">
   <title>{% block title %}{% translate "Security follow-up for small businesses" %}{% endblock %} · {% translate "HISN" %}</title>
   <link rel="icon" href="{% static 'img/hisn-mark.svg' %}" type="image/svg+xml">
   <link rel="preload" href="{% static 'fonts/plex-arabic-arabic-400.woff2' %}" as="font" type="font/woff2" crossorigin>
@@ -18,6 +18,8 @@
   {% endif %}
   <link rel="stylesheet" href="{% static 'css/hisn.css' %}">
   <script src="{% static 'js/hisn.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'css/hisn-noir.css' %}">
+  <script src="{% static 'js/hisn-sky.js' %}" defer></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>

@@ -272,6 +272,7 @@ CREDENTIALS_ENCRYPTION_KEY = os.getenv("CREDENTIALS_ENCRYPTION_KEY", "")
 
 # Contact for /.well-known/security.txt (RFC 9116), e.g. mailto:security@example.com. Empty: not served.
 SECURITY_CONTACT = os.getenv("HISN_SECURITY_CONTACT", "")
+CONTACT_INBOX = os.getenv("HISN_CONTACT_INBOX", "team@hisn.example")
 
 MOYASAR_ENVIRONMENT = os.getenv("MOYASAR_ENVIRONMENT", "test")
 MOYASAR_PUBLISHABLE_KEY = os.getenv("MOYASAR_PUBLISHABLE_KEY", "")

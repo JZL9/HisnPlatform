@@ -1,12 +1,41 @@
-{% load i18n %}
+{% load i18n static %}
 <footer class="site-footer mt-auto">
-  <div class="container-xxl d-flex flex-column flex-md-row justify-content-between gap-2 small text-body-secondary">
-    <p class="mb-0">© <span lang="ar">حصن</span> <span lang="en">HISN</span></p>
-    <ul class="list-inline mb-0">
-      <li class="list-inline-item"><a href="{% url 'core:how_it_works' %}">{% translate "How it works" %}</a></li>
-      <li class="list-inline-item"><a href="{% url 'core:pricing' %}">{% translate "Pricing" %}</a></li>
-      <li class="list-inline-item"><a href="{% url 'core:privacy' %}">{% translate "Privacy" %}</a></li>
-      <li class="list-inline-item"><a href="{% url 'core:terms' %}">{% translate "Terms" %}</a></li>
-    </ul>
+  <div class="container-xxl">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="footer-logo" href="{% url 'core:home' %}">
+          <img src="{% static 'img/hisn-mark-light.svg' %}" alt="" width="36" height="36" data-theme-icon-light>
+          <img src="{% static 'img/hisn-mark-dark.svg' %}" alt="" width="36" height="36" data-theme-icon-dark>
+          <span lang="ar">حصن</span> <span class="footer-en" lang="en">HISN</span>
+        </a>
+        <p>{% translate "Security follow-up for small businesses" %}</p>
+      </div>
+      <nav class="footer-col" aria-labelledby="footExplore">
+        <h2 id="footExplore">{% translate "Explore" %}</h2>
+        <ul>
+          <li><a href="{% url 'core:home' %}">{% translate "Home" %}</a></li>
+          <li><a href="{% url 'core:about' %}">{% translate "About" %}</a></li>
+          <li><a href="{% url 'core:how_it_works' %}">{% translate "How it works" %}</a></li>
+          <li><a href="{% url 'core:pricing' %}">{% translate "Pricing" %}</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-labelledby="footHelp">
+        <h2 id="footHelp">{% translate "Help" %}</h2>
+        <ul>
+          <li><a href="{% url 'core:contact' %}">{% translate "Contact us" %}</a></li>
+          <li><a href="{% url 'core:demo' %}">{% translate "Demo" %}</a></li>
+          <li><a href="{% url 'core:privacy' %}">{% translate "Privacy" %}</a></li>
+          <li><a href="{% url 'core:terms' %}">{% translate "Terms" %}</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2 id="footTalk">{% translate "Talk to us" %}</h2>
+        <a class="footer-talk" href="{% url 'core:contact' %}"><span class="footer-icon" aria-hidden="true">{% include "partials/_icon.html" with name="mail" %}</span>{% translate "Send us a message" %}</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="mb-0">© {% now "Y" %} <span lang="ar">حصن</span> · <span lang="en">HISN</span></p>
+      <p class="mb-0">{% translate "Read-only by default" %} · {% translate "Arabic first" %}</p>
+    </div>
   </div>
 </footer>

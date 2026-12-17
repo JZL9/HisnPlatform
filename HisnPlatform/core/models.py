@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class Job(models.Model):
@@ -88,3 +89,28 @@ class AIRequest(models.Model):
             models.Index(fields=["organization", "cache_key", "status"]),
             models.Index(fields=["purpose", "cache_key", "status"]),
         ]
+
+
+class ContactMessage(models.Model):
+    """A message sent from the public "Contact us" page. Staff read it in the admin."""
+
+    class Topic(models.TextChoices):
+        GENERAL = "general", _("General question")
+        PRICING = "pricing", _("Plans and pricing")
+        ACCOUNT = "account", _("A problem with my account")
+        PARTNERSHIP = "partnership", _("Partnership")
+
+    topic = models.CharField(_("topic"), max_length=12, choices=Topic.choices, default=Topic.GENERAL)
+    name = models.CharField(_("name"), max_length=100)
+    email = models.EmailField(_("email"))
+    message = models.TextField(_("message"), max_length=2000)
+    handled = models.BooleanField(_("handled"), default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = _("contact message")
+        verbose_name_plural = _("contact messages")
+
+    def __str__(self):
+        return f"{self.name} <{self.email}>"
