@@ -7,11 +7,12 @@ from awareness.models import Target
 from core.demo_story import CLINIC, COMPANY
 from domains.models import CheckRun, Domain
 from findings.models import Finding
+from integrations.crypto import generate_key
 from organizations.models import Organization
 from tickets.models import Ticket
 
 
-@override_settings(DEMO_MODE_ENABLED=True, HISN_ENV="development",
+@override_settings(DEMO_MODE_ENABLED=True, HISN_ENV="development", CREDENTIALS_ENCRYPTION_KEY=generate_key(),
                    HISN_FLAGS_ON=["marketplace", "mailguard", "brandwatch", "awareness", "extension"])
 class DemoStoryTests(TestCase):
     def setUp(self):

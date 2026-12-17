@@ -288,7 +288,7 @@ class TicketTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 403)
         self.assertEqual(self.client.post(reverse("staff:claim", args=["customer_service", ticket.support_item_id])).status_code, 302)
         fields = {"action": "resolve", "outcome": "partial_refund", "reason": "Agreed adjustment"}
-        with patch("tickets.refund_adapter.refund_payment") as adapter:
+        with patch("tickets.refund_adapter.refund_payment", return_value="mocked") as adapter:
             self.assertEqual(self.client.post(url, {**fields, "amount_sar": "2000"}).status_code, 400)
             self.assertEqual(self.client.post(url, {**fields, "amount_sar": "1500.00"}).status_code, 302)
             adapter.assert_not_called()
@@ -313,7 +313,7 @@ class TicketTests(TestCase):
             self.act(ticket, self.consultant, "dispute", dispute_reason="Scope disagreement")
             sign_in(self.client, lead)
             url = reverse("tickets:resolution", args=[ticket.support_item_id])
-            with patch("tickets.refund_adapter.refund_payment") as adapter:
+            with patch("tickets.refund_adapter.refund_payment", return_value="mocked") as adapter:
                 self.assertEqual(self.client.post(url, {"action": "resolve", "outcome": outcome, "reason": "Agreed"}).status_code, 302)
                 self.assertEqual(adapter.call_count, int(outcome == "full_refund"))
             ticket.refresh_from_db()
