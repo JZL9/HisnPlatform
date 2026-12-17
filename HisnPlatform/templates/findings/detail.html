@@ -38,7 +38,7 @@
           {% if explanation.by_ai %}
             <p><span class="badge text-bg-info">{% translate "Written by AI, check before acting" %}</span></p>
           {% endif %}
-          {% include "domains/_explanation.html" %}
+          {% include "domains/_explanation.html" with hide_steps=guide %}
         {% else %}
           <h2 class="h5">{% translate "Why it matters" %}</h2>
           <p>{{ finding.impact }}</p>

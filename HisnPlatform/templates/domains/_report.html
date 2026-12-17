@@ -1,4 +1,4 @@
-{% load i18n hisn %}
+{% load i18n hisn analysis %}
 <h2 class="h5" id="reportTitle">{% translate "Scan report" %}</h2>
 {% if not report %}
   <p class="text-body-secondary small">{% translate "The report appears when this check finishes." %}</p>
@@ -17,7 +17,7 @@
         </span>
       {% endif %}
     </p>
-    <p class="lead fs-6">{{ report.data.summary }}</p>
+    <p class="lead fs-6">{{ report.data.summary|isolate_ltr }}</p>
 
     {% if evidence_in_history %}{% url 'domains:run_detail' domain.pk run.pk as evidence_url %}{% endif %}
     {% if risks %}
@@ -41,7 +41,7 @@
       <h3 class="h6">{% translate "Quick wins" %}</h3>
       <ul class="small mb-0">
         {% for win in quick_wins %}
-          <li data-quick-win>{{ win.text }}
+          <li data-quick-win>{{ win.text|isolate_ltr }}
             <span class="text-body-secondary">({% for oid, control in win.evidence %}<a href="{{ evidence_url }}#obs-{{ oid }}">{{ control|control_title }}</a>{% if not forloop.last %}, {% endif %}{% endfor %})</span>
           </li>
         {% endfor %}

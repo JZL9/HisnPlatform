@@ -1,14 +1,20 @@
-{% load i18n %}
+{% load i18n analysis %}
 <dl class="mb-2">
   <dt>{% translate "What is the problem?" %}</dt>
-  <dd><bdi>{% firstof explanation.problem explanation.title %}</bdi></dd>
+  <dd>{% firstof explanation.problem explanation.title as problem %}{{ problem|isolate_ltr }}</dd>
   <dt>{% translate "What can go wrong?" %}</dt>
-  <dd><bdi>{{ explanation.why_it_matters }}</bdi></dd>
-  {% if explanation.fix_steps %}
+  <dd>
+    {% if explanation.effects %}
+      <ul class="mb-0">{% for effect in explanation.effects %}<li>{{ effect|isolate_ltr }}</li>{% endfor %}</ul>
+    {% else %}
+      {{ explanation.why_it_matters|isolate_ltr }}
+    {% endif %}
+  </dd>
+  {% if explanation.fix_steps and explanation.by_ai or explanation.fix_steps and not hide_steps %}
     <dt>{% translate "How to solve it" %}</dt>
     <dd>
       <ol class="mb-0">
-        {% for step in explanation.fix_steps %}<li><bdi>{{ step }}</bdi></li>{% endfor %}
+        {% for step in explanation.fix_steps %}<li class="mb-1">{{ step|isolate_ltr }}</li>{% endfor %}
       </ol>
     </dd>
   {% endif %}
