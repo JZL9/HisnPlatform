@@ -4,10 +4,12 @@
 {% block body %}
   <div class="app-shell">
     <nav class="app-sidebar" aria-label="{% if user.is_consultant %}{% translate 'Consultant' %}{% else %}{% translate 'Workspace' %}{% endif %}">
-      <button type="button" class="jump-button mb-3" data-quick-jump-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
-        {% include "partials/_icon.html" with name="scan" %}<span>{% translate "Search or jump" %}</span><kbd dir="ltr">Ctrl K</kbd>
-      </button>
-      {% if user.is_consultant %}{% include "partials/_nav_consultant.html" %}{% else %}{% include "partials/_nav_company.html" %}{% endif %}
+      <div class="sidebar-scroll" data-soft-scroll>
+        <button type="button" class="jump-button mb-3" data-quick-jump-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+          {% include "partials/_icon.html" with name="scan" %}<span>{% translate "Search or jump" %}</span><kbd dir="ltr">Ctrl K</kbd>
+        </button>
+        {% if user.is_consultant %}{% include "partials/_nav_consultant.html" %}{% else %}{% include "partials/_nav_company.html" %}{% endif %}
+      </div>
     </nav>
     <div class="app-main">
       <div class="menu-row mb-3">

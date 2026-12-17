@@ -464,5 +464,105 @@
       });
       update();
     }
+
+    document.querySelectorAll("[data-soft-scroll]").forEach(setUpSoftScroll);
   });
+
+  // ---- Soft scrolling: a floating thumb instead of the system scrollbar (see hisn.css).
+  function setUpSoftScroll(area) {
+    var host = area.parentElement;
+    var thumb = document.createElement("span");
+    thumb.className = "soft-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    host.setAttribute("data-soft-host", "");
+    host.appendChild(thumb);
+    var pad = 8;
+    var size = 0;
+    var track = 0;
+    var hideTimer = 0;
+    var frame = 0;
+
+    function measure() {
+      frame = 0;
+      var view = area.clientHeight;
+      var full = area.scrollHeight;
+      var scrollable = full > view + 1;
+      host.toggleAttribute("data-scrollable", scrollable);
+      area.toggleAttribute("data-more-above", scrollable && area.scrollTop > 2);
+      area.toggleAttribute("data-more-below", scrollable && area.scrollTop + view < full - 2);
+      if (!scrollable) {
+        return;
+      }
+      track = view - pad * 2;
+      size = Math.max(32, Math.round(track * view / full));
+      var travel = track - size;
+      var at = full - view > 0 ? area.scrollTop / (full - view) : 0;
+      thumb.style.blockSize = size + "px";
+      thumb.style.transform = "translateY(" + (area.offsetTop + pad + Math.round(travel * at)) + "px)";
+    }
+    function schedule() {
+      if (!frame) {
+        frame = window.requestAnimationFrame(measure);
+      }
+    }
+    function flash() {
+      host.classList.add("is-scrolling");
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(function () {
+        host.classList.remove("is-scrolling");
+      }, 900);
+    }
+
+    area.addEventListener("scroll", function () {
+      schedule();
+      flash();
+    }, { passive: true });
+    window.addEventListener("resize", schedule);
+    if ("ResizeObserver" in window) {
+      var observer = new ResizeObserver(schedule);
+      observer.observe(area);
+      Array.prototype.forEach.call(area.children, function (child) {
+        observer.observe(child);
+      });
+    }
+
+    // Dragging the thumb scrolls the area, like a native scrollbar.
+    thumb.addEventListener("pointerdown", function (event) {
+      if (event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      var startY = event.clientY;
+      var startTop = area.scrollTop;
+      var ratio = (area.scrollHeight - area.clientHeight) / Math.max(1, track - size);
+      thumb.setPointerCapture(event.pointerId);
+      thumb.classList.add("is-dragging");
+      document.documentElement.classList.add("soft-dragging");
+      function move(moveEvent) {
+        area.scrollTop = startTop + (moveEvent.clientY - startY) * ratio;
+      }
+      function stop() {
+        thumb.classList.remove("is-dragging");
+        document.documentElement.classList.remove("soft-dragging");
+        thumb.removeEventListener("pointermove", move);
+        thumb.removeEventListener("pointerup", stop);
+        thumb.removeEventListener("pointercancel", stop);
+        flash();
+      }
+      thumb.addEventListener("pointermove", move);
+      thumb.addEventListener("pointerup", stop);
+      thumb.addEventListener("pointercancel", stop);
+    });
+
+    // Keep the current page's link in view when the menu is taller than the window.
+    var current = area.querySelector("[aria-current='page'], .active");
+    if (current && area.scrollHeight > area.clientHeight) {
+      var box = current.getBoundingClientRect();
+      var frameBox = area.getBoundingClientRect();
+      if (box.bottom > frameBox.bottom || box.top < frameBox.top) {
+        area.scrollTop += box.top - frameBox.top - area.clientHeight / 3;
+      }
+    }
+    measure();
+  }
 })();
