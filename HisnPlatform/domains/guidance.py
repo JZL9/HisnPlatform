@@ -253,15 +253,16 @@ GUIDANCE = {
         ],
     },
     "web.security_txt": {
-        "problem": _("Your site has no security.txt file. This short file tells security researchers how to reach "
-                     "you if they find a weakness."),
+        "problem": _("Your site's security.txt file is missing or expired. This file tells security researchers "
+                     "how to reach you if they find a weakness."),
         "effects": [
             _("Someone who finds a problem may not know how to warn you, so it stays open longer."),
             _("It is a small step and does not change your score."),
         ],
         "steps": [
-            _("Create a text file at /.well-known/security.txt on your site."),
-            _("Write two lines in it: Contact: mailto:your-address and Expires: followed by a date within a year."),
+            _("Create or update the text file at /.well-known/security.txt on your HTTPS site."),
+            _("Set Contact: mailto:your-address. On a separate Expires: line, give a future date and time less "
+              "than a year away, using the format YYYY-MM-DDTHH:MM:SSZ for UTC."),
             RECHECK,
         ],
     },
