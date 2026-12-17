@@ -34,6 +34,8 @@ Copy `.env.example` and fill in at least these. `python manage.py check --deploy
 
 Optional: `WEB_CONCURRENCY` (gunicorn workers, default 3), `GUNICORN_TIMEOUT` (default 60), `DJANGO_LOG_LEVEL`, `HISN_CSP_REPORT_ONLY=1` to watch the Content Security Policy without blocking.
 
+For client IPs behind a reverse proxy, set `HISN_TRUSTED_PROXY_IPS` to the comma-separated addresses of the proxies that connect directly to Django. Configure those proxies to overwrite `X-Real-IP` with the verified client address on every request. HISN uses that address for sign-in limits and the pentest signer's audit record.
+
 Make the key with:
 
 ```

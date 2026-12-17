@@ -97,6 +97,8 @@ AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_TEMPLATE = "registration/locked_out.html"
 AXES_SENSITIVE_PARAMETERS = ["password"]
+HISN_TRUSTED_PROXY_IPS = env_list("HISN_TRUSTED_PROXY_IPS")
+AXES_CLIENT_IP_CALLABLE = "accounts.ratelimit.trusted_proxy_client_ip"
 
 ROOT_URLCONF = "config.urls"
 

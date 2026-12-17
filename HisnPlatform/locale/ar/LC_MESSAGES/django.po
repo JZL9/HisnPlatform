@@ -9336,3 +9336,6 @@ msgid ""
 msgstr ""
 "ادخل حسابك عند الشركة اللي اشتريت منها الدومين وجدّده الحين، ويفضّل لأكثر من"
 " سنة."
+
+msgid "Pentest is not included in this workspace's plan"
+msgstr "اختبار الاختراق غير مشمول في باقة مساحة العمل هذه"

@@ -1,5 +1,20 @@
+from ipaddress import ip_address
+
 from axes.helpers import get_client_ip_address
+from django.conf import settings
 from django.core.cache import cache
+
+
+def trusted_proxy_client_ip(request):
+    """Use the proxy's client address when the immediate peer is trusted."""
+    peer = request.META.get("REMOTE_ADDR")
+    forwarded = request.META.get("HTTP_X_REAL_IP")
+    if peer in settings.HISN_TRUSTED_PROXY_IPS and forwarded:
+        try:
+            return str(ip_address(forwarded))
+        except ValueError:
+            pass
+    return peer
 
 
 def client_ip(request):
