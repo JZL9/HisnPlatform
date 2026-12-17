@@ -8713,3 +8713,6 @@ msgstr[2] "لديك عضوان في الفريق، وباقة %(name)s تسمح 
 msgstr[3] "لديك %(n)s أعضاء في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
 msgstr[4] "لديك %(n)s عضوًا في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
 msgstr[5] "لديك %(n)s عضو في الفريق، وباقة %(name)s تسمح بـ %(limit)s."
+
+msgid "Pentest is not included in this workspace's plan"
+msgstr "اختبار الاختراق غير مشمول في باقة مساحة العمل هذه"
