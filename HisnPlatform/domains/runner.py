@@ -6,7 +6,7 @@ from django.utils import timezone
 from findings import scoring
 from findings.services import process_domain_observations
 
-from .checks import unknown
+from .checks import not_applicable, unknown
 from .checks.dns_checks import check_caa, check_dnssec, email_results
 from .checks.fixtures import fixture_results
 from .checks.registry import check_domain_expiry
@@ -27,13 +27,17 @@ SECTIONS = {
 }
 
 
-def live_results(domain):
+# Probes for private files (/.env, /.git): only after the owner proved the domain is theirs.
+NEEDS_OWNERSHIP = ("web.exposure",)
+
+
+def live_results(domain, quick=False):
     collectors = {
         "email": lambda: email_results(domain.name, domain.dkim_selector),
         "dnssec": lambda: [check_dnssec(domain.name)],
         "caa": lambda: [check_caa(domain.name)],
         "web": lambda: web_results(domain.name),
-        "surface": lambda: surface_results(domain.name),
+        "surface": lambda: surface_results(domain.name, include_exposure=not quick),
         "registry": lambda: [check_domain_expiry(domain.name)],
     }
     results = []
@@ -45,6 +49,9 @@ def live_results(domain):
             logger.exception("check section %s failed", section)
             partial = True
             results.extend(unknown(control, "dns_temporary") for control in SECTIONS[section])
+    if quick:
+        results = [not_applicable(result.control, "needs_ownership") if result.control in NEEDS_OWNERSHIP
+                   else result for result in results]
     return results, partial
 
 
@@ -62,7 +69,7 @@ def execute_run(run_id):
     if organization.is_demo:
         run.source = CheckRun.Source.FIXTURE
         results, partial = fixture_results(domain.fixture_state), False
-    elif not domain.can_be_checked:
+    elif not domain.can_be_checked and run.trigger != "quick":
         run.status = CheckRun.Status.FAILED
         run.error_code = "not_verified"
         run.finished_at = timezone.now()
@@ -70,7 +77,7 @@ def execute_run(run_id):
         return run
     else:
         try:
-            results, partial = live_results(domain)
+            results, partial = live_results(domain, quick=run.trigger == "quick")
         except Exception:
             logger.exception("run %s failed", run.pk)
             run.status = CheckRun.Status.FAILED

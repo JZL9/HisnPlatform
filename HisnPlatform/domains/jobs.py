@@ -10,7 +10,7 @@ from notifications.services import notify
 from .models import Domain
 from .runner import execute_run
 from .services import stop_monitoring
-from .verification import VerificationError, has_verification_record
+from .verification import VerificationError, has_proof
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ def revalidate_domain(job):
     if domain is None or not domain.is_verified or domain.organization.is_demo:
         return
     try:
-        found = has_verification_record(domain)
+        found = has_proof(domain)  # the same proof it was verified with: DNS or the file
     except VerificationError:
         return
     if found:

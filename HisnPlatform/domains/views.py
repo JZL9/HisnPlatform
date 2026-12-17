@@ -1,11 +1,12 @@
 from django.contrib import messages
+from django.http import HttpResponse
 from django.core.paginator import Paginator
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_safe
 
 from accounts import onboarding
 from billing import entitlements
@@ -18,11 +19,13 @@ from .forms import DomainForm, ImportFindingsForm
 from .models import CheckRun, Domain
 from .report import get_or_build
 from .services import CheckRefused, import_findings, request_check, stop_monitoring
-from .verification import VerificationError, has_verification_record
+from .verification import VERIFICATION_FILE_PATH, VerificationError, has_proof
 
 REFUSAL_MESSAGES = {
     "not_verified": gettext_lazy("Prove ownership of this domain before running checks."),
     "cooldown": gettext_lazy("A check ran a moment ago. Please wait two minutes before rechecking."),
+    "quick_limit": gettext_lazy("You used today's quick scans for your plan. Prove you own the domain to "
+                                "scan any time, or upgrade for more quick scans."),
 }
 
 
@@ -191,19 +194,26 @@ def verify(request, pk):
         messages.info(request, _("Demo domains are pre-verified sample data."))
         return redirect("domains:detail", pk=domain.pk)
 
+    method = request.POST.get("method", Domain.Method.DNS)
+    if method not in Domain.Method.values:
+        method = Domain.Method.DNS
     try:
-        found = has_verification_record(domain)
+        found = has_proof(domain, method)
     except VerificationError:
-        messages.error(
-            request,
-            _("We could not reach the DNS servers right now. Please try again in a few minutes."),
-        )
+        if method == Domain.Method.FILE:
+            messages.error(request, _("We could not reach %(name)s over HTTPS right now. Please try again in a few "
+                                      "minutes.") % {"name": domain.name})
+        else:
+            messages.error(
+                request,
+                _("We could not reach the DNS servers right now. Please try again in a few minutes."),
+            )
         return redirect("domains:detail", pk=domain.pk)
 
     if found:
-        domain.mark_verified()
+        domain.mark_verified(method)
         domain.save()
-        audit(request.organization, request.user, "domain.verified", domain.name)
+        audit(request.organization, request.user, "domain.verified", domain.name, method=method)
         try:
             run, created = request_check(domain, request.user, trigger="verification")
         except CheckRefused:
@@ -214,12 +224,26 @@ def verify(request, pk):
                              % {"name": domain.display_name})
         else:
             messages.success(request, _("Ownership verified. You can now scan %(name)s.") % {"name": domain.display_name})
+    elif method == Domain.Method.FILE:
+        messages.warning(request, _("We could not read the token at %(path)s on %(name)s yet. Check the file "
+                                    "name and that it opens over HTTPS, then try again.")
+                         % {"path": VERIFICATION_FILE_PATH, "name": domain.name})
     else:
         messages.warning(
             request,
             _("We did not find the TXT record yet. DNS changes can take up to an hour, then try again."),
         )
     return redirect("domains:detail", pk=domain.pk)
+
+
+@worker_required
+@require_safe
+def verification_file(request, pk):
+    """The file the customer uploads to /.well-known/hisn-verify.txt."""
+    domain = _domain(request, pk)
+    response = HttpResponse(domain.verification_token + "\n", content_type="text/plain; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="hisn-verify.txt"'
+    return response
 
 
 @owner_required

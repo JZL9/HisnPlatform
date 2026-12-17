@@ -5,6 +5,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from billing.entitlements import quick_scan_limit
 from core.jobs import cancel_for, enqueue
 from findings.models import Finding, FindingEvent
 from findings.services import _event
@@ -18,15 +19,28 @@ class CheckRefused(Exception):
         self.code = code
 
 
+QUICK = "quick"
+
+
 def request_check(domain, user=None, trigger="manual"):
     if not domain.organization.is_demo and not domain.can_be_checked:
-        raise CheckRefused("not_verified")
+        if trigger != "manual" or domain.is_verified:
+            raise CheckRefused("not_verified")
+        # A quick scan reads public settings only, so it needs no proof of ownership. Free: 1 a day per
+        # workspace, Essential: 5, Business: no daily limit (the two-minute cooldown below still applies).
+        trigger = QUICK
+        limit = quick_scan_limit(domain.organization)
+        if limit is not None:
+            since = timezone.now() - timedelta(hours=settings.QUICK_SCAN_EVERY_HOURS)
+            used = CheckRun.objects.filter(organization=domain.organization, trigger=QUICK, created_at__gte=since)
+            if used.count() >= limit:
+                raise CheckRefused("quick_limit")
     active = domain.runs.filter(status__in=CheckRun.ACTIVE).first()
     if active:
         return active, False
-    if trigger == "manual" and not domain.organization.is_demo:
+    if trigger in ("manual", QUICK) and not domain.organization.is_demo:
         cooldown = timezone.now() - timedelta(seconds=settings.MANUAL_RECHECK_COOLDOWN_SECONDS)
-        if domain.runs.filter(created_at__gte=cooldown, trigger="manual").exists():
+        if domain.runs.filter(created_at__gte=cooldown, trigger__in=("manual", QUICK)).exists():
             raise CheckRefused("cooldown")
     try:
         with transaction.atomic():

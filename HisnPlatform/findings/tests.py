@@ -129,12 +129,12 @@ class FindingViewTests(TestCase):
                                     {"reason": "x", "expires_on": (timezone.localdate() + timedelta(days=5)).isoformat()})
         self.assertEqual(response.status_code, 403)
 
-    def test_recheck_of_unverified_domain_is_refused(self):
+    def test_recheck_of_unverified_domain_is_a_quick_scan(self):
         self.domain.reset_verification()
         self.domain.save()
         use_workspace(self.client, self.analyst, self.organization)
         self.client.post(reverse("findings:recheck", args=[self.finding.pk]))
-        self.assertFalse(CheckRun.objects.exists())
+        self.assertEqual(list(CheckRun.objects.values_list("trigger", flat=True)), ["quick"])
 
     def test_csv_export_neutralizes_formulas(self):
         Finding.objects.create(organization=self.organization, control="imported", fingerprint="i", asset="acme.example",

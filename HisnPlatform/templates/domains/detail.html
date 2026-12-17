@@ -17,11 +17,17 @@
       {% if domain.label %}<p class="text-body-secondary mb-0">{{ domain.label }}</p>{% endif %}
     </div>
     <div class="d-flex flex-wrap gap-2">
-      {% if workspace_role != "viewer" and domain.can_be_checked or workspace_role != "viewer" and workspace.is_demo %}
-        <form method="post" action="{% url 'domains:run_check' domain.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit" {% if active %}disabled{% endif %}>{% if latest %}{% translate "Recheck now" %}{% else %}{% translate "Run first check" %}{% endif %}</button></form>
+      {% if workspace_role != "viewer" %}
+        {% if domain.can_be_checked or workspace.is_demo %}
+          <form method="post" action="{% url 'domains:run_check' domain.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit" {% if active %}disabled{% endif %}>{% if latest %}{% translate "Recheck now" %}{% else %}{% translate "Run first check" %}{% endif %}</button></form>
+        {% elif not domain.is_verified %}
+          <form method="post" action="{% url 'domains:run_check' domain.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit" {% if active %}disabled{% endif %}>{% translate "Quick scan" %}</button></form>
+        {% endif %}
+      {% endif %}
+      {% if workspace_role == "owner" and domain.is_verified or workspace_role == "owner" and workspace.is_demo %}
+        <form method="post" action="{% url 'domains:toggle_monitoring' domain.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% if domain.monitoring_enabled %}{% translate "Pause monitoring" %}{% else %}{% translate "Resume monitoring" %}{% endif %}</button></form>
       {% endif %}
       {% if workspace_role == "owner" %}
-        <form method="post" action="{% url 'domains:toggle_monitoring' domain.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% if domain.monitoring_enabled %}{% translate "Pause monitoring" %}{% else %}{% translate "Resume monitoring" %}{% endif %}</button></form>
         <a class="btn btn-outline-secondary" href="{% url 'domains:update' domain.pk %}">{% translate "Edit" %}</a>
         <a class="btn btn-outline-danger" href="{% url 'domains:delete' domain.pk %}">{% translate "Delete" %}</a>
       {% endif %}
@@ -31,32 +37,11 @@
   {% if active %}{% include "domains/_run_status.html" with run=active %}{% endif %}
 
   {% if domain.status == "lapsed" %}
-    <div class="alert alert-danger" role="alert">{% translate "HISN could no longer find your verification TXT record, so checks are paused. Add the record again and verify to resume." %}</div>
+    <div class="alert alert-danger" role="alert">{% translate "HISN could no longer find your verification record or file, so monitoring is paused. Add it again and verify to resume. Quick scans still work." %}</div>
   {% endif %}
 
   {% if domain.is_verified %}
     <p class="text-success mb-3">{% include "partials/_icon.html" with name="check" %} {% blocktranslate with date=domain.verified_at|date:"Y-m-d" %}Ownership verified on {{ date }}. HISN re-confirms it weekly.{% endblocktranslate %}</p>
-  {% elif not workspace.is_demo %}
-    <section class="card mb-4" aria-labelledby="verifyTitle">
-      <div class="card-body">
-        <h2 class="h5" id="verifyTitle">{% include "partials/_icon.html" with name="hourglass" %} {% translate "Prove you own this domain" %}</h2>
-        <p class="text-body-secondary">{% translate "Add this TXT record in your DNS provider. It can take a few minutes to appear. No check runs before ownership is proven." %}</p>
-        <dl class="row mb-0">
-          <dt class="col-sm-3">{% translate "Type" %}</dt><dd class="col-sm-9"><code>TXT</code></dd>
-          <dt class="col-sm-3">{% translate "Name / Host" %}</dt><dd class="col-sm-9"><code>@</code></dd>
-          <dt class="col-sm-3">{% translate "Value" %}</dt><dd class="col-sm-9"><code class="text-break" dir="ltr">{{ domain.verification_token }}</code></dd>
-          <dt class="col-sm-3">{% translate "Valid until" %}</dt><dd class="col-sm-9"><time datetime="{{ domain.verification_expires_at|date:'c' }}">{{ domain.verification_expires_at|date:"Y-m-d H:i" }}</time>{% if domain.challenge_expired %} <span class="badge text-bg-danger">{% translate "Expired" %}</span>{% endif %}</dd>
-        </dl>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-          {% if not domain.challenge_expired and workspace_role != "viewer" %}
-            <form method="post" action="{% url 'domains:verify' domain.pk %}">{% csrf_token %}<button class="btn btn-primary" type="submit">{% translate "Check the TXT record" %}</button></form>
-          {% endif %}
-          {% if workspace_role == "owner" %}
-            <form method="post" action="{% url 'domains:regenerate_challenge' domain.pk %}">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% translate "Create a new value" %}</button></form>
-          {% endif %}
-        </div>
-      </div>
-    </section>
   {% endif %}
 
   {% if workspace.is_demo and workspace_role != "viewer" %}
@@ -118,9 +103,13 @@
         {% if workspace_role != "viewer" %} · <a class="small" href="{% url 'domains:import' domain.pk %}">{% translate "Import findings from another tool" %}</a>{% endif %}
       </div>
     </div>
-  {% elif domain.can_be_checked or workspace.is_demo %}
+  {% elif domain.can_be_checked or workspace.is_demo or not domain.is_verified %}
     {% translate "No checks yet" as empty_title %}
     {% translate "Run the first check to see email, DNS and website results for this domain." as empty_text %}
     {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% endif %}
+
+  {% if not domain.is_verified and not workspace.is_demo %}
+    {% include "domains/_verify.html" %}
   {% endif %}
 {% endblock %}

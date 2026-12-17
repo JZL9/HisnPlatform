@@ -11,6 +11,7 @@ urlpatterns = [
     path("<int:pk>/edit/", views.update, name="update"),
     path("<int:pk>/delete/", views.delete, name="delete"),
     path("<int:pk>/verify/", views.verify, name="verify"),
+    path("<int:pk>/verify/hisn-verify.txt", views.verification_file, name="verification_file"),
     path("<int:pk>/challenge/", views.regenerate_challenge, name="regenerate_challenge"),
     path("<int:pk>/check/", views.run_check, name="run_check"),
     path("<int:pk>/runs/", views.runs, name="runs"),
