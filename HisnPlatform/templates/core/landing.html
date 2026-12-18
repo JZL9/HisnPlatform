@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n hisn %}
 
+{% block extra_head %}{% load static %}<script src="{% static 'js/hisn-wall.js' %}" defer></script>{% endblock %}
 {% block title %}{% translate "Find your security gaps. Close them with confidence." %}{% endblock %}
 
 {% block body %}
@@ -9,7 +10,8 @@
     <div class="container">
       <div class="row align-items-center gy-5">
         <div class="col-lg-6">
-          <h1 class="hero-title" id="heroTitle">{% translate "Find your security gaps. Close them with confidence." %}</h1>
+          {% translate "Find your security gaps. Close them with confidence." as hero_title %}{% with lines=hero_title|two_lines %}
+          <h1 class="hero-title" id="heroTitle">{{ lines.0 }}{% if lines.1 %} <span class="light">{{ lines.1 }}</span>{% endif %}</h1>{% endwith %}
           <p class="hero-sub">{% translate "HISN checks your website and email, shows what to fix in plain words, and finds you an expert." %}</p>
           <form class="hero-scan" method="get" action="{% url 'accounts:signup' %}">
             <input type="hidden" name="path" value="company">
@@ -22,22 +24,35 @@
             <li class="list-inline-item me-3">{% include "partials/_icon.html" with name="check" %} {% translate "Arabic first" %}</li>
             <li class="list-inline-item">{% include "partials/_icon.html" with name="check" %} {% translate "Read-only by default" %}</li>
           </ul>
+          <button type="button" class="eye-switch" data-theme-toggle aria-pressed="false" aria-label="{% translate "Attacker's eye" %}">
+            <span class="eye-half eye-night">{% include "partials/_icon.html" with name="moon" %} {% translate "Attacker's eye" %}</span>
+            <span class="eye-half eye-day">{% include "partials/_icon.html" with name="sun" %} {% translate "Defender's eye" %}</span>
+          </button>
           {% if DEMO_MODE_ENABLED %}<p class="mt-3 mb-0"><a href="{% url 'core:demo' %}">{% translate "See the demo" %}</a></p>{% endif %}
         </div>
         <div class="col-lg-6">
-          <div class="fortress" role="img" aria-label="{% translate 'Example report: the score rises from 42 to 86 as two problems are fixed.' %}">
-            <div aria-hidden="true">
-              <div class="fortress-score">
-                <span class="num states"><span>42</span><span>64</span><span>86</span></span>
-                <span class="text-muted-hisn">/ 100</span>
-              </div>
-              <ol>
-                <li><span>{% translate "Email can be faked (no DMARC)" %}</span><span class="states"><span class="is-open">{% translate "Open" %}</span><span class="is-fixed">{% translate "Fixed" %} {% include "partials/_icon.html" with name="check" %}</span></span></li>
-                <li><span>{% translate "Login page without HTTPS redirect" %}</span><span class="states"><span class="is-open">{% translate "Open" %}</span><span class="is-fixed">{% translate "Fixed" %} {% include "partials/_icon.html" with name="check" %}</span></span></li>
-                <li><span>{% translate "Old TLS version allowed" %}</span><span class="is-static">{% translate "Next" %}</span></li>
-              </ol>
+          {% translate "Email can be faked (no DMARC)" as crack_1 %}{% translate "Login page without HTTPS redirect" as crack_2 %}{% translate "Old TLS version allowed" as crack_3 %}
+          <figure class="hisn-wall mb-0" data-wall aria-labelledby="wallHint">
+            <div class="wall-stage" data-wall-stage aria-hidden="true">
+              <div class="wall-bricks" data-wall-bricks></div>
+              <span class="wall-crack crack-1" data-crack="1"><span class="wall-tip"><b>1</b> · <span class="night-only">{{ crack_1 }}</span><span class="day-only">{% translate "Fixed" %} ✓</span></span></span>
+              <span class="wall-crack crack-2" data-crack="2"><span class="wall-tip"><b>2</b> · <span class="night-only">{{ crack_2 }}</span><span class="day-only">{% translate "Fixed" %} ✓</span></span></span>
+              <span class="wall-crack crack-3 is-next" data-crack="3"><span class="wall-tip"><b>3</b> · {{ crack_3 }}</span></span>
+              <div class="wall-dark" data-wall-dark></div>
+              <div class="wall-lens" data-wall-lens></div>
             </div>
-          </div>
+            <figcaption class="wall-foot">
+              <p class="wall-score" dir="ltr"><span class="num night-only">42</span><span class="num day-only">86</span><span class="text-muted-hisn">/ 100</span></p>
+              <div class="wall-aim" role="group" aria-label="{% translate 'Aim the light' %}">
+                <span class="small text-muted-hisn">{% translate "Aim the light" %}</span>
+                <button type="button" class="btn btn-sm wall-aim-btn" data-aim="1" aria-label="{{ crack_1 }}">1</button>
+                <button type="button" class="btn btn-sm wall-aim-btn" data-aim="2" aria-label="{{ crack_2 }}">2</button>
+                <button type="button" class="btn btn-sm wall-aim-btn" data-aim="3" aria-label="{{ crack_3 }}">3</button>
+              </div>
+              <p class="small text-muted-hisn mb-0" id="wallHint">{% translate "An example wall: move the light to see the cracks an attacker sees. Switch to the defender's eye to see them fixed." %}</p>
+              <p class="visually-hidden" aria-live="polite" data-wall-say></p>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>

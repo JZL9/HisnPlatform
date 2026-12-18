@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load i18n hisn static %}
+
+{% block extra_head %}<script src="{% static 'js/hisn-pages.js' %}" defer></script>{% endblock %}
+
+{% block title %}{% translate "About HISN" %}{% endblock %}
+
+{% block content %}
+  <article class="about-page">
+    <header class="mb-5">
+      {% translate "A fortress for small businesses. See your site the way an attacker does." as about_title %}{% with lines=about_title|two_lines %}
+      <h1 class="hero-title page-title">{{ lines.0 }}{% if lines.1 %} <span class="light">{{ lines.1 }}</span>{% endif %}</h1>{% endwith %}
+      <p class="hero-sub">{% translate "HISN (Arabic for fortress) helps small businesses check their website and email, understand every problem in plain words, and fix what matters first." %}</p>
+    </header>
+
+    <section class="mb-5" aria-labelledby="whyTitle">
+      <h2 class="h3" id="whyTitle">{% translate "Why we built it" %}</h2>
+      <p class="about-text">{% translate "Most small businesses have no security team. Their website and email are set up once and then forgotten, while attackers look at them every day. HISN keeps watch for them, explains what it finds, and stays with them until the fix is proven." %}</p>
+    </section>
+
+    <section class="mb-5" aria-labelledby="doesTitle">
+      <h2 class="h3 mb-3" id="doesTitle">{% translate "What HISN does" %}</h2>
+      <div class="does" data-tabs>
+        <div class="does-list" role="tablist" aria-labelledby="doesTitle">
+          <button class="does-tab" type="button" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="true">
+            <span class="about-icon">{% include "partials/_icon.html" with name="scan" %}</span>
+            <span><strong>{% translate "Checks" %}</strong><small>{% translate "A read-only look at your website and email: HTTPS, security headers, SPF, DKIM and DMARC." %}</small></span>
+          </button>
+          <button class="does-tab" type="button" role="tab" id="tab-watch" aria-controls="panel-watch" aria-selected="false" tabindex="-1">
+            <span class="about-icon">{% include "partials/_icon.html" with name="bell" %}</span>
+            <span><strong>{% translate "Watches" %}</strong><small>{% translate "Regular checks that tell you when something changes." %}</small></span>
+          </button>
+          <button class="does-tab" type="button" role="tab" id="tab-fix" aria-controls="panel-fix" aria-selected="false" tabindex="-1">
+            <span class="about-icon">{% include "partials/_icon.html" with name="wrench" %}</span>
+            <span><strong>{% translate "Explains the fix" %}</strong><small>{% translate "Clear steps for each problem, then a recheck that proves it is fixed." %}</small></span>
+          </button>
+          <button class="does-tab" type="button" role="tab" id="tab-expert" aria-controls="panel-expert" aria-selected="false" tabindex="-1">
+            <span class="about-icon">{% include "partials/_icon.html" with name="user-check" %}</span>
+            <span><strong>{% translate "Brings an expert" %}</strong><small>{% translate "Reviewed security consultants when you want a hand." %}</small></span>
+          </button>
+        </div>
+
+        <div class="does-stage">
+          <div class="does-panel" role="tabpanel" id="panel-check" aria-labelledby="tab-check" tabindex="0">
+            <p class="does-caption">{% translate "An example check" %} · <bdi dir="ltr">example.sa</bdi></p>
+            <ul class="check-run">
+              <li class="is-good"><span dir="ltr">HTTPS</span><b>{% translate "Passed" %}</b></li>
+              <li class="is-bad"><span>{% translate "Security headers" %}</span><b>{% translate "Failed" %}</b></li>
+              <li class="is-good"><span dir="ltr">SPF</span><b>{% translate "Passed" %}</b></li>
+              <li class="is-good"><span dir="ltr">DKIM</span><b>{% translate "Passed" %}</b></li>
+              <li class="is-bad"><span dir="ltr">DMARC</span><b>{% translate "Failed" %}</b></li>
+            </ul>
+          </div>
+          <div class="does-panel" role="tabpanel" id="panel-watch" aria-labelledby="tab-watch" tabindex="0" hidden>
+            <p class="does-caption">{% translate "An example week" %}</p>
+            <ol class="watch-line">
+              <li><span class="dot is-good"></span>{% translate "Daily check: nothing changed" %}</li>
+              <li><span class="dot is-good"></span>{% translate "Daily check: nothing changed" %}</li>
+              <li><span class="dot is-bad"></span>{% translate "Your certificate expires in 7 days" %}</li>
+              <li><span class="dot is-alert"></span>{% translate "HISN sent you an alert" %}</li>
+            </ol>
+          </div>
+          <div class="does-panel" role="tabpanel" id="panel-fix" aria-labelledby="tab-fix" tabindex="0" hidden>
+            <p class="does-caption">{% translate "Every problem, in three parts" %}</p>
+            <ol class="fix-steps">
+              <li><strong>{% translate "What is the problem?" %}</strong><span>{% translate "Email can be faked (no DMARC)" %}</span></li>
+              <li><strong>{% translate "What can go wrong?" %}</strong><span>{% translate "Someone can send emails that look like they come from you." %}</span></li>
+              <li><strong>{% translate "How to solve it" %}</strong><span>{% translate "Add one DNS record, then let HISN check again." %}</span></li>
+            </ol>
+          </div>
+          <div class="does-panel" role="tabpanel" id="panel-expert" aria-labelledby="tab-expert" tabindex="0" hidden>
+            <p class="does-caption">{% translate "When you want a hand" %}</p>
+            <div class="expert-card">
+              <span class="expert-arch" aria-hidden="true"><svg viewBox="0 0 64 64" focusable="false"><circle cx="32" cy="25.5" r="10.5"/><path d="M11.5 64c.6-11.4 9.4-19.5 20.5-19.5S51.9 52.6 52.5 64z"/></svg></span>
+              <div>
+                <p class="mb-1 fw-semibold">{% translate "A reviewed consultant" %}</p>
+                <p class="small text-body-secondary mb-2">{% translate "Web security, email security" %}</p>
+                <span class="badge text-bg-success">{% translate "Verified" %}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-5" aria-labelledby="standTitle">
+      <h2 class="h3 mb-3" id="standTitle">{% translate "What we stand by" %}</h2>
+      <ul class="about-values">
+        <li><strong>{% translate "Read-only by default" %}</strong> {% translate "We do not touch your servers. Deeper tests run only on domains you prove you own, with your signed permission." %}</li>
+        <li><strong>{% translate "Arabic first" %}</strong> {% translate "Every page and report in Arabic and English." %}</li>
+        <li><strong>{% translate "Your data stays yours" %}</strong> {% translate "We keep only what the checks need." %} <a href="{% url 'core:privacy' %}">{% translate "Privacy" %}</a></li>
+      </ul>
+    </section>
+
+    <section class="about-cta card" aria-labelledby="aboutCta"><div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <h2 class="h4 mb-0" id="aboutCta">{% translate "Start with one domain, free." %}</h2>
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" href="{% url 'accounts:signup' %}">{% translate "Start free" %}</a>
+        <a class="btn btn-outline-secondary" href="{% url 'core:contact' %}">{% translate "Contact us" %}</a>
+      </div>
+    </div></section>
+  </article>
+{% endblock %}

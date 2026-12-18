@@ -177,3 +177,17 @@ def billing_test_mode():
     from django.conf import settings
 
     return getattr(settings, "MOYASAR_ENVIRONMENT", "test") != "live"
+
+
+@register.filter
+def two_lines(text):
+    """Split an already translated heading after its first sentence ("." or the Arabic comma).
+
+    Visual only: the translated text is not changed, the second part just gets a lighter weight.
+    """
+    text = str(text)
+    for mark in (". ", "، ", "; "):
+        head, sep, rest = text.partition(mark)
+        if sep and rest:
+            return head + sep.rstrip(), rest
+    return text, ""
