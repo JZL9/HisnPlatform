@@ -9764,3 +9764,23 @@ msgstr "تحقّق من الملكية باستخدام DNS"
 
 msgid "DNS ownership verified."
 msgstr "تم التحقّق من الملكية عبر DNS."
+
+msgid "Refused by the scope gate before it left"
+msgstr "رفضته بوابة النطاق قبل خروجه"
+
+msgid ""
+"The scanner tried to reach an address outside what you signed. The scope "
+"gate refused it before it left, so nothing reached that address."
+msgstr ""
+"حاول الفاحص الوصول إلى عنوان خارج ما وقّعت عليه. رفضته بوابة النطاق قبل "
+"خروجه، فلم يصل أي شيء إلى ذلك العنوان."
+
+msgid "The scope gate could not be reached"
+msgstr "تعذّر الوصول إلى بوابة النطاق"
+
+msgid ""
+"The scope gate that guards every real scan was not reachable, so nothing was"
+" sent. Start it with the pentest profile and try again."
+msgstr ""
+"بوابة النطاق التي تحرس كل فحص حقيقي لم تكن متاحة، فلم يُرسَل أي شيء. شغّلها "
+"مع ملف pentest ثم حاول مرة أخرى."

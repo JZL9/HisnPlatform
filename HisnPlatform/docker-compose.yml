@@ -53,8 +53,9 @@ services:
     networks: [default, scan]
 
   # OWASP ZAP for real pentests (PENTEST_ENGINE=zap). Start with: docker compose --profile pentest up -d
-  # It sits on its own network: only the worker can reach its API, and it cannot reach the database
-  # or mail server. Its port is not published on the host.
+  # It sits on the "scan" network, which has no route to the internet: its only way out is the scope gate
+  # below. Only the worker can reach its API; it cannot reach the database or mail server, and its port is
+  # not published on the host.
   zap:
     image: zaproxy/zap-stable
     profiles: [pentest]
@@ -63,11 +64,40 @@ services:
     command: >-
       sh -c 'test -n "$$ZAP_API_KEY" || { echo "Set ZAP_API_KEY in .env" >&2; exit 1; };
       exec zap.sh -daemon -host 0.0.0.0 -port 8080 -config api.key="$$ZAP_API_KEY"
-      -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true'
+      -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+      -silent
+      -config network.connection.httpProxy.enabled=true
+      -config network.connection.httpProxy.host=scopegate
+      -config network.connection.httpProxy.port=3128
+      -config connection.proxyChain.enabled=true
+      -config connection.proxyChain.hostName=scopegate
+      -config connection.proxyChain.port=3128'
     networks: [scan]
+    depends_on: [scopegate]
+
+  # The scope gate (scopegate/gate.py): the only bridge from the scan network to the internet. It lets a
+  # connection out only for a run the worker has opened, only to a signed host at an address pinned when
+  # the run started, only on port 443, and only when the TLS name matches. Everything else is refused
+  # before it leaves. Standard library Python, no packages.
+  scopegate:
+    image: python:3.13-alpine
+    profiles: [pentest]
+    environment:
+      GATE_KEY: ${PENTEST_GATE_KEY:-}
+      PYTHONUNBUFFERED: "1"
+    command: >-
+      sh -c 'test $${#GATE_KEY} -ge 16 || { echo "Set PENTEST_GATE_KEY (16+ characters) in .env" >&2; exit 1; };
+      exec python /gate/gate.py'
+    volumes:
+      - ./scopegate:/gate:ro
+    read_only: true
+    networks: [scan, egress]
 
 networks:
-  scan: {}
+  # internal: true means no route out. ZAP and the worker talk here; the gate is the only way past it.
+  scan:
+    internal: true
+  egress: {}
 
 volumes:
   postgres_data:
