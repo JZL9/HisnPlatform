@@ -9340,6 +9340,109 @@ msgstr ""
 msgid "Pentest is not included in this workspace's plan"
 msgstr "اختبار الاختراق غير مشمول في باقة مساحة العمل هذه"
 
+msgid ""
+"A domain in scope is no longer verified by its DNS record, so the scan did "
+"not run. Verify it again from the domain page."
+msgstr ""
+"أحد النطاقات في النطاق المصرّح به لم يعد موثّقاً بسجل DNS، لذلك لم يعمل "
+"الفحص. وثّقه مجدداً من صفحة النطاق."
+
+msgid ""
+"HISN stopped the scan because the scanner asked for an address or path "
+"outside what you signed."
+msgstr ""
+"أوقف حصن الفحص لأن الفاحص طلب عنوانًا أو مسارًا خارج النطاق الذي وقّعت عليه."
+
+msgid "No findings were saved."
+msgstr "لم تُحفَظ أي نتائج."
+
+msgid "No findings."
+msgstr "لا توجد نتائج."
+
+msgid "Partial findings"
+msgstr "نتائج جزئية"
+
+msgid "Pentest is part of the Business plan, so the scan did not run."
+msgstr "اختبار الاختراق ضمن باقة Business، لذلك لم يعمل الفحص."
+
+msgid ""
+"Pentest is turned off on this platform right now, so the scan did not run."
+msgstr "اختبار الاختراق متوقف في المنصة حالياً، لذلك لم يعمل الفحص."
+
+#, python-format
+msgid "Pentest run %(id)s"
+msgstr "تشغيل اختبار الاختراق %(id)s"
+
+msgid "Stopped at:"
+msgstr "توقف عند:"
+
+msgid ""
+"The scan engine stopped with an error. Nothing was kept. Try again later."
+msgstr "توقف محرك الفحص بسبب خطأ، ولم يُحفظ شيء. حاول لاحقاً."
+
+msgid "The scan reached its time limit before it finished."
+msgstr "بلغ الفحص حده الزمني قبل اكتماله."
+
+msgid "The signed time window ended before the scan finished."
+msgstr "انتهت الفترة الزمنية المصرّح بها قبل اكتمال الفحص."
+
+msgid ""
+"Your domain started pointing to a different server during the scan, so HISN "
+"stopped and kept no findings: they could belong to someone else's server."
+msgstr ""
+"بدأ نطاقك يشير إلى خادم مختلف أثناء الفحص، فأوقفه حصن ولم يحتفظ بأي نتيجة، "
+"لأنها قد تخص خادم شخص آخر."
+
+msgid "Analysis of the results"
+msgstr "تحليل النتائج"
+
+msgid "Workspace owners and analysts can request AI explanations."
+msgstr "يمكن لمالكي مساحة العمل والمحللين طلب تفسيرات الذكاء الاصطناعي."
+
+msgid "The analysis appears when this run finishes."
+msgstr "يظهر التحليل لما ينتهي هذا الفحص."
+
+msgid "Preparing the analysis…"
+msgstr "جارٍ تجهيز التحليل…"
+
+msgid ""
+"They were not added again, so you do not review the same problem twice."
+msgstr "لم تُضف مرة ثانية، حتى لا تراجع المشكلة نفسها مرتين."
+
+msgid "open finding"
+msgstr "ملاحظة مفتوحة"
+
+#, python-format
+msgid "awaiting review in run %(id)s"
+msgstr "بانتظار المراجعة في الفحص %(id)s"
+
+msgid "The scanner reported nothing on the signed hosts in this run."
+msgstr "لم يُبلغ الفاحص عن أي شيء على المضيفات الموقّعة في هذا الفحص."
+
+#, python-format
+msgid ""
+"The scanner reported %(count)s problem area on your hosts. Each one is "
+"explained below."
+msgid_plural ""
+"The scanner reported %(count)s problem areas on your hosts. Each one is "
+"explained below."
+msgstr[0] "أبلغ الفاحص عن %(count)s مجال مشاكل في مضيفاتك. كل واحد مشروح تحت."
+msgstr[1] "أبلغ الفاحص عن %(count)s مجال مشاكل في مضيفاتك. كل واحد مشروح تحت."
+msgstr[2] "أبلغ الفاحص عن %(count)s مجال مشاكل في مضيفاتك. كل واحد مشروح تحت."
+msgstr[3] "أبلغ الفاحص عن %(count)s مجال مشاكل في مضيفاتك. كل واحد مشروح تحت."
+msgstr[4] "أبلغ الفاحص عن %(count)s مجال مشاكل في مضيفاتك. كل واحد مشروح تحت."
+msgstr[5] "أبلغ الفاحص عن %(count)s مجال مشاكل في مضيفاتك. كل واحد مشروح تحت."
+
+#, python-format
+msgid "The scan also found %(counter)s issue you already track"
+msgid_plural "The scan also found %(counter)s issues you already track"
+msgstr[0] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
+msgstr[1] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
+msgstr[2] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
+msgstr[3] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
+msgstr[4] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
+msgstr[5] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
+
 msgid "Aim the light"
 msgstr "وجّه المصباح"
 
