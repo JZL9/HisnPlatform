@@ -9446,3 +9446,325 @@ msgstr[2] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عن
 msgstr[3] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
 msgstr[4] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
 msgstr[5] "لقى الفحص أيضًا %(counter)s مشكلة موجودة عندك من قبل"
+
+msgid "Aim the light"
+msgstr "وجّه المصباح"
+
+msgid ""
+"An example wall: move the light to see the cracks an attacker sees. Switch "
+"to the defender's eye to see them fixed."
+msgstr ""
+"سور تجريبي: حرّك المصباح لترى الشقوق التي يراها المهاجم، ثم بدّل إلى عين "
+"المدافع لتراها مُصلَحة."
+
+msgid "Attacker's eye"
+msgstr "عين المهاجم"
+
+msgid "Defender's eye"
+msgstr "عين المدافع"
+
+msgid ""
+"A fortress for small businesses. See your site the way an attacker does."
+msgstr "حصنٌ للمنشآت الصغيرة. شاهد موقعك كما يراه المهاجم."
+
+msgid ""
+"A question, a partnership or a problem with your account? Send us a message "
+"and the HISN team will reply by email."
+msgstr ""
+"عندك سؤال أو فكرة شراكة أو مشكلة في حسابك؟ أرسل لنا رسالة ويرد عليك فريق حصن"
+" بالبريد الإلكتروني."
+
+msgid ""
+"A read-only look at your website and email: HTTPS, security headers, SPF, "
+"DKIM and DMARC."
+msgstr ""
+"نظرة للقراءة فقط على موقعك وبريدك: HTTPS وترويسات الأمان وSPF وDKIM وDMARC."
+
+msgid "About"
+msgstr "من نحن"
+
+msgid "About HISN"
+msgstr "عن حصن"
+
+msgid "Back to the home page"
+msgstr "العودة إلى الرئيسية"
+
+msgid "Brings an expert"
+msgstr "يوفّر لك خبيرًا"
+
+msgid "Checks"
+msgstr "يفحص"
+
+msgid "Contact us"
+msgstr "تواصل معنا"
+
+msgid "Every page and report in Arabic and English."
+msgstr "كل صفحة وتقرير بالعربية والإنجليزية."
+
+msgid "Explains the fix"
+msgstr "يشرح الحل"
+
+msgid "Explore"
+msgstr "استكشف"
+
+msgid ""
+"HISN (Arabic for fortress) helps small businesses check their website and "
+"email, understand every problem in plain words, and fix what matters first."
+msgstr ""
+"يساعد حصن المنشآت الصغيرة على فحص موقعها وبريدها، وفهم كل مشكلة بكلمات "
+"بسيطة، وإصلاح الأهم أولًا."
+
+msgid "Help"
+msgstr "المساعدة"
+
+msgid "Home"
+msgstr "الرئيسية"
+
+msgid "Maybe it is already answered"
+msgstr "ربما تجد الإجابة هنا"
+
+msgid ""
+"Most small businesses have no security team. Their website and email are set"
+" up once and then forgotten, while attackers look at them every day. HISN "
+"keeps watch for them, explains what it finds, and stays with them until the "
+"fix is proven."
+msgstr ""
+"أغلب المنشآت الصغيرة ليس لديها فريق أمن. يُجهَّز موقعها وبريدها مرة واحدة ثم"
+" يُنسى، بينما ينظر إليهما المهاجمون كل يوم. حصن يراقب عنها، ويشرح ما يجده، "
+"ويبقى معها حتى يثبت أن المشكلة أُصلحت."
+
+msgid "Regular checks that tell you when something changes."
+msgstr "فحوصات منتظمة تنبّهك عندما يتغيّر شيء."
+
+msgid "Reviewed security consultants when you want a hand."
+msgstr "مستشارو أمن راجعهم فريقنا، عندما تحتاج من يساعدك."
+
+msgid "Send us a message"
+msgstr "أرسل لنا رسالة"
+
+msgid "Talk to us"
+msgstr "تحدّث معنا"
+
+msgid "Thank you, your message reached us."
+msgstr "شكرًا، وصلتنا رسالتك."
+
+msgid "The HISN team will reply to your email soon."
+msgstr "سيرد عليك فريق حصن على بريدك قريبًا."
+
+msgid "Too many messages from this connection. Try again in an hour."
+msgstr "أُرسلت رسائل كثيرة من هذا الاتصال. حاول مرة أخرى بعد ساعة."
+
+msgid "Watches"
+msgstr "يراقب"
+
+msgid ""
+"We do not touch your servers. Deeper tests run only on domains you prove you"
+" own, with your signed permission."
+msgstr ""
+"لا نلمس خوادمك. الاختبارات الأعمق لا تعمل إلا على نطاقات تثبت ملكيتها، وبإذن"
+" موقّع منك."
+
+msgid "We keep only what the checks need."
+msgstr "لا نحتفظ إلا بما تحتاجه الفحوصات."
+
+msgid "What HISN does"
+msgstr "ماذا يفعل حصن"
+
+msgid "What we stand by"
+msgstr "ما نلتزم به"
+
+msgid "Why we built it"
+msgstr "لماذا بنيناه"
+
+msgid "Your data stays yours"
+msgstr "بياناتك تبقى لك"
+
+msgid "contact message"
+msgstr "رسالة تواصل"
+
+msgid "contact messages"
+msgstr "رسائل التواصل"
+
+msgid "email"
+msgstr "البريد الإلكتروني"
+
+msgid "handled"
+msgstr "تمت معالجتها"
+
+msgid "message"
+msgstr "الرسالة"
+
+msgid "A problem with my account"
+msgstr "مشكلة في حسابي"
+
+msgid "A reviewed consultant"
+msgstr "مستشار راجعه فريقنا"
+
+msgid "Add one DNS record, then let HISN check again."
+msgstr "أضف سجل DNS واحدًا، ثم دع حصن يفحص من جديد."
+
+msgid "An example check"
+msgstr "فحص تجريبي"
+
+msgid "An example week"
+msgstr "أسبوع تجريبي"
+
+msgid "Daily check: nothing changed"
+msgstr "الفحص اليومي: لم يتغيّر شيء"
+
+msgid "Every problem, in three parts"
+msgstr "كل مشكلة في ثلاثة أجزاء"
+
+msgid "From"
+msgstr "من"
+
+msgid "General question"
+msgstr "سؤال عام"
+
+msgid "HISN sent you an alert"
+msgstr "أرسل لك حصن تنبيهًا"
+
+msgid "Partnership"
+msgstr "شراكة"
+
+msgid "Passed"
+msgstr "ناجح"
+
+msgid "Plans and pricing"
+msgstr "الباقات والأسعار"
+
+msgid "Preview of your message"
+msgstr "معاينة رسالتك"
+
+msgid "Security headers"
+msgstr "ترويسات الأمان"
+
+msgid "Someone can send emails that look like they come from you."
+msgstr "يستطيع أي شخص إرسال رسائل تبدو كأنها منك."
+
+msgid "Tell us about your company and the idea."
+msgstr "حدّثنا عن شركتك وعن الفكرة."
+
+msgid ""
+"Tell us how many domains and people you have, and we will suggest a plan."
+msgstr "أخبرنا كم نطاقًا وكم شخصًا عندك، ونقترح لك باقة."
+
+msgid "Tell us what you would like to know."
+msgstr "أخبرنا بما تريد أن تعرفه."
+
+msgid "The HISN team"
+msgstr "فريق حصن"
+
+msgid "To"
+msgstr "إلى"
+
+msgid "Topic"
+msgstr "الموضوع"
+
+msgid "Web security, email security"
+msgstr "أمن المواقع، أمن البريد"
+
+msgid "When you want a hand"
+msgstr "عندما تحتاج من يساعدك"
+
+msgid "Write the email you signed in with. Never send a password."
+msgstr "اكتب البريد الذي تسجّل به الدخول. لا ترسل كلمة المرور أبدًا."
+
+msgid "Your certificate expires in 7 days"
+msgstr "شهادتك تنتهي بعد 7 أيام"
+
+msgid "Your message appears here as you write."
+msgstr "تظهر رسالتك هنا وأنت تكتب."
+
+msgid "topic"
+msgstr "الموضوع"
+
+msgid "Pause animations"
+msgstr "إيقاف الحركة مؤقتًا"
+
+msgid ""
+"You used today's quick scans for your plan. Prove you own the domain to scan"
+" any time, or upgrade for more quick scans."
+msgstr ""
+"استهلكت الفحوصات السريعة المتاحة اليوم في باقتك. أثبت ملكيتك للنطاق لتفحص في"
+" أي وقت، أو رقِّ باقتك لفحوصات سريعة أكثر."
+
+msgid "Check the file"
+msgstr "تحقق من الملف"
+
+msgid "Checked after you prove you own this domain."
+msgstr "يُفحص بعد إثبات ملكيتك لهذا النطاق."
+
+msgid "DNS TXT record"
+msgstr "سجل TXT في DNS"
+
+msgid "Download the file"
+msgstr "حمّل الملف"
+
+msgid "Download the file."
+msgstr "حمّل الملف."
+
+msgid "File on the website"
+msgstr "ملف على الموقع"
+
+msgid ""
+"HISN could no longer find your verification record or file, so monitoring is"
+" paused. Add it again and verify to resume. Quick scans still work."
+msgstr ""
+"لم يعد حصن يجد سجل التحقق أو ملفه، لذلك توقفت المراقبة. أضفه مجدداً ووثّق "
+"للاستئناف. الفحص السريع ما زال متاحاً."
+
+msgid "Option 1: a DNS TXT record"
+msgstr "الطريقة 1: سجل TXT في DNS"
+
+msgid "Option 2: a file on your website"
+msgstr "الطريقة 2: ملف على موقعك"
+
+msgid "Press check."
+msgstr "اضغط «تحقق من الملف»."
+
+msgid "Prove you own this domain in two steps. Pick the way that suits you."
+msgstr "أثبت ملكيتك لهذا النطاق بخطوتين، واختر الطريقة الأنسب لك."
+
+msgid "Quick scan"
+msgstr "فحص سريع"
+
+#, python-format
+msgid "This value is valid until %(date)s."
+msgstr "هذه القيمة صالحة حتى %(date)s."
+
+msgid ""
+"Unlocks monitoring and pentest. Add it where you manage your domain's DNS."
+msgstr ""
+"تفتح المراقبة واختبار الاختراق. أضفه في المكان الذي تدير منه DNS لنطاقك."
+
+msgid ""
+"Unlocks monitoring. Easier if someone manages your website files for you."
+msgstr "تفتح المراقبة. أسهل إذا كان أحد يدير ملفات موقعك عنك."
+
+msgid "Upload it so it opens at this address:"
+msgstr "ارفعه بحيث يفتح على هذا العنوان:"
+
+msgid ""
+"Want HISN to watch your site every day and alert you when something changes?"
+msgstr "تريد أن يراقب حصن موقعك كل يوم وينبهك عند أي تغيير؟"
+
+#, python-format
+msgid ""
+"We could not read the token at %(path)s on %(name)s yet. Check the file name"
+" and that it opens over HTTPS, then try again."
+msgstr ""
+"لم نتمكن من قراءة الرمز في %(path)s على %(name)s بعد. تأكد من اسم الملف وأنه"
+" يفتح عبر HTTPS، ثم حاول مجدداً."
+
+#, python-format
+msgid ""
+"We could not reach %(name)s over HTTPS right now. Please try again in a few "
+"minutes."
+msgstr "تعذر الوصول إلى %(name)s عبر HTTPS حالياً. حاول مجدداً بعد دقائق."
+
+msgid "Verify ownership with DNS"
+msgstr "تحقّق من الملكية باستخدام DNS"
+
+msgid "DNS ownership verified."
+msgstr "تم التحقّق من الملكية عبر DNS."

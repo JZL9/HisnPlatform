@@ -1,20 +1,24 @@
+import logging
 from datetime import date, timedelta
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
+from django.core.mail import EmailMessage
 from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from accounts import onboarding
+from accounts.ratelimit import hit
 from billing import entitlements
 from billing.plans import PLANS, yearly_prices_exist
 from core import charts, setup_checklist
+from core.forms import ContactForm
 from core.flags import flag_enabled
 from domains.models import CheckRun
 from findings.models import Finding, FindingEvent
@@ -57,6 +61,47 @@ def styleguide(request):
                            "line", "muted", "success", "warning", "danger", "focus")
     context["icon_names"] = ("lock", "check", "shield", "scan", "mail", "user-check", "wrench", "arrow", "building")
     return render(request, "core/styleguide.html", context)
+
+
+@require_safe
+def about(request):
+    return render(request, "core/about.html")
+
+
+CONTACT_LIMIT = 5  # messages per address per hour
+
+
+@require_http_methods(["GET", "POST"])
+def contact(request):
+    form = ContactForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data.get("website"):
+            return redirect("core:contact_sent")  # A bot filled the hidden field: drop it quietly.
+        if hit("contact", request, CONTACT_LIMIT, 3600):
+            form.add_error(None, _("Too many messages from this connection. Try again in an hour."))
+        else:
+            sent = form.save()
+            _notify_team(sent)
+            return redirect("core:contact_sent")
+    return render(request, "core/contact.html", {"form": form})
+
+
+@require_safe
+def contact_sent(request):
+    return render(request, "core/contact.html", {"sent": True})
+
+
+def _notify_team(message):
+    email = EmailMessage(
+        subject=f"[HISN] {message.get_topic_display()}: {message.name}",
+        body=f"{message.name} <{message.email}>\n\n{message.message}",
+        to=[settings.CONTACT_INBOX],
+        reply_to=[message.email],
+    )
+    try:
+        email.send()
+    except Exception:  # The message is saved; a mail outage must not lose it or show an error.
+        logging.getLogger(__name__).exception("contact email not sent for message %s", message.pk)
 
 
 def privacy(request):

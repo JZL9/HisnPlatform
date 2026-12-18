@@ -173,7 +173,7 @@ def tls_versions_result(hostname, addresses):
     return passed("web.tls_versions", legacy_accepted=[])
 
 
-def surface_results(hostname, addresses=None):
+def surface_results(hostname, addresses=None, include_exposure=True):
     """Checks that each need their own request: exposure paths, security.txt, TLS versions."""
     from .netguard import resolve_public_addresses
 
@@ -185,7 +185,7 @@ def surface_results(hostname, addresses=None):
     except TargetUnavailable:
         return [unknown(control, "unreachable") for control in controls]
     return [
-        exposure_result(hostname, addresses),
+        exposure_result(hostname, addresses) if include_exposure else unknown("web.exposure", "needs_ownership"),
         security_txt_result(hostname, addresses),
         tls_versions_result(hostname, addresses),
     ]

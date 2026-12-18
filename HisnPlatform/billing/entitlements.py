@@ -28,6 +28,9 @@ _V2 = {
 
 FEATURES = {code: {**_CURRENT[code], **_V2[code]} for code in _CURRENT}
 
+# Quick scans of domains not yet verified, per workspace per day. None = no daily limit.
+QUICK_SCANS_PER_DAY = {"free": 1, "essential": 5, "business": None}
+
 
 class UnknownFeature(KeyError):
     pass
@@ -47,6 +50,10 @@ def check_feature_name(feature):
     if feature not in FEATURES["business"]:
         raise UnknownFeature(feature)
     return feature
+
+
+def quick_scan_limit(organization):
+    return QUICK_SCANS_PER_DAY.get(plan_for(organization).code, 1)
 
 
 def domain_limit(organization):

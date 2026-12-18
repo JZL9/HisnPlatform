@@ -272,6 +272,7 @@ CREDENTIALS_ENCRYPTION_KEY = os.getenv("CREDENTIALS_ENCRYPTION_KEY", "")
 
 # Contact for /.well-known/security.txt (RFC 9116), e.g. mailto:security@example.com. Empty: not served.
 SECURITY_CONTACT = os.getenv("HISN_SECURITY_CONTACT", "")
+CONTACT_INBOX = os.getenv("HISN_CONTACT_INBOX", "team@hisn.example")
 
 MOYASAR_ENVIRONMENT = os.getenv("MOYASAR_ENVIRONMENT", "test")
 MOYASAR_PUBLISHABLE_KEY = os.getenv("MOYASAR_PUBLISHABLE_KEY", "")
@@ -330,6 +331,7 @@ HISN_FLAGS_OFF = env_list("HISN_FLAGS_OFF")
 
 JOBS_RUN_INLINE = env_bool("HISN_JOBS_RUN_INLINE", False)
 MANUAL_RECHECK_COOLDOWN_SECONDS = int(os.getenv("HISN_RECHECK_COOLDOWN_SECONDS", "120"))
+QUICK_SCAN_EVERY_HOURS = 24  # window for the per-plan quick-scan limit (billing.entitlements)
 DOMAIN_CHALLENGE_TTL_DAYS = 7
 DOMAIN_REVALIDATE_DAYS = 7
 PROVIDER_STALE_HOURS = 48
