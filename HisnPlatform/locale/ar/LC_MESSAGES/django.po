@@ -9764,3 +9764,21 @@ msgstr "تحقّق من الملكية باستخدام DNS"
 
 msgid "DNS ownership verified."
 msgstr "تم التحقّق من الملكية عبر DNS."
+
+msgid "Refused by the scope gate before it left"
+msgstr "رفضته بوابة النطاق قبل خروجه"
+
+msgid "The scope gate refused a connection outside the signed scope before it was forwarded."
+msgstr "رفضت بوابة النطاق تمرير اتصال خارج النطاق الذي وقّعت عليه."
+
+msgid "The scope gate could not be reached"
+msgstr "تعذّر الوصول إلى بوابة النطاق"
+
+msgid "The scan could not continue safely because the scope gate was unavailable."
+msgstr "تعذّر متابعة الفحص بأمان لأن بوابة النطاق لم تكن متاحة."
+
+msgid "The scope gate cannot enforce excluded HTTPS paths"
+msgstr "لا تستطيع بوابة النطاق تطبيق استثناءات مسارات HTTPS"
+
+msgid "The scan did not start because the scope gate cannot enforce excluded HTTPS paths."
+msgstr "لم يبدأ الفحص لأن بوابة النطاق لا تستطيع تطبيق استثناءات مسارات HTTPS."

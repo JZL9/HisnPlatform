@@ -388,3 +388,8 @@ if PENTEST_ENGINE not in ("mock", "zap"):
     raise ImproperlyConfigured("PENTEST_ENGINE must be 'mock' or 'zap'.")
 if PENTEST_ENGINE == "zap" and not ZAP_API_KEY:
     raise ImproperlyConfigured("ZAP_API_KEY is required when PENTEST_ENGINE is 'zap'.")
+# The scope gate (scopegate/gate.py) is ZAP's only way to the internet; real scans refuse to start without it.
+PENTEST_GATE_URL = os.getenv("PENTEST_GATE_URL", "http://scopegate:8081")
+PENTEST_GATE_KEY = os.getenv("PENTEST_GATE_KEY", "")
+if PENTEST_ENGINE == "zap" and len(PENTEST_GATE_KEY) < 16:
+    raise ImproperlyConfigured("PENTEST_GATE_KEY (16+ characters) is required when PENTEST_ENGINE is 'zap'.")
