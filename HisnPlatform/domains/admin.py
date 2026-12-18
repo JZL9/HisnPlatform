@@ -42,7 +42,8 @@ class DomainAdmin(admin.ModelAdmin):
                 missing += 1
                 continue
             matching = Domain.objects.filter(pk=domain.pk, name=domain.name, organization_id=domain.organization_id,
-                                             verification_token=domain.verification_token, status=domain.status)
+                                             verification_token=domain.verification_token, status=domain.status,
+                                             verification_method=domain.verification_method)
             if found:
                 domain.mark_verified(domain.verification_method if domain.is_verified else Domain.Method.DNS)
                 event = "domain.verified"

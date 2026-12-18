@@ -1,7 +1,10 @@
 """Quick scans without proof, ownership by DNS or file, and pentest only with the DNS proof."""
+from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from unittest import mock
 
-from django.test import TestCase, override_settings
+from django.db import connections
+from django.test import TestCase, TransactionTestCase, override_settings, skipUnlessDBFeature
 from django.urls import reverse
 
 from core.jobs import run_job
@@ -136,6 +139,28 @@ class QuickScanPlanLimitTests(TestCase):
         self.assertEqual(refused.exception.code, "cooldown")
 
 
+class ConcurrentQuickScanTests(TransactionTestCase):
+    @skipUnlessDBFeature("has_select_for_update")
+    def test_concurrent_reservations_obey_the_workspace_quota(self):
+        organization, owner = make_workspace(plan="free")
+        domains = [make_domain(organization, name=f"site{index}.example", verified=False) for index in range(2)]
+        ready = Barrier(len(domains))
+
+        def reserve(domain):
+            try:
+                ready.wait(timeout=10)
+                request_check(domain, owner)
+            except CheckRefused as error:
+                return error.code
+            finally:
+                connections.close_all()
+            return "created"
+
+        with mock.patch("domains.services.enqueue"), ThreadPoolExecutor(max_workers=2) as workers:
+            self.assertCountEqual(workers.map(reserve, domains), ["created", "quick_limit"])
+        self.assertEqual(CheckRun.objects.filter(organization=organization, trigger="quick").count(), 1)
+
+
 @override_settings(LANGUAGE_CODE="en")
 class VerifyByMethodTests(TestCase):
     def setUp(self):
@@ -159,6 +184,28 @@ class VerifyByMethodTests(TestCase):
         self.domain.refresh_from_db()
         self.assertEqual(self.domain.verification_method, "dns")
         self.assertTrue(hosts_are_verified(self.organization.pk, [self.domain.name]))
+
+    def test_dns_proof_can_replace_file_proof_without_restarting_monitoring(self):
+        self.domain.mark_verified(Domain.Method.FILE)
+        self.domain.save()
+        page = self.client.get(reverse("domains:detail", args=[self.domain.pk]))
+        self.assertContains(page, 'name="method" value="dns"')
+        self.assertNotContains(page, 'name="method" value="file"')
+
+        url = reverse("domains:verify", args=[self.domain.pk])
+        with mock.patch("domains.verification.has_verification_record", return_value=False):
+            self.client.post(url, {"method": "dns"})
+        self.domain.refresh_from_db()
+        self.assertEqual(self.domain.verification_method, Domain.Method.FILE)
+        self.assertTrue(self.domain.can_be_checked)
+
+        with mock.patch("domains.verification.has_verification_record", return_value=True), \
+                mock.patch("domains.views.request_check") as request_check:
+            self.client.post(url, {"method": "dns"})
+        request_check.assert_not_called()
+        self.domain.refresh_from_db()
+        self.assertTrue(self.domain.proven_by_dns)
+        self.assertTrue(self.domain.can_be_checked)
 
     def test_weekly_recheck_uses_the_same_proof(self):
         self.domain.mark_verified(Domain.Method.FILE)

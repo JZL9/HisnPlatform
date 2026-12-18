@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.http import HttpResponse
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import get_language
@@ -181,8 +182,12 @@ def delete(request, pk):
 @require_POST
 def verify(request, pk):
     domain = _domain(request, pk)
+    method = request.POST.get("method", Domain.Method.DNS)
+    if method not in Domain.Method.values:
+        method = Domain.Method.DNS
+    add_dns_proof = domain.is_verified and domain.verification_method == Domain.Method.FILE and method == Domain.Method.DNS
 
-    if domain.is_verified:
+    if domain.is_verified and not add_dns_proof:
         messages.info(request, _("This domain is already verified."))
         return redirect("domains:detail", pk=domain.pk)
 
@@ -194,9 +199,6 @@ def verify(request, pk):
         messages.info(request, _("Demo domains are pre-verified sample data."))
         return redirect("domains:detail", pk=domain.pk)
 
-    method = request.POST.get("method", Domain.Method.DNS)
-    if method not in Domain.Method.values:
-        method = Domain.Method.DNS
     try:
         found = has_proof(domain, method)
     except VerificationError:
@@ -211,9 +213,19 @@ def verify(request, pk):
         return redirect("domains:detail", pk=domain.pk)
 
     if found:
+        current = Domain.objects.filter(
+            pk=domain.pk, organization=domain.organization, name=domain.name, status=domain.status,
+            verification_method=domain.verification_method, verification_token=domain.verification_token,
+        )
         domain.mark_verified(method)
-        domain.save()
-        audit(request.organization, request.user, "domain.verified", domain.name, method=method)
+        with transaction.atomic():
+            if not current.update(status=domain.status, verification_method=method, verified_at=domain.verified_at,
+                                  verification_checked_at=domain.verification_checked_at, updated_at=domain.verified_at):
+                return redirect("domains:detail", pk=domain.pk)
+            audit(request.organization, request.user, "domain.verified", domain.name, method=method)
+        if add_dns_proof:
+            messages.success(request, _("DNS ownership verified."))
+            return redirect("domains:detail", pk=domain.pk)
         try:
             run, created = request_check(domain, request.user, trigger="verification")
         except CheckRefused:

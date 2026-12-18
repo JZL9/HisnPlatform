@@ -9420,3 +9420,8 @@ msgid ""
 "We could not reach %(name)s over HTTPS right now. Please try again in a few "
 "minutes."
 msgstr "تعذر الوصول إلى %(name)s عبر HTTPS حالياً. حاول مجدداً بعد دقائق."
+msgid "Verify ownership with DNS"
+msgstr "تحقّق من الملكية باستخدام DNS"
+
+msgid "DNS ownership verified."
+msgstr "تم التحقّق من الملكية عبر DNS."

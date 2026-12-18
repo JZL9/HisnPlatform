@@ -109,7 +109,7 @@
     {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
   {% endif %}
 
-  {% if not domain.is_verified and not workspace.is_demo %}
+  {% if not workspace.is_demo and not domain.proven_by_dns %}
     {% include "domains/_verify.html" %}
   {% endif %}
 {% endblock %}

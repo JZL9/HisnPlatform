@@ -29,12 +29,14 @@ def revalidate_domain(job):
         found = has_proof(domain)  # the same proof it was verified with: DNS or the file
     except VerificationError:
         return
+    current = Domain.objects.filter(pk=domain.pk, status=domain.status, verification_token=domain.verification_token,
+                                    verification_method=domain.verification_method)
     if found:
-        domain.verification_checked_at = timezone.now()
-        domain.save(update_fields=["verification_checked_at"])
+        current.update(verification_checked_at=timezone.now())
         return
     domain.mark_lapsed()
-    domain.save(update_fields=["status", "verification_checked_at"])
+    if not current.update(status=domain.status, verification_checked_at=domain.verification_checked_at):
+        return
     stop_monitoring(domain)
     notify(domain.organization, "domain_lapsed", {"asset": domain.name}, f"/app/domains/{domain.pk}/",
            f"lapsed:{domain.pk}:{timezone.now():%Y%m%d}", severity="high", roles=("owner",))
