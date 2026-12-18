@@ -9571,3 +9571,6 @@ msgstr "تظهر رسالتك هنا وأنت تكتب."
 
 msgid "topic"
 msgstr "الموضوع"
+
+msgid "Pause animations"
+msgstr "إيقاف الحركة مؤقتًا"

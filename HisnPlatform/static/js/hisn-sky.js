@@ -6,6 +6,28 @@
 
   var NIGHT = ["#2c313c", "#1a1d24", "#262a33", "#1f232b"];
   var DAY = ["#dfe3ea", "#e6e3ee", "#e9ecf0", "#d9dee8"];
+  var root = document.documentElement;
+
+  function configureMotionToggle() {
+    var button = document.querySelector("[data-motion-toggle]");
+    if (!button) return;
+    var paused = false;
+    try { paused = sessionStorage.getItem("hisn.motionPaused") === "true"; } catch (error) {}
+
+    function apply() {
+      root.toggleAttribute("data-motion-paused", paused);
+      button.setAttribute("aria-pressed", String(paused));
+      document.dispatchEvent(new Event("hisn:motionchange"));
+    }
+
+    apply();
+    button.hidden = false;
+    button.addEventListener("click", function () {
+      paused = !paused;
+      apply();
+      try { sessionStorage.setItem("hisn.motionPaused", String(paused)); } catch (error) {}
+    });
+  }
 
   function seeded(seed) {
     return function () {
@@ -16,6 +38,7 @@
 
   function build() {
     if (document.querySelector(".hisn-sky")) return;
+    configureMotionToggle();
     var rnd = seeded(7);
     var sky = document.createElement("div");
     sky.className = "hisn-sky";

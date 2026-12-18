@@ -51,6 +51,9 @@ class PublicPageTests(TestCase):
     def test_invalid_message_shows_errors(self):
         page = self.client.post(reverse("core:contact"), {"name": "", "email": "not-an-email", "message": ""})
         self.assertEqual(page.status_code, 200)
+        for name in ("topic", "name", "email", "message"):
+            self.assertContains(page, f'aria-describedby="id_{name}_error"')
+            self.assertContains(page, f'id="id_{name}_error"', count=1)
         self.assertFalse(ContactMessage.objects.exists())
 
     def test_hidden_field_drops_bots(self):

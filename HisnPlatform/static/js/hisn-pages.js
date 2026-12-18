@@ -4,6 +4,10 @@
   "use strict";
   var still = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  function motionPaused() {
+    return still.matches || document.documentElement.hasAttribute("data-motion-paused");
+  }
+
   // ---- About: an ARIA tab list. It steps on its own until the visitor touches it.
   var tabs = document.querySelector("[data-tabs]");
   if (tabs) {
@@ -51,7 +55,7 @@
     show(0, false);
     if (!still.matches) {
       timer = setInterval(function () {
-        if (!document.hidden) show((current() + 1) % buttons.length, false);
+        if (!document.hidden && !motionPaused()) show((current() + 1) % buttons.length, false);
       }, 4500);
     }
   }
@@ -92,8 +96,10 @@
     form.addEventListener("input", update);
     form.addEventListener("change", update);
     form.addEventListener("submit", function () {
-      if (letter && !still.matches) letter.classList.add("is-sealed");
+      if (letter && !motionPaused()) letter.classList.add("is-sealed");
     });
     update();
+    var invalid = form.querySelector('[aria-invalid="true"]');
+    if (invalid) invalid.focus();
   }
 })();

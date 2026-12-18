@@ -17,6 +17,15 @@
   var wander = null;
   var next = 0;
 
+  function motionPaused() {
+    return still.matches || document.documentElement.hasAttribute("data-motion-paused");
+  }
+
+  function cancelTween() {
+    if (tween !== null) cancelAnimationFrame(tween);
+    tween = null;
+  }
+
   function bricks(into) {
     for (var row = 0; row < 8; row++) {
       var odd = row % 2 === 1;
@@ -60,8 +69,8 @@
   }
 
   function glide(to, done) {
-    if (tween) cancelAnimationFrame(tween);
-    if (still.matches) {
+    cancelTween();
+    if (motionPaused()) {
       place(to.x, to.y);
       if (done) done();
       return;
@@ -105,7 +114,7 @@
   stage.addEventListener("pointermove", function (event) {
     if (event.pointerType === "touch") return;
     stopWander();
-    if (tween) { cancelAnimationFrame(tween); tween = null; }
+    cancelTween();
     aims.forEach(function (button) { button.removeAttribute("aria-current"); });
     var box = stage.getBoundingClientRect();
     place((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
@@ -124,12 +133,18 @@
   });
 
   window.addEventListener("resize", function () { place(pos.x, pos.y); });
+  document.addEventListener("hisn:motionchange", function () {
+    if (motionPaused()) cancelTween();
+  });
+  still.addEventListener("change", function () {
+    if (motionPaused()) cancelTween();
+  });
 
   // Until the visitor takes the light, it drifts from one crack to the next.
   aim(0, false);
   if (!still.matches) {
     wander = setInterval(function () {
-      if (touched || document.hidden) return;
+      if (touched || document.hidden || motionPaused()) return;
       next = (next + 1) % cracks.length;
       aim(next, false);
     }, 3200);
