@@ -1,19 +1,50 @@
-from ipaddress import ip_address
+from functools import lru_cache
+from ipaddress import ip_address, ip_network
 
 from axes.helpers import get_client_ip_address
 from django.conf import settings
 from django.core.cache import cache
 
 
-def trusted_proxy_client_ip(request):
-    """Use the proxy's client address when the immediate peer is trusted."""
-    peer = request.META.get("REMOTE_ADDR")
-    forwarded = request.META.get("HTTP_X_REAL_IP")
-    if peer in settings.HISN_TRUSTED_PROXY_IPS and forwarded:
+# Headers a trusted proxy may set to the visitor's address, first match wins. Cloudflare (including a
+# Cloudflare Tunnel) sends CF-Connecting-IP; nginx-style proxies are told to overwrite X-Real-IP.
+CLIENT_IP_HEADERS = ("HTTP_CF_CONNECTING_IP", "HTTP_X_REAL_IP")
+
+
+@lru_cache(maxsize=8)
+def _trusted_networks(entries):
+    networks = []
+    for entry in entries:
         try:
-            return str(ip_address(forwarded))
+            networks.append(ip_network(entry.strip(), strict=False))
         except ValueError:
-            pass
+            continue
+    return tuple(networks)
+
+
+def _is_trusted(peer):
+    try:
+        address = ip_address(peer)
+    except (TypeError, ValueError):
+        return False
+    return any(address in network for network in _trusted_networks(tuple(settings.HISN_TRUSTED_PROXY_IPS)))
+
+
+def trusted_proxy_client_ip(request):
+    """Use the proxy's client address only when the immediate peer is a trusted proxy.
+
+    ``HISN_TRUSTED_PROXY_IPS`` takes addresses or networks (``172.16.0.0/12`` for a tunnel container on a
+    Docker network). A header from anyone else is ignored, so a visitor cannot pick their own address.
+    """
+    peer = request.META.get("REMOTE_ADDR")
+    if _is_trusted(peer):
+        for header in CLIENT_IP_HEADERS:
+            forwarded = request.META.get(header, "").strip()
+            if forwarded:
+                try:
+                    return str(ip_address(forwarded))
+                except ValueError:
+                    continue
     return peer
 
 

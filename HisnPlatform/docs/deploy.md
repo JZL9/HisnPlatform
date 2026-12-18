@@ -34,7 +34,9 @@ Copy `.env.example` and fill in at least these. `python manage.py check --deploy
 
 Optional: `WEB_CONCURRENCY` (gunicorn workers, default 3), `GUNICORN_TIMEOUT` (default 60), `DJANGO_LOG_LEVEL`, `HISN_CSP_REPORT_ONLY=1` to watch the Content Security Policy without blocking.
 
-For client IPs behind a reverse proxy, set `HISN_TRUSTED_PROXY_IPS` to the comma-separated addresses of the proxies that connect directly to Django. Configure those proxies to overwrite `X-Real-IP` with the verified client address on every request. HISN uses that address for sign-in limits and the pentest signer's audit record.
+For client IPs behind a reverse proxy, set `HISN_TRUSTED_PROXY_IPS` to the comma-separated addresses or networks (for example `172.16.0.0/12`) of the proxies that connect directly to Django. HISN then reads the visitor's address from `CF-Connecting-IP` (sent by Cloudflare, including a Cloudflare Tunnel) or, failing that, `X-Real-IP` (have nginx-style proxies overwrite it on every request). A header from any other peer is ignored. HISN uses that address for sign-in limits, contact-form limits and the pentest signer's audit record.
+
+**Behind Cloudflare.** Without `HISN_TRUSTED_PROXY_IPS`, every visitor appears to come from the Cloudflare edge or the tunnel, so all of them share one rate limit. With `cloudflared` in a container on the same Docker network, trust that network (for example `172.16.0.0/12`); with `cloudflared` on the host, trust `127.0.0.1`. Also set `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS` to the public name. Cloudflare closes requests that take longer than 100 seconds; the AI reports load after the page, so they stay within that.
 
 Make the key with:
 
