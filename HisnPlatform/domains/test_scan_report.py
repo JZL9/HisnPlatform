@@ -185,7 +185,7 @@ class VerificationStartsScanTests(TestCase):
         organization, owner = make_workspace("Acme")
         use_workspace(self.client, owner, organization)
         domain = make_domain(organization, verified=False)
-        with mock.patch("domains.views.has_verification_record", return_value=True):
+        with mock.patch("domains.verification.has_verification_record", return_value=True):
             self.client.post(reverse("domains:verify", args=[domain.pk]))
         run = CheckRun.objects.get(domain=domain)
         self.assertEqual((run.trigger, run.status), ("verification", CheckRun.Status.QUEUED))

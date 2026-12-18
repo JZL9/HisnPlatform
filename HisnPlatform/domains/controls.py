@@ -208,6 +208,7 @@ SEVERITY_LABELS = {
 }
 
 REASONS = {
+    "needs_ownership": _("Checked after you prove you own this domain."),
     "no_selector": _("No DKIM selector was given, so the key could not be looked up."),
     "dns_temporary": _("DNS did not answer in time. This does not mean the record is missing."),
     "registry_unsupported": _("The registry for this domain does not publish reliable expiry data we can read."),

@@ -1,0 +1,49 @@
+{% load i18n %}
+<section class="card mb-4" aria-labelledby="verifyTitle" id="verify">
+  <div class="card-body">
+    {% if domain.is_verified %}
+      <h2 class="h5" id="verifyTitle">{% translate "Verify ownership with DNS" %}</h2>
+    {% else %}
+      <h2 class="h5" id="verifyTitle">{% translate "Want HISN to watch your site every day and alert you when something changes?" %}</h2>
+      <p class="text-body-secondary">{% translate "Prove you own this domain in two steps. Pick the way that suits you." %}</p>
+    {% endif %}
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <div class="border rounded p-3 h-100">
+          {% if not domain.is_verified %}<h3 class="h6">{% translate "Option 1: a DNS TXT record" %}</h3>{% endif %}
+          <p class="small text-body-secondary">{% translate "Unlocks monitoring and pentest. Add it where you manage your domain's DNS." %}</p>
+          <dl class="row small mb-2">
+            <dt class="col-4">{% translate "Type" %}</dt><dd class="col-8"><code>TXT</code></dd>
+            <dt class="col-4">{% translate "Name / Host" %}</dt><dd class="col-8"><code>@</code></dd>
+            <dt class="col-4">{% translate "Value" %}</dt><dd class="col-8"><code class="text-break" dir="ltr">{{ domain.verification_token }}</code></dd>
+          </dl>
+          {% if not domain.challenge_expired and workspace_role != "viewer" %}
+            <form method="post" action="{% url 'domains:verify' domain.pk %}">{% csrf_token %}<input type="hidden" name="method" value="dns"><button class="btn btn-primary btn-sm" type="submit">{% translate "Check the TXT record" %}</button></form>
+          {% endif %}
+        </div>
+      </div>
+      {% if not domain.is_verified %}<div class="col-lg-6">
+        <div class="border rounded p-3 h-100">
+          <h3 class="h6">{% translate "Option 2: a file on your website" %}</h3>
+          <p class="small text-body-secondary">{% translate "Unlocks monitoring. Easier if someone manages your website files for you." %}</p>
+          <ol class="small mb-2">
+            <li>{% translate "Download the file." %}</li>
+            <li>{% translate "Upload it so it opens at this address:" %} <code class="d-block mt-1 text-break" dir="ltr">https://{{ domain.name }}/.well-known/hisn-verify.txt</code></li>
+            <li>{% translate "Press check." %}</li>
+          </ol>
+          {% if not domain.challenge_expired and workspace_role != "viewer" %}
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-outline-secondary btn-sm" href="{% url 'domains:verification_file' domain.pk %}">{% translate "Download the file" %}</a>
+              <form method="post" action="{% url 'domains:verify' domain.pk %}">{% csrf_token %}<input type="hidden" name="method" value="file"><button class="btn btn-primary btn-sm" type="submit">{% translate "Check the file" %}</button></form>
+            </div>
+          {% endif %}
+        </div>
+      </div>{% endif %}
+    </div>
+    {% if not domain.is_verified %}<p class="small text-body-secondary mt-3 mb-0">{% blocktranslate with date=domain.verification_expires_at|date:"Y-m-d" %}This value is valid until {{ date }}.{% endblocktranslate %}
+      {% if domain.challenge_expired %}<span class="badge text-bg-danger">{% translate "Expired" %}</span>{% endif %}
+      {% if workspace_role == "owner" %}</p>
+      <form method="post" action="{% url 'domains:regenerate_challenge' domain.pk %}" class="mt-2">{% csrf_token %}<button class="btn btn-link btn-sm p-0" type="submit">{% translate "Create a new value" %}</button></form>
+      {% else %}</p>{% endif %}{% endif %}
+  </div>
+</section>

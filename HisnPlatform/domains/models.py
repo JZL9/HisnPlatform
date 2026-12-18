@@ -22,6 +22,11 @@ class Domain(models.Model):
         VERIFIED = "verified", _("Verified")
         LAPSED = "lapsed", _("Verification lapsed")
 
+    class Method(models.TextChoices):
+        # DNS proves the whole domain and unlocks pentest; a file proves access to the site, monitoring only.
+        DNS = "dns", _("DNS TXT record")
+        FILE = "file", _("File on the website")
+
     organization = models.ForeignKey(
         "organizations.Organization",
         on_delete=models.CASCADE,
@@ -48,6 +53,7 @@ class Domain(models.Model):
     )
     verification_expires_at = models.DateTimeField(default=challenge_expiry)
     verification_checked_at = models.DateTimeField(null=True, blank=True)
+    verification_method = models.CharField(max_length=4, choices=Method.choices, default=Method.DNS)
     verified_at = models.DateTimeField(null=True, blank=True)
     last_scanned_at = models.DateTimeField(null=True, blank=True)
     dkim_selector = models.CharField(_("DKIM selector"), max_length=63, blank=True)
@@ -94,6 +100,10 @@ class Domain(models.Model):
         return not self.is_verified and self.verification_expires_at <= timezone.now()
 
     @property
+    def proven_by_dns(self):
+        return self.is_verified and self.verification_method == self.Method.DNS
+
+    @property
     def can_be_checked(self):
         return self.is_verified and self.monitoring_enabled
 
@@ -103,7 +113,8 @@ class Domain(models.Model):
         self.verification_token = generate_verification_token()
         self.verification_expires_at = challenge_expiry()
 
-    def mark_verified(self):
+    def mark_verified(self, method=Method.DNS):
+        self.verification_method = method
         self.status = self.Status.VERIFIED
         self.verified_at = timezone.now()
         self.verification_checked_at = self.verified_at

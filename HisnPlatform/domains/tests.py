@@ -155,18 +155,30 @@ class CheckRequestTests(TestCase):
     def setUp(self):
         self.organization, self.owner = make_workspace("Acme")
 
-    def test_unverified_domain_cannot_be_checked(self):
+    def test_unverified_domain_gets_one_quick_scan_a_day(self):
         domain = make_domain(self.organization, verified=False)
-        with self.assertRaises(CheckRefused):
+        run, created = request_check(domain, self.owner)
+        self.assertTrue(created)
+        self.assertEqual(run.trigger, "quick")
+        run.status = CheckRun.Status.COMPLETE
+        run.save(update_fields=["status"])
+        with self.assertRaises(CheckRefused) as refused:
             request_check(domain, self.owner)
+        self.assertEqual(refused.exception.code, "quick_limit")
+
+    def test_unverified_domain_is_never_scheduled(self):
+        domain = make_domain(self.organization, verified=False)
+        with self.assertRaises(CheckRefused) as refused:
+            request_check(domain, trigger="scheduled")
+        self.assertEqual(refused.exception.code, "not_verified")
         self.assertFalse(CheckRun.objects.exists())
 
-    def test_lapsed_domain_cannot_be_checked(self):
+    def test_lapsed_domain_falls_back_to_quick_scans(self):
         domain = make_domain(self.organization)
         domain.mark_lapsed()
         domain.save()
-        with self.assertRaises(CheckRefused):
-            request_check(domain, self.owner)
+        run, _created = request_check(domain, self.owner)
+        self.assertEqual(run.trigger, "quick")
 
     def test_only_one_active_run_and_manual_cooldown(self):
         domain = make_domain(self.organization)
@@ -216,7 +228,7 @@ class VerificationViewTests(TestCase):
 
     def test_record_found_verifies_domain(self):
         domain = make_domain(self.organization, verified=False)
-        with mock.patch("domains.views.has_verification_record", return_value=True):
+        with mock.patch("domains.verification.has_verification_record", return_value=True):
             self.client.post(reverse("domains:verify", args=[domain.pk]))
         domain.refresh_from_db()
         self.assertEqual(domain.status, Domain.Status.VERIFIED)
@@ -224,7 +236,7 @@ class VerificationViewTests(TestCase):
     def test_expired_challenge_is_refused(self):
         domain = make_domain(self.organization, verified=False)
         Domain.objects.filter(pk=domain.pk).update(verification_expires_at=timezone.now() - timedelta(minutes=1))
-        with mock.patch("domains.views.has_verification_record", return_value=True) as lookup:
+        with mock.patch("domains.verification.has_verification_record", return_value=True) as lookup:
             self.client.post(reverse("domains:verify", args=[domain.pk]))
         lookup.assert_not_called()
         domain.refresh_from_db()
