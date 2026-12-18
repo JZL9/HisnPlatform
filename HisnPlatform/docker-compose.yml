@@ -77,8 +77,8 @@ services:
 
   # The scope gate (scopegate/gate.py): the only bridge from the scan network to the internet. It lets a
   # connection out only for a run the worker has opened, only to a signed host at an address pinned when
-  # the run started, only on port 443, and only when the TLS name matches. Everything else is refused
-  # before it leaves. Standard library Python, no packages.
+  # the run started, only on port 443, and only when the TLS name matches. The tunnel cannot inspect
+  # encrypted requests. Live runs with excluded paths are refused before the gate opens.
   scopegate:
     image: python:3.13-alpine
     profiles: [pentest]
