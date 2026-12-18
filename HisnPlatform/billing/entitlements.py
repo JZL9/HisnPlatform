@@ -99,6 +99,8 @@ COMPARE_ROWS = (
     (_("Domains"), "limit", "max_domains"),
     (_("Team members"), "limit", "max_members"),
     (_("Message reviews per month"), "limit", "monthly_message_reviews"),
+    (_("Browser extension seats"), "limit", "extension_seats"),
+    (_("Quick scans per day, without proving ownership"), "quick", "quick_scans"),
     (_("Website scan and AI report"), "feature", "scan_ai_report"),
     (_("Daily checks"), "feature", "daily_checks"),
     (_("Email alerts"), "feature", "email_alerts"),
@@ -113,6 +115,7 @@ COMPARE_ROWS = (
     (_("Breach alerts"), "feature", "breach"),
     (_("Telegram alerts"), "feature", "telegram"),
     (_("Scheduled reports"), "feature", "scheduled_reports"),
+    (_("Pentest on domains proven by DNS"), "feature", "pentest_addon"),
     (_("Hire a verified expert"), "feature", "marketplace_tickets"),
 )
 
@@ -124,6 +127,9 @@ def compare_table():
     for label, kind, key in COMPARE_ROWS:
         if kind == "limit":
             values = [getattr(plan, key) for plan in PLANS]
+        elif kind == "quick":
+            kind = "limit"
+            values = [QUICK_SCANS_PER_DAY.get(plan.code) or _("Unlimited") for plan in PLANS]
         else:
             values = [FEATURES[plan.code][key] for plan in PLANS]
         rows.append({"label": label, "kind": kind, "values": values})

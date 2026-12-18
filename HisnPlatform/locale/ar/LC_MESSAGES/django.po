@@ -9782,3 +9782,29 @@ msgstr "لا تستطيع بوابة النطاق تطبيق استثناءات 
 
 msgid "The scan did not start because the scope gate cannot enforce excluded HTTPS paths."
 msgstr "لم يبدأ الفحص لأن بوابة النطاق لا تستطيع تطبيق استثناءات مسارات HTTPS."
+
+msgid ""
+"A real test, only on domains proven by DNS and inside the rules you sign. "
+"Every request passes the scope gate first."
+msgstr ""
+"اختبار حقيقي، فقط على نطاقات مثبتة عبر DNS وضمن القواعد التي توقّعها. كل طلب"
+" يمر على بوابة النطاق أولًا."
+
+msgid "Pentest on domains proven by DNS"
+msgstr "اختبار الاختراق على نطاقات مثبتة عبر DNS"
+
+msgid "Pentest on domains you own"
+msgstr "اختبار الاختراق على نطاقاتك"
+
+msgid "Quick scans per day, without proving ownership"
+msgstr "فحوصات سريعة يوميًا، دون إثبات الملكية"
+
+msgid ""
+"Simulation mode: runs here show how a pentest works, but no real requests "
+"are sent."
+msgstr ""
+"وضع المحاكاة: التشغيلات هنا توضّح كيف يعمل اختبار الاختراق، ولا تُرسل أي "
+"طلبات حقيقية."
+
+msgid "Unlimited"
+msgstr "غير محدود"
