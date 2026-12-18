@@ -5,9 +5,11 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from billing.entitlements import quick_scan_limit
 from core.jobs import cancel_for, enqueue
 from findings.models import Finding, FindingEvent
 from findings.services import _event
+from organizations.models import Organization
 
 from .models import CheckRun, Observation
 
@@ -18,18 +20,33 @@ class CheckRefused(Exception):
         self.code = code
 
 
+QUICK = "quick"
+
+
 def request_check(domain, user=None, trigger="manual"):
     if not domain.organization.is_demo and not domain.can_be_checked:
-        raise CheckRefused("not_verified")
-    active = domain.runs.filter(status__in=CheckRun.ACTIVE).first()
-    if active:
-        return active, False
-    if trigger == "manual" and not domain.organization.is_demo:
-        cooldown = timezone.now() - timedelta(seconds=settings.MANUAL_RECHECK_COOLDOWN_SECONDS)
-        if domain.runs.filter(created_at__gte=cooldown, trigger="manual").exists():
-            raise CheckRefused("cooldown")
+        if trigger != "manual" or domain.is_verified:
+            raise CheckRefused("not_verified")
+        trigger = QUICK
     try:
         with transaction.atomic():
+            if trigger == QUICK:
+                # Serialize the quota check and the new run across all domains in this workspace.
+                organization = Organization.objects.select_for_update().get(pk=domain.organization_id)
+            active = domain.runs.filter(status__in=CheckRun.ACTIVE).first()
+            if active:
+                return active, False
+            if trigger == QUICK:
+                limit = quick_scan_limit(organization)
+                if limit is not None:
+                    since = timezone.now() - timedelta(hours=settings.QUICK_SCAN_EVERY_HOURS)
+                    used = CheckRun.objects.filter(organization=organization, trigger=QUICK, created_at__gte=since)
+                    if used.count() >= limit:
+                        raise CheckRefused("quick_limit")
+            if trigger in ("manual", QUICK) and not domain.organization.is_demo:
+                cooldown = timezone.now() - timedelta(seconds=settings.MANUAL_RECHECK_COOLDOWN_SECONDS)
+                if domain.runs.filter(created_at__gte=cooldown, trigger__in=("manual", QUICK)).exists():
+                    raise CheckRefused("cooldown")
             run = CheckRun.objects.create(
                 organization=domain.organization, domain=domain, requested_by=user, trigger=trigger,
                 source=CheckRun.Source.FIXTURE if domain.organization.is_demo else CheckRun.Source.LIVE,

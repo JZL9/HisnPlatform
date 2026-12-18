@@ -9574,3 +9574,90 @@ msgstr "الموضوع"
 
 msgid "Pause animations"
 msgstr "إيقاف الحركة مؤقتًا"
+
+msgid ""
+"You used today's quick scans for your plan. Prove you own the domain to scan"
+" any time, or upgrade for more quick scans."
+msgstr ""
+"استهلكت الفحوصات السريعة المتاحة اليوم في باقتك. أثبت ملكيتك للنطاق لتفحص في"
+" أي وقت، أو رقِّ باقتك لفحوصات سريعة أكثر."
+
+msgid "Check the file"
+msgstr "تحقق من الملف"
+
+msgid "Checked after you prove you own this domain."
+msgstr "يُفحص بعد إثبات ملكيتك لهذا النطاق."
+
+msgid "DNS TXT record"
+msgstr "سجل TXT في DNS"
+
+msgid "Download the file"
+msgstr "حمّل الملف"
+
+msgid "Download the file."
+msgstr "حمّل الملف."
+
+msgid "File on the website"
+msgstr "ملف على الموقع"
+
+msgid ""
+"HISN could no longer find your verification record or file, so monitoring is"
+" paused. Add it again and verify to resume. Quick scans still work."
+msgstr ""
+"لم يعد حصن يجد سجل التحقق أو ملفه، لذلك توقفت المراقبة. أضفه مجدداً ووثّق "
+"للاستئناف. الفحص السريع ما زال متاحاً."
+
+msgid "Option 1: a DNS TXT record"
+msgstr "الطريقة 1: سجل TXT في DNS"
+
+msgid "Option 2: a file on your website"
+msgstr "الطريقة 2: ملف على موقعك"
+
+msgid "Press check."
+msgstr "اضغط «تحقق من الملف»."
+
+msgid "Prove you own this domain in two steps. Pick the way that suits you."
+msgstr "أثبت ملكيتك لهذا النطاق بخطوتين، واختر الطريقة الأنسب لك."
+
+msgid "Quick scan"
+msgstr "فحص سريع"
+
+#, python-format
+msgid "This value is valid until %(date)s."
+msgstr "هذه القيمة صالحة حتى %(date)s."
+
+msgid ""
+"Unlocks monitoring and pentest. Add it where you manage your domain's DNS."
+msgstr ""
+"تفتح المراقبة واختبار الاختراق. أضفه في المكان الذي تدير منه DNS لنطاقك."
+
+msgid ""
+"Unlocks monitoring. Easier if someone manages your website files for you."
+msgstr "تفتح المراقبة. أسهل إذا كان أحد يدير ملفات موقعك عنك."
+
+msgid "Upload it so it opens at this address:"
+msgstr "ارفعه بحيث يفتح على هذا العنوان:"
+
+msgid ""
+"Want HISN to watch your site every day and alert you when something changes?"
+msgstr "تريد أن يراقب حصن موقعك كل يوم وينبهك عند أي تغيير؟"
+
+#, python-format
+msgid ""
+"We could not read the token at %(path)s on %(name)s yet. Check the file name"
+" and that it opens over HTTPS, then try again."
+msgstr ""
+"لم نتمكن من قراءة الرمز في %(path)s على %(name)s بعد. تأكد من اسم الملف وأنه"
+" يفتح عبر HTTPS، ثم حاول مجدداً."
+
+#, python-format
+msgid ""
+"We could not reach %(name)s over HTTPS right now. Please try again in a few "
+"minutes."
+msgstr "تعذر الوصول إلى %(name)s عبر HTTPS حالياً. حاول مجدداً بعد دقائق."
+
+msgid "Verify ownership with DNS"
+msgstr "تحقّق من الملكية باستخدام DNS"
+
+msgid "DNS ownership verified."
+msgstr "تم التحقّق من الملكية عبر DNS."

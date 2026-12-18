@@ -2,7 +2,18 @@ from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
-from notifications.services import notify
+from contextvars import ContextVar
+
+from notifications.services import notify as _send
+
+# A quick scan of a domain nobody has verified records findings but sends no alerts.
+_QUIET = ContextVar("hisn_quiet_findings", default=False)
+
+
+def notify(*args, **kwargs):
+    if _QUIET.get():
+        return None
+    return _send(*args, **kwargs)
 
 from .models import Finding, FindingEvent, RiskException
 
@@ -142,15 +153,19 @@ def _notify_expiry(finding, observation):
 @transaction.atomic
 def process_domain_observations(run, observations):
     results = []
-    for observation in observations:
-        results.append(apply_observation(
-            run.organization,
-            f"domain:{run.domain_id}:{observation.control}",
-            observation,
-            asset=run.domain.name,
-            source=Finding.Source.CHECK,
-            domain=run.domain,
-        ))
+    quiet = _QUIET.set(run.trigger == "quick")
+    try:
+        for observation in observations:
+            results.append(apply_observation(
+                run.organization,
+                f"domain:{run.domain_id}:{observation.control}",
+                observation,
+                asset=run.domain.name,
+                source=Finding.Source.CHECK,
+                domain=run.domain,
+            ))
+    finally:
+        _QUIET.reset(quiet)
     return results
 
 
