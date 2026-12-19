@@ -42,6 +42,9 @@ export default {
   fetch(request, env) {
     const { pathname } = new URL(request.url);
     if (pathname === "/") return Response.redirect(new URL("/demo/", request.url), 302);
+    if (pathname === "/accounts/login/" && request.method === "GET") {
+      return Response.redirect(new URL("/demo/", request.url), 302);
+    }
     if (
       (pathname.startsWith("/accounts/") && pathname !== "/accounts/logout/") ||
       pathname.startsWith("/staff/") || pathname.startsWith("/demo-admin/") ||
