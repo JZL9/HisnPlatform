@@ -1,20 +1,46 @@
-from ipaddress import ip_address
+from functools import lru_cache
+from ipaddress import ip_address, ip_network
 
 from axes.helpers import get_client_ip_address
 from django.conf import settings
 from django.core.cache import cache
 
 
-def trusted_proxy_client_ip(request):
-    """Use the proxy's client address when the immediate peer is trusted."""
-    peer = request.META.get("REMOTE_ADDR")
-    forwarded = request.META.get("HTTP_X_REAL_IP")
-    if peer in settings.HISN_TRUSTED_PROXY_IPS and forwarded:
+CLIENT_IP_HEADERS = {
+    "cf-connecting-ip": "HTTP_CF_CONNECTING_IP",
+    "x-real-ip": "HTTP_X_REAL_IP",
+}
+
+
+@lru_cache(maxsize=8)
+def _trusted_networks(entries):
+    networks = []
+    for entry in entries:
         try:
-            return str(ip_address(forwarded))
+            networks.append(ip_network(entry.strip()))
         except ValueError:
-            pass
-    return peer
+            continue
+    return tuple(networks)
+
+
+def _is_trusted(peer):
+    try:
+        address = ip_address(peer)
+    except (TypeError, ValueError):
+        return False
+    return any(address in network for network in _trusted_networks(tuple(settings.HISN_TRUSTED_PROXY_IPS)))
+
+
+def trusted_proxy_client_ip(request):
+    """Read the single header the trusted, directly connected proxy overwrites."""
+    peer = request.META.get("REMOTE_ADDR")
+    header = CLIENT_IP_HEADERS.get(settings.HISN_TRUSTED_PROXY_HEADER.lower())
+    if not header or not _is_trusted(peer):
+        return peer
+    try:
+        return str(ip_address(request.META.get(header, "").strip()))
+    except ValueError:
+        return peer
 
 
 def client_ip(request):

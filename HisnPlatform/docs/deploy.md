@@ -34,7 +34,9 @@ Copy `.env.example` and fill in at least these. `python manage.py check --deploy
 
 Optional: `WEB_CONCURRENCY` (gunicorn workers, default 3), `GUNICORN_TIMEOUT` (default 60), `DJANGO_LOG_LEVEL`, `HISN_CSP_REPORT_ONLY=1` to watch the Content Security Policy without blocking.
 
-For client IPs behind a reverse proxy, set `HISN_TRUSTED_PROXY_IPS` to the comma-separated addresses of the proxies that connect directly to Django. Configure those proxies to overwrite `X-Real-IP` with the verified client address on every request. HISN uses that address for sign-in limits and the pentest signer's audit record.
+Set `HISN_TRUSTED_PROXY_IPS` to the comma-separated addresses of the proxies that connect directly to Django. Use a CIDR only for a dedicated proxy-only network. The direct proxy must overwrite the header on every request. HISN uses `X-Real-IP` by default for sign-in limits, contact limits, and the pentest signer's audit record.
+
+**Behind Cloudflare.** Set `HISN_TRUSTED_PROXY_HEADER=CF-Connecting-IP` when requests reach Django through a trusted Cloudflare Tunnel or an authenticated Cloudflare-to-origin connection. Restrict access to the origin to that ingress. With another reverse proxy in front of Django, keep `X-Real-IP` and have that proxy set it using the authenticated ingress's visitor address. Set `DJANGO_ALLOWED_HOSTS` to the public hostname and include its HTTPS origin in `DJANGO_CSRF_TRUSTED_ORIGINS`. [Cloudflare's guidance on trusting visitor IP headers](https://developers.cloudflare.com/fundamentals/reference/http-headers/#trust-visitor-ip-headers)
 
 Make the key with:
 
