@@ -28,7 +28,7 @@
             <span class="eye-half eye-night">{% include "partials/_icon.html" with name="moon" %} {% translate "Attacker's eye" %}</span>
             <span class="eye-half eye-day">{% include "partials/_icon.html" with name="sun" %} {% translate "Defender's eye" %}</span>
           </button>
-          {% if DEMO_MODE_ENABLED %}<p class="mt-3 mb-0"><a href="{% url 'core:demo' %}">{% translate "See the demo" %}</a></p>{% endif %}
+          {% if SHOW_DEMO_LINK %}<p class="mt-3 mb-0"><a href="{{ DEMO_URL }}">{% translate "See the demo" %}</a></p>{% endif %}
         </div>
         <div class="col-lg-6">
           {% translate "Email can be faked (no DMARC)" as crack_1 %}{% translate "Login page without HTTPS redirect" as crack_2 %}{% translate "Old TLS version allowed" as crack_3 %}

@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.urls import reverse
 
 
 def site(request):
@@ -6,6 +7,8 @@ def site(request):
         "HISN_ENV": settings.HISN_ENV,
         "PUBLIC_ASSETS_URL": settings.PUBLIC_ASSETS_URL,
         "DEMO_MODE_ENABLED": settings.DEMO_MODE_ENABLED,
+        "DEMO_URL": settings.HOSTED_DEMO_URL or reverse("core:demo"),
+        "SHOW_DEMO_LINK": settings.DEMO_MODE_ENABLED or bool(settings.HOSTED_DEMO_URL),
     }
 
 

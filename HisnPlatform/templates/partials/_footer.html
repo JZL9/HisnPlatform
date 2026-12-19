@@ -23,7 +23,7 @@
         <h2 id="footHelp">{% translate "Help" %}</h2>
         <ul>
           <li><a href="{% url 'core:contact' %}">{% translate "Contact us" %}</a></li>
-          <li><a href="{% url 'core:demo' %}">{% translate "Demo" %}</a></li>
+          <li><a href="{{ DEMO_URL }}">{% translate "Demo" %}</a></li>
           <li><a href="{% url 'core:privacy' %}">{% translate "Privacy" %}</a></li>
           <li><a href="{% url 'core:terms' %}">{% translate "Terms" %}</a></li>
         </ul>

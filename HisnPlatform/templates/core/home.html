@@ -11,7 +11,7 @@
           <p class="lead text-body-secondary mb-4">{% translate "HISN checks your domain, email and connected services, explains what needs attention in plain language, and tracks every fix until it is verified." %}</p>
           <div class="d-flex flex-wrap gap-2">
             <a class="btn btn-primary btn-lg" href="{% url 'accounts:signup' %}">{% translate "Start free" %}</a>
-            <a class="btn btn-outline-primary btn-lg" href="{% url 'core:demo' %}">{% translate "Try the demo" %}</a>
+            <a class="btn btn-outline-primary btn-lg" href="{{ DEMO_URL }}">{% translate "Try the demo" %}</a>
           </div>
         </div>
         <div class="col-lg-5">

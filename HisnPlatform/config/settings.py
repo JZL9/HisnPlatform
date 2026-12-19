@@ -343,6 +343,7 @@ MOYASAR_TERMS_VERSION = os.getenv("MOYASAR_TERMS_VERSION", "2026-12-draft")
 MOYASAR_TAX_NOTE = os.getenv("MOYASAR_TAX_NOTE", "")
 
 SITE_URL = os.getenv("HISN_SITE_URL", "http://localhost:8000").rstrip("/")
+HOSTED_DEMO_URL = os.getenv("HISN_HOSTED_DEMO_URL", "").strip()
 
 # Platform staff sessions are shorter than customer sessions (phase-0 A-0-3).
 STAFF_SESSION_IDLE_SECONDS = int(os.getenv("HISN_STAFF_SESSION_IDLE_SECONDS", str(30 * 60)))
