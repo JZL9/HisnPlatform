@@ -2,11 +2,14 @@ import { HisnContainer } from "./worker.js";
 
 export class HisnDemoContainer extends HisnContainer {
   environment() {
-    const { DATABASE_URL, DJANGO_SECRET_KEY, HISN_SITE_URL } = this.env;
-    if (!DATABASE_URL || !DJANGO_SECRET_KEY) throw new Error("Demo database and Django secrets are required");
+    const { DATABASE_URL, DJANGO_SECRET_KEY, CREDENTIALS_ENCRYPTION_KEY, HISN_SITE_URL } = this.env;
+    if (!DATABASE_URL || !DJANGO_SECRET_KEY || !CREDENTIALS_ENCRYPTION_KEY) {
+      throw new Error("Demo database, Django signing, and credential encryption secrets are required");
+    }
     return {
       DATABASE_URL,
       DJANGO_SECRET_KEY,
+      CREDENTIALS_ENCRYPTION_KEY,
       HISN_SITE_URL,
       HISN_ENV: "staging",
       HISN_DEMO_MODE: "true",
@@ -50,7 +53,7 @@ export default {
       pathname.startsWith("/staff/") || pathname.startsWith("/demo-admin/") ||
       pathname.startsWith("/hooks/")
     ) return new Response("Unavailable in the demo", { status: 404 });
-    if (!env.DATABASE_URL || !env.DJANGO_SECRET_KEY) {
+    if (!env.DATABASE_URL || !env.DJANGO_SECRET_KEY || !env.CREDENTIALS_ENCRYPTION_KEY) {
       return new Response("Demo setup is in progress", { status: 503 });
     }
     return env.HISN_DEMO.getByName("demo").fetch(request);
