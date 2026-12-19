@@ -9784,11 +9784,11 @@ msgid "The scan did not start because the scope gate cannot enforce excluded HTT
 msgstr "لم يبدأ الفحص لأن بوابة النطاق لا تستطيع تطبيق استثناءات مسارات HTTPS."
 
 msgid ""
-"A real test, only on domains proven by DNS and inside the rules you sign. "
-"Every request passes the scope gate first."
+"Live tests require DNS verification and signed rules. The scope gate "
+"restricts outbound TLS connections."
 msgstr ""
-"اختبار حقيقي، فقط على نطاقات مثبتة عبر DNS وضمن القواعد التي توقّعها. كل طلب"
-" يمر على بوابة النطاق أولًا."
+"تتطلب الاختبارات الحية التحقق عبر DNS وتوقيع قواعد الاختبار. تقيّد بوابة "
+"النطاق اتصالات TLS الصادرة."
 
 msgid "Pentest on domains proven by DNS"
 msgstr "اختبار الاختراق على نطاقات مثبتة عبر DNS"

@@ -309,8 +309,7 @@ DEEPSEEK_PRICING = {
     },
 }
 DEEPSEEK_MAX_INPUT_TOKENS = 1200
-# The scan and pentest reports ask for up to 1500 tokens (five risks with fix steps, often in Arabic);
-# a lower cap cuts the JSON short and every report falls back to the built-in text.
+# Scan and pentest reports can use up to 1500 tokens. A lower cap may truncate the JSON and trigger fallback.
 DEEPSEEK_MAX_OUTPUT_TOKENS = int(os.getenv("DEEPSEEK_MAX_OUTPUT_TOKENS", "1500"))
 DEEPSEEK_SAFETY_MARGIN = "1.5"
 DEEPSEEK_USER_DAILY_LIMIT = int(os.getenv("DEEPSEEK_USER_DAILY_LIMIT", "10"))

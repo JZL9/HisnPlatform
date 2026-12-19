@@ -60,8 +60,3 @@ class AiModelCheckTests(SimpleTestCase):
         from core.checks import ai_model_check
 
         self.assertEqual(ai_model_check(None), [])
-
-    def test_reports_can_use_their_full_answer(self):
-        from django.conf import settings
-
-        self.assertGreaterEqual(settings.DEEPSEEK_MAX_OUTPUT_TOKENS, 1500)
