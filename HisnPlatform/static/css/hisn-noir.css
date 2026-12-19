@@ -194,19 +194,9 @@ body { background: transparent; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .motion-toggle { display: none; }
   .hisn-sky .star, .hisn-sky .cloud { animation: none; }
   .hisn-sky .shoot { display: none; }
 }
-[data-motion-paused] .hisn-sky .cloud,
-[data-motion-paused] .hisn-sky .star,
-[data-motion-paused] .hisn-sky .shoot,
-[data-motion-paused] .does-panel.is-in > *,
-[data-motion-paused] .does-panel.is-in li,
-[data-motion-paused] .watch-line .dot.is-alert,
-[data-motion-paused] .letter.is-sealed,
-[data-motion-paused] .sent-seal { animation: none; }
-[data-motion-paused] .hisn-sky .shoot { display: none; }
 @media print { .hisn-sky { display: none; } }
 
 /* ---------- Optional polish (DESIGN_BRIEF.md) ---------- */
