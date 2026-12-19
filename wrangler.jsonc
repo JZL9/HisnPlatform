@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "hisn-platform",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-19",
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "hisnplatform.site", "custom_domain": true },
+    { "pattern": "www.hisnplatform.site", "custom_domain": true }
+  ],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "containers": [
+    {
+      "class_name": "HisnContainer",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "base": {
+          "dockerfile": "./HisnPlatform/Dockerfile",
+          "build_context": "."
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "HISN", "class_name": "HisnContainer" }]
+  },
+  "exports": { "HisnContainer": { "type": "durable-object", "storage": "sqlite" } },
+  "vars": {
+    "HISN_ENV": "production",
+    "DJANGO_DEBUG": "false",
+    "DJANGO_ALLOWED_HOSTS": "hisnplatform.site,www.hisnplatform.site,hisn-platform.sulimanaltwaijri.workers.dev",
+    "DJANGO_CSRF_TRUSTED_ORIGINS": "https://hisnplatform.site,https://www.hisnplatform.site,https://hisn-platform.sulimanaltwaijri.workers.dev",
+    "DJANGO_USE_X_FORWARDED_HOST": "true",
+    "HISN_TRUSTED_PROXY_IPS": "0.0.0.0/0,::/0",
+    "HISN_TRUSTED_PROXY_HEADER": "X-Real-IP",
+    "HISN_SITE_URL": "https://hisnplatform.site",
+    "DJANGO_ADMIN_URL": "ops-admin/",
+    "WEB_CONCURRENCY": "2",
+    "POSTGRES_CONN_MAX_AGE": "0",
+    "EMAIL_BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+    "EMAIL_HOST": "smtp.mx.cloudflare.net",
+    "EMAIL_PORT": "465",
+    "EMAIL_HOST_USER": "api_token",
+    "EMAIL_USE_SSL": "true",
+    "EMAIL_USE_TLS": "false",
+    "DEFAULT_FROM_EMAIL": "HISN <no-reply@hisnplatform.site>"
+  }
+}

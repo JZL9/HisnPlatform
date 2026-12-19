@@ -19,6 +19,7 @@ media/*
 .coverage
 htmlcov/
 .pytest_cache/
+.wrangler/
 playwright-report/
 test-results/
 
