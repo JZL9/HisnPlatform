@@ -22,12 +22,22 @@
     {% if workspace.is_demo %}<span class="badge text-bg-warning mt-1">{% translate "Demo, sample data" %}</span>{% endif %}
   </div>
 {% endif %}
-{% flag "mailguard" as mailguard_on %}{% flag "marketplace" as marketplace_on %}{% flag "extension" as extension_on %}{% has_feature "mail_flag" as mail_ok %}
+{% flag "mailguard" as mailguard_on %}{% flag "marketplace" as marketplace_on %}{% flag "extension" as extension_on %}{% has_feature "mail_flag" as mail_ok %}{% flag "pentest" as pentest_on %}{% has_feature "pentest_addon" as pentest_ok %}
 {# Primary items: at most 6 (UX shell rule). Settings-type pages live in the group below. #}
 <ul class="nav flex-column gap-1 app-nav" data-nav="primary">
   <li class="nav-item"><a class="nav-link{% if app == 'core' and url_name == 'overview' %} active" aria-current="page{% endif %}" href="{% url 'core:overview' %}">{% include "partials/_icon.html" with name="home" %}<span>{% translate "Overview" %}</span></a></li>
   <li class="nav-item"><a class="nav-link{% if app == 'domains' %} active" aria-current="page{% endif %}" href="{% url 'domains:index' %}">{% include "partials/_icon.html" with name="globe" %}<span>{% translate "Domains" %}</span></a></li>
   <li class="nav-item"><a class="nav-link{% if app == 'findings' %} active" aria-current="page{% endif %}" href="{% url 'findings:index' %}">{% include "partials/_icon.html" with name="alert" %}<span>{% translate "Findings" %}</span></a></li>
+  {% if pentest_on and workspace_role != "viewer" %}
+    {% if pentest_ok %}
+      <li class="nav-item"><a class="nav-link{% if app == 'pentest' %} active" aria-current="page{% endif %}" href="{% url 'pentest:index' %}">{% include "partials/_icon.html" with name="shield" %}<span>{% translate "Pentest" %}</span></a></li>
+    {% else %}
+      <li class="nav-item nav-locked d-flex align-items-center gap-2 px-3 py-2" data-locked-feature="pentest_addon">
+        {% include "partials/_icon.html" with name="lock" %}<span class="flex-grow-1">{% translate "Pentest" %}</span>
+        <a class="small" href="{% url 'billing:index' %}">{% translate "Upgrade" %}</a>
+      </li>
+    {% endif %}
+  {% endif %}
   {% if mailguard_on %}
     {% if mail_ok %}
       <li class="nav-item"><a class="nav-link{% if app == 'reviews' or app == 'mailguard' or app == 'brandwatch' or app == 'breaches' or app == 'awareness' %} active" aria-current="page{% endif %}" href="{% url 'mailguard:index' %}">{% include "partials/_icon.html" with name="mail" %}<span>{% translate "Email protection" %}</span></a></li>

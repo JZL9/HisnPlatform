@@ -1275,3 +1275,6 @@ html.soft-dragging, html.soft-dragging * { user-select: none; cursor: default !i
 /* Pentest engine actions: a fixed-height box that scrolls on its own, with the header kept in view. */
 .actions-box { max-block-size: 24rem; overflow-y: auto; border: 1px solid var(--bs-border-color); border-radius: var(--bs-border-radius); }
 .actions-box thead th { background: var(--bs-body-bg); }
+
+/* Form fields never grow past their container (a plain Textarea is 40 columns wide). */
+textarea, select, input:not([type="checkbox"]):not([type="radio"]) { max-inline-size: 100%; }

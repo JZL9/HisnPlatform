@@ -54,3 +54,15 @@ def hisn_deploy_checks(app_configs, **kwargs):
             id="hisn.W005",
         ))
     return issues
+
+
+@register()
+def ai_model_check(app_configs, **kwargs):
+    """An AI model without a price list switches the AI off without a word; say so at start-up instead."""
+    if getattr(settings, "DEEPSEEK_ENABLED", False) and settings.DEEPSEEK_MODEL not in settings.DEEPSEEK_PRICING:
+        return [Warning(
+            f"DEEPSEEK_MODEL={settings.DEEPSEEK_MODEL!r} has no price in DEEPSEEK_PRICING, so AI explanations stay off.",
+            hint="Use one of: " + ", ".join(sorted(settings.DEEPSEEK_PRICING)),
+            id="hisn.W006",
+        )]
+    return []

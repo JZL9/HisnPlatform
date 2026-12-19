@@ -99,7 +99,7 @@ PLANS = (
             _("Quarantine and block phishing"),
             _("Phishing simulation and training"),
             _("Breach alerts"),
-            _("Browser extension for 50 people"),
+            _("Pentest on domains you own"),
         ),
     ),
 )

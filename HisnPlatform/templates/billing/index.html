@@ -42,6 +42,7 @@
       <div class="col-md-4">{% include "partials/_plan_card.html" with in_billing=True %}</div>
     {% endfor %}
   </div>
+  <p class="mb-4"><a href="{% url 'core:pricing' %}">{% translate "Compare all features" %}</a></p>
   {% if is_owner %}
     {% for plan in plans %}{% if plan.code != current_plan.code %}{% include "billing/_plan_dialog.html" %}{% endif %}{% endfor %}
   {% endif %}
