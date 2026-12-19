@@ -1,5 +1,5 @@
 {% extends "app_base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {% block title %}{% translate "Browser extension" %}{% endblock %}
 {% block app_content %}
   <h1 class="h3">{% translate "Browser extension" %}</h1>
@@ -11,7 +11,24 @@
       <section class="col-md-6" aria-labelledby="stepsTitle"><div class="card h-100"><div class="card-body">
         <h2 class="h5" id="stepsTitle">{% translate "Install it" %}</h2>
         <p class="alert alert-success py-2" role="status" data-extension-status hidden></p>
-        {% if store_url %}
+        {% if demo_install %}
+          <div class="install-panel" data-install-panel data-state="idle">
+            <p data-show="idle ready missing">{% translate "One click adds Site Guard to this browser and links it to your workspace. There is nothing to type." %}</p>
+            <button type="button" class="btn btn-primary btn-lg" data-extension-install data-show="idle ready missing">{% translate "Add to browser" %}</button>
+            <div data-show="installing" role="status">
+              <p class="mb-2"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>{% translate "Adding Site Guard and linking it to your workspace…" %}</p>
+              <div class="progress install-progress"><div class="progress-bar"></div></div>
+            </div>
+            <div data-show="active" class="install-done alert alert-success mb-0" role="status">
+              <p class="h5 mb-1">{% translate "Site Guard is added and switched on" %}</p>
+              <p class="mb-0">{% translate "Its icon is in the browser toolbar. Click it and choose Test warnings to see what your team sees." %}</p>
+            </div>
+            <p data-show="missing" class="alert alert-warning mt-3 mb-0" role="alert">
+              {% translate "Site Guard is not ready to add in this browser. Open the demo with Launch HISN Demo, or install it by hand." %}
+              <a href="{% url 'extension:download' %}">{% translate "Download the extension" %}</a>
+            </p>
+          </div>
+        {% elif store_url %}
           <p>{% translate "Click the button, choose Add, then come back to this page. HISN switches it on by itself; there is nothing to type." %}</p>
           <a class="btn btn-primary btn-lg" href="{{ store_url }}" target="_blank" rel="noopener" data-store-link>{% blocktranslate with browser=store_name %}Add to {{ browser }}{% endblocktranslate %}</a>
           <details class="mt-3 small"><summary>{% translate "Install it by hand instead" %}</summary>
@@ -63,6 +80,43 @@
         <p class="text-body-secondary">{% translate "No browsers are using the extension yet." %}</p>
       {% endfor %}
     </section>
+    {% if is_owner %}
+      <section class="mt-4" id="customize" aria-labelledby="customizeTitle">
+        <h2 class="h5" id="customizeTitle">{% translate "Customize the warning" %} <span class="badge text-bg-dark align-middle">{% translate "Business" %}</span></h2>
+        {% if can_customize %}
+          <form method="post" action="{% url 'extension:customize' %}#customize" class="card" novalidate><div class="card-body">
+            {% csrf_token %}
+            {% if warning_form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ warning_form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+              {% for field in warning_form %}
+                {% if field.widget_type == "checkbox" %}
+                  <div class="col-12"><div class="form-check form-switch">
+                    {{ field }}
+                    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {{ field.errors }}
+                  </div></div>
+                {% else %}
+                  <div class="{% if field.name == "accent_color" %}col-sm-4{% elif field.name == "report_contact" %}col-sm-8{% else %}col-12{% endif %}">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {{ field.errors }}
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+              <button class="btn btn-primary" type="submit">{% translate "Save warning settings" %}</button>
+              <span class="small text-body-secondary">{% translate "To preview, open Site Guard in the toolbar and choose Test warnings." %}</span>
+            </div>
+          </div></form>
+        {% else %}
+          <div class="alert alert-secondary mb-0">{% translate "On the Business plan, put your company's mark, a message and a Report to IT button on the warning, block dangerous sites, and list sites your team can always trust." %}
+            <a href="{% url 'billing:index' %}">{% translate "See plans" %}</a></div>
+        {% endif %}
+      </section>
+    {% endif %}
     <section class="mt-4" aria-labelledby="levelsTitle">
       <h2 class="h5" id="levelsTitle">{% translate "What the colours mean" %}</h2>
       <ul class="list-unstyled small">
@@ -74,3 +128,4 @@
     </section>
   {% endif %}
 {% endblock %}
+{% block extra_body %}{{ block.super }}{% if demo_install %}<script src="{% static 'js/extension-install.js' %}" defer></script>{% endif %}{% endblock %}

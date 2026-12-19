@@ -181,6 +181,10 @@ class PlanChangeError(Exception):
     pass
 
 
+class PlanChangeAfterReactivationError(PlanChangeError):
+    pass
+
+
 def change_plan(subscription, plan_code, actor):
     """Upgrade or downgrade. Paid plans switch at the next renewal; Free means cancel at period end.
 
@@ -203,13 +207,24 @@ def change_plan(subscription, plan_code, actor):
         return "applied"
     if not moyasar.is_configured(plan_code):
         raise PlanChangeError("not_configured")
-    if subscription.cancel_at_period_end:
-        moyasar.reactivate_subscription(subscription.provider_id)
-        subscription.cancel_at_period_end = False
-    data = moyasar.change_subscription_plan(subscription.provider_id, plan_code)
+    reactivated = subscription.cancel_at_period_end
+    if reactivated:
+        data = moyasar.reactivate_subscription(subscription.provider_id)
+        sync_plans(subscription, data)
+        subscription = apply_status(subscription, data.get("status", subscription.status), _period_end(data), False, actor=actor)
+        if subscription.cancel_at_period_end:  # apply_status saves nothing for a status it does not know.
+            subscription.cancel_at_period_end = False
+            subscription.save(update_fields=["cancel_at_period_end"])
+        audit(organization, actor, "billing.subscription_reactivated", subscription.provider_id)
+    try:
+        data = moyasar.change_subscription_plan(subscription.provider_id, plan_code)
+    except moyasar.MoyasarError as error:
+        if reactivated:
+            raise PlanChangeAfterReactivationError from error
+        raise
     sync_plans(subscription, data)
     subscription.next_plan_code = "" if plan_code == subscription.plan_code else plan_code
-    subscription.save(update_fields=["next_plan_code", "cancel_at_period_end"])
+    subscription.save(update_fields=["next_plan_code"])
     audit(organization, actor, "billing.plan_change_requested", subscription.provider_id, before=before, after=plan_code)
     return "cleared" if plan_code == subscription.plan_code else "queued"
 

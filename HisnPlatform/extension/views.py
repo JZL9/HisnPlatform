@@ -4,8 +4,10 @@ from pathlib import Path
 
 from django.conf import settings
 from django.contrib import messages
-from django.http import HttpResponse
+from django.contrib.auth.decorators import login_not_required
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST, require_safe
 
@@ -14,10 +16,12 @@ from integrations.crypto import CredentialsUnavailable
 from organizations.tenancy import owner_required, workspace_required
 
 from . import services
-from .models import ExtensionDevice
+from .forms import WarningSettingsForm
+from .models import ExtensionDevice, WarningSettings
 
 CLIENT = Path(__file__).resolve().parent / "client"
 TEXT_FILES = {".js", ".json", ".html", ".css"}
+DEFAULT_ACCENT = "#0b6b50"
 
 
 def _local_extension_path(request):
@@ -33,6 +37,10 @@ def _local_extension_path(request):
 @workspace_required()
 @require_safe
 def index(request):
+    return _render_index(request)
+
+
+def _render_index(request, warning_form=None, status=200):
     organization = request.organization
     seats = services.seats_for(organization)
     key = None
@@ -43,13 +51,42 @@ def index(request):
             key = None
     edge = "Edg/" in request.headers.get("User-Agent", "")
     store = settings.EXTENSION_EDGE_STORE_URL if edge else settings.EXTENSION_CHROME_STORE_URL
+    is_owner = request.membership.is_owner
+    can_customize = services.can_customize(organization)
+    if warning_form is None and is_owner and can_customize:
+        warning_form = _warning_form(organization)
     return render(request, "extension/index.html", {
         "store_url": store, "store_name": "Edge" if edge else "Chrome",
         "local_extension_path": _local_extension_path(request),
         "browser_extensions_page": "edge://extensions" if edge else "chrome://extensions",
         "seats": seats, "key": key, "devices": services.active_devices(organization),
-        "until": services.entitled_until(organization), "is_owner": request.membership.is_owner,
-    })
+        "until": services.entitled_until(organization), "is_owner": is_owner,
+        # The demo launcher preloads Site Guard, so the demo's Add button finishes the install in one click.
+        "demo_install": organization.is_demo and not store,
+        "can_customize": can_customize, "warning_form": warning_form,
+    }, status=status)
+
+
+def _warning_form(organization, data=None):
+    instance = WarningSettings.objects.filter(organization=organization).first()
+    initial = None if instance and instance.accent_color else {"accent_color": DEFAULT_ACCENT}
+    return WarningSettingsForm(data, instance=instance, initial=initial)
+
+
+@flag_required("extension")
+@owner_required
+@require_POST
+def customize(request):
+    organization = request.organization
+    if not services.can_customize(organization):
+        messages.error(request, _("Custom warnings are part of the Business plan."))
+        return redirect("extension:index")
+    form = _warning_form(organization, request.POST)
+    if not form.is_valid():
+        return _render_index(request, form, status=400)
+    services.save_warning_settings(form, organization, request.user)
+    messages.success(request, _("Warning settings saved. Browsers use them from their next site check."))
+    return redirect(f"{reverse('extension:index')}#customize")
 
 
 @flag_required("extension")
@@ -94,3 +131,17 @@ def download(request):
     response = HttpResponse(package(f"{request.scheme}://{request.get_host()}"), content_type="application/zip")
     response["Content-Disposition"] = 'attachment; filename="hisn-site-guard.zip"'
     return response
+
+
+@login_not_required
+@require_safe
+def test_site(request):
+    if (
+        not settings.DEBUG or settings.HISN_ENV != "local"
+        or request.META.get("REMOTE_ADDR") not in {"127.0.0.1", "::1"}
+    ):
+        raise Http404
+    demo_domain = request.get_host().partition(":")[0] == "localhost" and request.GET.get("case") == "demo-domain"
+    return render(request, "extension/test_site.html", {
+        "test_host": request.get_host(), "demo_domain": demo_domain,
+    })

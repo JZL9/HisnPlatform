@@ -1278,3 +1278,22 @@ html.soft-dragging, html.soft-dragging * { user-select: none; cursor: default !i
 
 /* Form fields never grow past their container (a plain Textarea is 40 columns wide). */
 textarea, select, input:not([type="checkbox"]):not([type="radio"]) { max-inline-size: 100%; }
+
+/* Demo one-click install for the browser extension: Site Guard's page script sets data-state. */
+.install-panel [data-show] { display: none; }
+.install-panel[data-state="idle"] [data-show~="idle"],
+.install-panel[data-state="ready"] [data-show~="ready"],
+.install-panel[data-state="missing"] [data-show~="missing"],
+.install-panel[data-state="installing"] [data-show~="installing"],
+.install-panel[data-state="active"] [data-show~="active"] { display: block; }
+.install-panel [data-extension-install][data-show] { display: none; }
+.install-panel:is([data-state="idle"], [data-state="ready"], [data-state="missing"]) [data-extension-install] { display: inline-block; }
+.install-progress { block-size: 0.5rem; }
+.install-progress .progress-bar { inline-size: 100%; background: var(--hisn-oasis); transform-origin: left; }
+[dir="rtl"] .install-progress .progress-bar { transform-origin: right; }
+@media (prefers-reduced-motion: no-preference) {
+  .install-panel[data-state="installing"] .install-progress .progress-bar { animation: hisn-install 1.6s ease-out both; }
+  .install-panel[data-state="active"] .install-done { animation: hisn-install-done 360ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+}
+@keyframes hisn-install { from { transform: scaleX(0.04); } to { transform: scaleX(1); } }
+@keyframes hisn-install-done { from { opacity: 0; transform: translateY(6px); } }

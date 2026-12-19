@@ -5,11 +5,11 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
-from billing.entitlements import plan_for
+from billing.entitlements import has_feature, plan_for
 from integrations.crypto import encrypt
 from organizations.tenancy import audit
 
-from .models import ExtensionDevice, ExtensionKey, hash_secret, new_key
+from .models import ExtensionDevice, ExtensionKey, WarningSettings, hash_secret, new_key
 
 GRACE = timedelta(days=3)
 FALLBACK_PERIOD = timedelta(days=7)
@@ -73,7 +73,12 @@ def activate(key, device_id, label):
         devices = active_devices(organization)
         same = devices.filter(device_id=device_id).first()
         if same is None and devices.count() >= seats_for(organization):
-            raise ActivationError("no_seats")
+            # Every fresh demo browser is a new device; free the seat used longest ago instead of refusing.
+            oldest = devices.order_by("last_seen_at", "pk").first() if organization.is_demo else None
+            if oldest is None:
+                raise ActivationError("no_seats")
+            oldest.revoked_at = timezone.now()
+            oldest.save(update_fields=["revoked_at"])
         if same:
             same.revoked_at = timezone.now()
             same.save(update_fields=["revoked_at"])
@@ -117,6 +122,56 @@ def count_check(device):
     updated = ExtensionDevice.objects.filter(pk=device.pk, checks_today__lt=DAILY_CHECKS).update(
         checks_today=F("checks_today") + 1)
     return bool(updated)
+
+
+def can_customize(organization):
+    return has_feature(organization, "extension_custom")
+
+
+def warning_settings(organization):
+    """The workspace's saved warning settings, or None when there are none or the plan does not include them."""
+    if not can_customize(organization):
+        return None
+    return WarningSettings.objects.filter(organization=organization).first()
+
+
+def trusted_hosts(organization):
+    settings = warning_settings(organization)
+    return settings.trusted_hosts() if settings else []
+
+
+def report_target(contact):
+    """How the warning's Report button reaches IT: an email address or an https:// page."""
+    if not contact:
+        return None
+    return {"kind": "url" if contact.lower().startswith("https://") else "email", "address": contact}
+
+
+def policy_for(organization):
+    """What the extension needs to draw the warning. Changes in "version" tell browsers to recheck sites."""
+    domain = organization.domains.filter(status="verified").order_by("pk").values_list("name", flat=True).first()
+    policy = {"version": "standard", "sample_domain": domain or ""}
+    if not can_customize(organization):
+        return policy
+    settings = WarningSettings.objects.filter(organization=organization).first()
+    policy.update(version="custom", company=organization.name)
+    if settings:
+        policy.update(
+            version=f"custom-{settings.updated_at.timestamp():.6f}", accent=settings.accent_color,
+            message=settings.message, report=report_target(settings.report_contact),
+            block_dangerous=settings.block_dangerous,
+        )
+    return policy
+
+
+def save_warning_settings(form, organization, actor):
+    settings = form.save(commit=False)
+    settings.organization = organization
+    settings.updated_by = actor
+    settings.save()
+    audit(organization, actor, "extension.warning_updated", settings.pk,
+          block_dangerous=settings.block_dangerous, trusted_sites=len(settings.trusted_hosts()))
+    return settings
 
 
 def revoke(device, actor):

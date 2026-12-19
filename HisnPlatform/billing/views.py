@@ -172,6 +172,8 @@ def change_plan(request):
     plan = PLANS_BY_CODE[plan_code]
     try:
         result = services.change_plan(subscription, plan_code, request.user)
+    except services.PlanChangeAfterReactivationError:
+        messages.error(request, _("Your subscription is set to renew. Check your billing status before retrying the plan change."))
     except services.PlanChangeError:
         messages.error(request, _("Plan changes are not available on this server yet. Nothing changed."))
     except moyasar.MoyasarError:

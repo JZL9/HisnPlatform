@@ -187,6 +187,17 @@ python manage.py runserver
 
 Open **http://localhost:8000**, choose **Demo**, and enter as the owner, analyst or viewer.
 
+On Windows, you can present the real Site Guard extension without installing it in your everyday browser:
+start HISN on `127.0.0.1:8000`, then double-click **Launch HISN Demo.cmd** in the project root. This opens
+Brave with a fresh demo profile and Site Guard preloaded but switched off. Enter the demo, open **Browser
+extension** in the workspace sidebar and click **Add to browser**: Site Guard links itself to the workspace in
+one click. Then open Site Guard from the toolbar and choose **Test warnings** to show each warning, with the
+workspace's company mark, message, Report to IT button and blocking (set under **Customize the warning**).
+Browsers do not let a website install an extension by itself, so outside the demo the button only works once
+Site Guard is on the Chrome Web Store or Edge Add-ons. Each launch starts fresh; run
+`scripts\launch_extension_demo.py --keep-profile` to reuse the last profile. Close the demo browser and run the
+launcher again after changing the extension's source files. The demo profile and built extension are stored in `dist/`.
+
 **Turn on every module.** Newer modules sit behind feature flags that are off by default. Add this line to `.env`:
 
 ```ini

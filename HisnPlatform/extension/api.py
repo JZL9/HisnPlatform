@@ -84,7 +84,7 @@ def activate(request):
     except services.ActivationError as error:
         return _error(error.code, 403 if error.code != "invalid_key" else 401, language)
     return JsonResponse({"active": True, "token": token, "expires_at": device.expires_at.isoformat(),
-                         "workspace": device.organization.name})
+                         "workspace": device.organization.name, "policy": services.policy_for(device.organization)})
 
 
 @_api
@@ -95,7 +95,7 @@ def status(request):
     except services.ActivationError as error:
         return _error(error.code, 403, _language(data))
     return JsonResponse({"active": True, "expires_at": device.expires_at.isoformat(),
-                         "workspace": device.organization.name})
+                         "workspace": device.organization.name, "policy": services.policy_for(device.organization)})
 
 
 @_api
@@ -112,11 +112,12 @@ def check(request):
     domains = list(organization.domains.filter(status="verified").values_list("name", flat=True))
     watched = set(organization.lookalikes.filter(status="active").values_list("name", flat=True))
     with translation.override(language):
-        verdict = rate(str(data.get("url", ""))[:2048], domains, watched)
+        verdict = rate(str(data.get("url", ""))[:2048], domains, watched, services.trusted_hosts(organization))
         if verdict is None:
             return JsonResponse({"error": "not_a_website"}, status=400)
         return JsonResponse({
             "host": verdict.host, "level": verdict.level, "label": str(LEVEL_LABELS[verdict.level]),
             "reasons": [{"code": r["code"], "text": r["text"]} for r in verdict.reasons],
             "expires_at": device.expires_at.isoformat(), "cache_seconds": 3600,
+            "policy": services.policy_for(organization),
         })

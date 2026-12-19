@@ -15,6 +15,7 @@ from core.testing import add_member, make_domain, make_workspace, use_workspace
 from notifications.models import Notification
 from organizations.models import Role
 
+from .forms import MAX_ROWS
 from .models import Campaign, Target
 
 
@@ -287,6 +288,24 @@ class SimplerCampaignTests(AwarenessTests):
     def test_team_plus_pasted_people_are_merged(self):
         self.create_campaign(include_team="on")
         self.assertEqual(Campaign.objects.get().targets.count(), 4)
+
+    def test_team_only_enforces_recipient_cap(self):
+        targets = [Target(email=f"staff-{index}@acme.example") for index in range(MAX_ROWS + 1)]
+        with patch("awareness.forms.team_targets", return_value=targets):
+            response = self.create_campaign(pasted_targets="", include_team="on")
+        self.assertContains(response, "A campaign can have at most 500 people.")
+        self.assertFalse(Campaign.objects.exists())
+
+    @override_settings(JOBS_RUN_INLINE=False)
+    def test_send_now_overrides_future_schedule(self):
+        before = timezone.now()
+        tomorrow = timezone.localtime(before + timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
+        response = self.create_campaign(send_now="1", scheduled_at=tomorrow)
+        campaign = Campaign.objects.get()
+        self.assertRedirects(response, reverse("awareness:results", args=[campaign.pk]))
+        job = Job.objects.get(dedupe_key=f"awareness-send:{campaign.pk}")
+        self.assertLessEqual(before, job.run_after)
+        self.assertLessEqual(job.run_after, timezone.now())
 
     def test_nobody_chosen_is_refused(self):
         response = self.create_campaign(pasted_targets="")

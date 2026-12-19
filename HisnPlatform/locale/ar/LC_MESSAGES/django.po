@@ -9808,3 +9808,122 @@ msgstr ""
 
 msgid "Unlimited"
 msgstr "غير محدود"
+
+msgid "HISN will ask Moyasar about this transfer again."
+msgstr "سيسأل حصن ميسر عن هذا التحويل مرة أخرى."
+
+msgid "This transfer is not waiting for a check."
+msgstr "هذا التحويل لا ينتظر فحصًا."
+
+#, python-format
+msgid ""
+"Moyasar has not confirmed this transfer (%(reason)s). Do not pay it by hand."
+msgstr "لم يؤكد ميسر هذا التحويل (%(reason)s). لا تدفعه يدويًا."
+
+msgid "Accent colour"
+msgstr "لون العلامة"
+
+msgid "Add at most 100 trusted sites."
+msgstr "أضف 100 موقع موثوق على الأكثر."
+
+msgid "Adding Site Guard and linking it to your workspace…"
+msgstr "جارٍ إضافة حارس المواقع وربطه بمساحة عملك…"
+
+msgid ""
+"An email address or an https:// page. The warning gets a Report to IT button."
+msgstr ""
+"عنوان بريد إلكتروني أو صفحة تبدأ بـ https://. يظهر في التحذير زر «أبلغ فريق "
+"التقنية»."
+
+msgid "Block dangerous sites"
+msgstr "حظر المواقع الخطيرة"
+
+msgid "Branded browser warnings and site blocking"
+msgstr "تحذيرات متصفح بهوية شركتك وحظر المواقع"
+
+#, python-format
+msgid "Check these addresses: %(sites)s"
+msgstr "راجع هذه العناوين: %(sites)s"
+
+msgid "Choose a colour such as #0f766e."
+msgstr "اختر لونًا مثل ‎#0f766e."
+
+msgid "Custom warnings are part of the Business plan."
+msgstr "التحذيرات المخصّصة جزء من باقة الأعمال."
+
+msgid "Customize the warning"
+msgstr "تخصيص التحذير"
+
+msgid ""
+"Dangerous sites are covered by a full-page block with no way to continue. "
+"Suspicious sites still show a warning people can dismiss."
+msgstr ""
+"تُغطّى المواقع الخطيرة بحظر على كامل الصفحة دون إمكانية المتابعة. أما المواقع "
+"المشبوهة فيظهر لها تحذير يمكن إغلاقه."
+
+msgid "Enter an email address or an address that starts with https://."
+msgstr "أدخل عنوان بريد إلكتروني أو عنوانًا يبدأ بـ https://."
+
+msgid ""
+"Its icon is in the browser toolbar. Click it and choose Test warnings to see "
+"what your team sees."
+msgstr ""
+"أيقونته في شريط أدوات المتصفح. اضغطها واختر «اختبار التحذيرات» لترى ما يراه "
+"فريقك."
+
+msgid "Message on the warning"
+msgstr "رسالة في التحذير"
+
+msgid ""
+"On the Business plan, put your company's mark, a message and a Report to IT "
+"button on the warning, block dangerous sites, and list sites your team can "
+"always trust."
+msgstr ""
+"في باقة الأعمال، ضع علامة شركتك ورسالة وزر «أبلغ فريق التقنية» في التحذير، "
+"واحظر المواقع الخطيرة، وحدّد المواقع التي يثق بها فريقك دائمًا."
+
+msgid ""
+"One address per line. These sites and their subdomains never get a warning."
+msgstr "عنوان واحد في كل سطر. لا يظهر تحذير لهذه المواقع ونطاقاتها الفرعية أبدًا."
+
+msgid ""
+"One click adds Site Guard to this browser and links it to your workspace. "
+"There is nothing to type."
+msgstr ""
+"نقرة واحدة تضيف حارس المواقع إلى هذا المتصفح وتربطه بمساحة عملك، دون أن تكتب "
+"أي شيء."
+
+msgid "Report to IT"
+msgstr "أبلغ فريق التقنية"
+
+msgid "Save warning settings"
+msgstr "حفظ إعدادات التحذير"
+
+msgid "Shown on every warning, for example who to call. Up to 280 characters."
+msgstr "تظهر في كل تحذير، مثلًا بمن يتصلون. حتى 280 حرفًا."
+
+msgid "Site Guard is added and switched on"
+msgstr "تمت إضافة حارس المواقع وتشغيله"
+
+msgid ""
+"Site Guard is not ready to add in this browser. Open the demo with Launch "
+"HISN Demo, or install it by hand."
+msgstr ""
+"حارس المواقع غير جاهز للإضافة في هذا المتصفح. افتح العرض التجريبي عبر Launch "
+"HISN Demo، أو ثبّته يدويًا."
+
+msgid "To preview, open Site Guard in the toolbar and choose Test warnings."
+msgstr "للمعاينة، افتح حارس المواقع من شريط الأدوات واختر «اختبار التحذيرات»."
+
+msgid "Trusted sites"
+msgstr "المواقع الموثوقة"
+
+msgid ""
+"Used for your company's mark on the warning. Danger colours stay the same."
+msgstr "يُستخدم لعلامة شركتك في التحذير. تبقى ألوان الخطر كما هي."
+
+msgid "Warning settings saved. Browsers use them from their next site check."
+msgstr "حُفظت إعدادات التحذير. تستخدمها المتصفحات من فحص الموقع التالي."
+
+msgid "Your company marked this site as trusted."
+msgstr "وضعت شركتك هذا الموقع ضمن المواقع الموثوقة."

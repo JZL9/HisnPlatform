@@ -56,14 +56,20 @@ def save_account(user, holder_name, bank_name, iban, mobile="", city=""):
     return account
 
 
-def owed_by_consultant():
+def _manual_payouts():
+    return Payout.objects.filter(status=Payout.Status.OWED, transfer_id__isnull=True)
+
+
+def owed_by_consultant(payouts=None):
     """One row per consultant with owed payouts: what a single bank transfer should cover."""
-    rows = (Payout.objects.filter(status=Payout.Status.OWED)
+    if payouts is None:
+        payouts = _manual_payouts()
+    rows = (payouts
             .values("ticket__consultant__user_id", "ticket__consultant__display_name")
             .annotate(total=Sum("net_halalas"), tickets=Count("pk")).order_by("ticket__consultant__display_name"))
     accounts = {a.user_id: a for a in PayoutAccount.objects.filter(
         user_id__in=[row["ticket__consultant__user_id"] for row in rows])}
-    errors = dict(Payout.objects.filter(status=Payout.Status.OWED).exclude(transfer_error="")
+    errors = dict(payouts.exclude(transfer_error="")
                   .values_list("ticket__consultant__user_id", "transfer_error"))
     return [{"user_id": row["ticket__consultant__user_id"], "name": row["ticket__consultant__display_name"],
              "total": row["total"], "tickets": row["tickets"], "account": accounts.get(row["ticket__consultant__user_id"]),
@@ -71,6 +77,7 @@ def owed_by_consultant():
             for row in rows]
 
 
+@transaction.atomic
 def export_csv(actor):
     """Transfer list for the bank. Only platform admins; every export is audited."""
     if not permissions.is_platform_admin(actor):
@@ -78,15 +85,19 @@ def export_csv(actor):
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(["account_holder", "bank", "iban", "amount_sar", "tickets"])
-    exported = 0
-    for row in owed_by_consultant():
+    locked_ids = list(_manual_payouts().select_for_update().order_by("pk").values_list("pk", flat=True))
+    payouts = _manual_payouts().filter(pk__in=locked_ids)
+    exported = []
+    for row in owed_by_consultant(payouts):
         account = row["account"]
         if account is None:
             continue
         writer.writerow([_safe(account.holder_name), _safe(account.bank_name), account.iban(),
                          f"{row['total'] / 100:.2f}", row["tickets"]])
-        exported += 1
-    audit_staff(actor, "marketplace.payouts.exported", None, after={"consultants": exported})
+        exported.append(row["user_id"])
+    payouts.filter(ticket__consultant__user_id__in=exported, manual_exported_at__isnull=True).update(
+        manual_exported_at=timezone.now())
+    audit_staff(actor, "marketplace.payouts.exported", None, after={"consultants": len(exported)})
     return out.getvalue()
 
 
@@ -102,9 +113,8 @@ def mark_paid(actor, consultant_user_id, bank_reference):
     if not reference or len(reference) > 60:
         raise ValidationError(_("Enter the bank transfer reference."))
     with transaction.atomic():
-        payouts = list(Payout.objects.select_for_update().filter(
-            status=Payout.Status.OWED, ticket__consultant__user_id=consultant_user_id).select_related(
-            "ticket__consultant__user"))
+        payouts = list(_manual_payouts().select_for_update(of=("self",)).filter(
+            ticket__consultant__user_id=consultant_user_id).select_related("ticket__consultant__user").order_by("pk"))
         if not payouts:
             return 0
         now = timezone.now()

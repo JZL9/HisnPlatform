@@ -191,19 +191,41 @@ input:focus-visible { outline-offset: 0; }
   .verdict { border-inline-start: 5px solid CanvasText; }
 }
 
-.test-link { display: flex; width: fit-content; color: var(--oasis); font-weight: 600; }
-.test-back { color: var(--oasis); font-weight: 600; }
-.warning-tests #test-help { margin: 2px 0 10px; padding: 0; }
-.warning-tests fieldset { display: grid; gap: 4px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.warning-tests fieldset button {
-  padding: 6px 10px; border: 1px solid var(--input-edge); border-radius: 8px;
-  background: var(--input); color: var(--ink); text-align: start; font-weight: 600;
+.test-link { display: flex; width: fit-content; padding: 0; border: 0; background: none; color: var(--oasis); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Test warnings opens as a full tab, so the preview has the room a real page gives the warning. */
+body.warning-tests { width: auto; max-width: 760px; margin: 0 auto; padding: 40px 20px 220px; background: none; }
+:root:has(body.warning-tests) {
+  min-height: 100%;
+  background:
+    radial-gradient(70% 50% at 100% 0%, var(--glow-1), transparent 60%),
+    radial-gradient(60% 50% at 0% 100%, var(--glow-2), transparent 65%),
+    var(--field);
+  background-attachment: fixed;
 }
-.warning-tests fieldset button:hover:enabled { border-color: var(--oasis); }
-.warning-tests fieldset button:disabled { cursor: wait; }
-.warning-tests fieldset small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
-.warning-tests [dir="rtl"] small { text-align: end; }
-.warning-tests #test-status, .test-note { margin-block-start: 6px; color: var(--muted); }
-.warning-tests #test-status:empty, .warning-tests #test-result:empty { display: none; }
-.warning-tests #test-result { margin-block-start: 10px; }
-.test-verdict { display: block; padding: 8px 12px; font-weight: 600; }
+.warning-tests .test-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); }
+.warning-tests h1 { margin: 18px 0 4px; font-size: 26px; }
+.warning-tests #test-help { margin: 0 0 6px; padding: 0; font-size: 15px; }
+.test-note { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+.test-note:empty { display: none; }
+.test-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.test-grid button {
+  position: relative; padding: 14px 14px 14px 34px; border: 1px solid var(--glass-edge); border-radius: 14px;
+  background: var(--glass); box-shadow: var(--glass-shadow); color: var(--ink); text-align: start;
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+[dir="rtl"] .test-grid button { padding: 14px 34px 14px 14px; }
+.test-grid button::before {
+  content: ""; position: absolute; inset-inline-start: 14px; top: 20px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--unknown);
+}
+.test-grid button[data-level="safe"]::before { background: var(--safe); }
+.test-grid button[data-level="caution"]::before { background: var(--caution); }
+.test-grid button[data-level="warning"]::before { background: var(--warning); }
+.test-grid button[data-level="danger"]::before { background: var(--danger); }
+.test-grid button:hover { border-color: var(--oasis); }
+.test-grid button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.test-grid small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; }
+[dir="rtl"] .test-grid small { text-align: end; }
+.warning-tests #test-status { margin-block-start: 14px; color: var(--muted); }
+.warning-tests #test-status:empty { display: none; }

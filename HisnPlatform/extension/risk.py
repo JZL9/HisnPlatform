@@ -32,6 +32,7 @@ REASONS = {
     "no_https": (1, _("The connection is not encrypted (no HTTPS). Do not type passwords or card details.")),
     "shortener": (1, _("This is a link shortener; the real destination is hidden.")),
     "many_subdomains": (1, _("The address is unusually long and nested, a common trick to hide the real site.")),
+    "trusted": (0, _("Your company marked this site as trusted.")),
 }
 
 
@@ -62,7 +63,7 @@ def _imitates_company(host, company_domains):
     return is_lookalike(host, company_domains) and not host.startswith("xn--")
 
 
-def rate(url, company_domains=(), watched=()):
+def rate(url, company_domains=(), watched=(), trusted=()):
     try:
         parts = urlsplit(url.strip())
         host = (parts.hostname or "").lower().rstrip(".")
@@ -71,6 +72,9 @@ def rate(url, company_domains=(), watched=()):
     if parts.scheme not in ("http", "https") or not host:
         return None
     verdict = Verdict(host)
+    if any(host == site or host.endswith("." + site) for site in trusted):
+        verdict.add("trusted")  # The owner's decision wins over every warning sign.
+        return verdict.finish()
     try:
         ipaddress.ip_address(host)
         verdict.add("ip_address")

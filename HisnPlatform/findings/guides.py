@@ -143,12 +143,14 @@ SPF_INCLUDES = {"google": "include:_spf.google.com", "microsoft": "include:spf.p
 
 
 def spf_value(current, mx):
-    """A single strict SPF record that keeps every sender the current record already allows."""
+    """Suggest a replacement only when the observed policy can be kept locally."""
     terms = []
     for record in (current if isinstance(current, list) else [current] if current else []):
         for term in record.split()[1:]:
             lowered = term.lower()
-            if lowered.lstrip("+-~?") == "all" or lowered.startswith("redirect="):
+            if lowered.startswith("redirect="):
+                return None
+            if lowered.lstrip("+-~?") == "all":
                 continue
             if lowered not in (t.lower() for t in terms):
                 terms.append(term)
@@ -211,9 +213,15 @@ def build(finding, provider_key=""):
     control = finding.control
 
     if control == "email.spf":
-        _dns_steps(guide)
         current = observed.get("record") or ""
-        guide.records = [_record("TXT", name, name, spf_value(current, observed.get("mx")), current)]
+        value = spf_value(current, observed.get("mx"))
+        if value is None or len(current) >= 255 or observed.get("count", 1) > 1:
+            guide.steps = [guide.provider.open_zone, _(
+                "Review the full SPF policy with your email provider before editing the record. Confirm which services are allowed to send mail for your domain.",
+            )]
+            return guide
+        _dns_steps(guide)
+        guide.records = [_record("TXT", name, name, value, current)]
         guide.steps.append(_("If a TXT record starting with v=spf1 already exists, edit it instead of adding a second one. A domain may have only one."))
         if not _mail_service(observed.get("mx")):
             guide.note = _("Add an include: for every other service that sends email as your domain, such as a newsletter or invoicing tool. Their help pages give the exact value.")

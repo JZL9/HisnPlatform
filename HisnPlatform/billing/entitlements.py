@@ -17,13 +17,13 @@ _CURRENT = {
 _V2 = {
     "free": {"scan_ai_report": True, "pentest_addon": False, "mail_monitor": False, "mail_flag": False,
              "mail_quarantine": False, "mail_block": False, "awareness": False, "lookalike": False,
-             "report_phish": False, "breach": False, "marketplace_tickets": True},
+             "report_phish": False, "breach": False, "marketplace_tickets": True, "extension_custom": False},
     "essential": {"scan_ai_report": True, "pentest_addon": False, "mail_monitor": True, "mail_flag": True,
                   "mail_quarantine": False, "mail_block": False, "awareness": False, "lookalike": True,
-                  "report_phish": True, "breach": False, "marketplace_tickets": True},
+                  "report_phish": True, "breach": False, "marketplace_tickets": True, "extension_custom": False},
     "business": {"scan_ai_report": True, "pentest_addon": True, "mail_monitor": True, "mail_flag": True,
                  "mail_quarantine": True, "mail_block": True, "awareness": True, "lookalike": True,
-                 "report_phish": True, "breach": True, "marketplace_tickets": True},
+                 "report_phish": True, "breach": True, "marketplace_tickets": True, "extension_custom": True},
 }
 
 FEATURES = {code: {**_CURRENT[code], **_V2[code]} for code in _CURRENT}
@@ -100,6 +100,7 @@ COMPARE_ROWS = (
     (_("Team members"), "limit", "max_members"),
     (_("Message reviews per month"), "limit", "monthly_message_reviews"),
     (_("Browser extension seats"), "limit", "extension_seats"),
+    (_("Branded browser warnings and site blocking"), "feature", "extension_custom"),
     (_("Quick scans per day, without proving ownership"), "quick", "quick_scans"),
     (_("Website scan and AI report"), "feature", "scan_ai_report"),
     (_("Daily checks"), "feature", "daily_checks"),

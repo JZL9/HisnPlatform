@@ -78,7 +78,7 @@ class TicketPayment(models.Model):
 
 
 class Payout(models.Model):
-    """What HISN owes a consultant for one ticket. Paid by manual bank transfer (decision D5)."""
+    """What HISN owes a consultant for one ticket."""
 
     class Status(models.TextChoices):
         OWED = "recorded", _("Owed")
@@ -95,6 +95,7 @@ class Payout(models.Model):
     paid_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                 related_name="+", editable=False)
     bank_reference = models.CharField(_("Bank transfer reference"), max_length=60, blank=True, editable=False)
+    manual_exported_at = models.DateTimeField(null=True, blank=True, editable=False)
     # Automatic transfer through Moyasar Payouts. transfer_id is sent as given_id, so a retry can never pay twice.
     transfer_id = models.UUIDField(null=True, blank=True, editable=False)
     transfer_status = models.CharField(max_length=12, blank=True, editable=False)

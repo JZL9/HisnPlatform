@@ -19,6 +19,7 @@ EXPECTED = {
     "report_phish": (False, True, True),
     "breach": (False, False, True),
     "marketplace_tickets": (True, True, True),
+    "extension_custom": (False, False, True),
 }
 
 

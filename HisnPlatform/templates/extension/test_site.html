@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HISN Site Guard test site</title>
+</head>
+<body>
+  <main>
+    <h1>HISN Site Guard test site</h1>
+    {% if demo_domain %}
+      <p>This local page tests the demo company’s domain, <code>najd-trading.example</code>.</p>
+    {% else %}
+      <p>This local page tests how HISN rates <code>{{ test_host }}</code>.</p>
+    {% endif %}
+    <p>Open the Site Guard popup to see the verdict for this tab.</p>
+  </main>
+</body>
+</html>

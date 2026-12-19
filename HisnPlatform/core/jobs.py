@@ -20,7 +20,7 @@ def handler(kind):
     return register
 
 
-def enqueue(kind, organization=None, payload=None, dedupe_key="", run_after=None, max_attempts=3):
+def enqueue(kind, organization=None, payload=None, dedupe_key="", run_after=None, max_attempts=3, *, run_inline=True):
     if kind not in HANDLERS:
         raise ValueError(f"Unknown job kind: {kind}")
     try:
@@ -35,7 +35,7 @@ def enqueue(kind, organization=None, payload=None, dedupe_key="", run_after=None
             )
     except IntegrityError:
         return Job.objects.filter(dedupe_key=dedupe_key, status__in=[Job.Status.QUEUED, Job.Status.RUNNING]).first()
-    if settings.JOBS_RUN_INLINE:
+    if run_inline and settings.JOBS_RUN_INLINE:
         transaction.on_commit(lambda: run_job(job.pk))
     return job
 

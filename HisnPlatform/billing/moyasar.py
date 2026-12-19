@@ -52,7 +52,10 @@ def _request(method, path, json=None):
         raise MoyasarError("provider_error", retryable=True)
     if response.status_code >= 400:
         raise MoyasarError("rejected")
-    return response.json()
+    try:
+        return response.json()
+    except requests.exceptions.JSONDecodeError as error:
+        raise MoyasarError("invalid_response", retryable=True) from error
 
 
 def create_subscription(order, user, success_url, back_url, callback_url):

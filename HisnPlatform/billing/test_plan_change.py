@@ -66,6 +66,33 @@ class PlanChangeTests(TestCase):
         self.subscription.refresh_from_db()
         self.assertFalse(self.subscription.cancel_at_period_end)
 
+    def test_reactivation_clears_cancellation_even_with_an_unknown_status(self):
+        self.subscription.cancel_at_period_end = True
+        self.subscription.save(update_fields=["cancel_at_period_end"])
+        with mock.patch("billing.moyasar._request", side_effect=[
+            {"status": "mystery", "plan_id": "plan_ess"}, {"id": "sub_1", "plan_id": "plan_ess", "next_plan_id": "plan_bus"},
+        ]):
+            response = self.post("business")
+        self.assertContains(response, "nothing is charged now")
+        self.subscription.refresh_from_db()
+        self.assertFalse(self.subscription.cancel_at_period_end)
+        self.assertEqual((self.subscription.status, self.subscription.next_plan_code), ("active", "business"))
+
+    def test_reactivation_is_saved_when_plan_change_is_rejected(self):
+        from billing.moyasar import MoyasarError
+
+        self.subscription.cancel_at_period_end = True
+        self.subscription.save(update_fields=["cancel_at_period_end"])
+        with mock.patch("billing.moyasar._request", side_effect=[
+            {"status": "active", "plan_id": "plan_ess", "cancel_at_period_end": False}, MoyasarError("rejected"),
+        ]):
+            response = self.post("business")
+        self.assertContains(response, "Your subscription is set to renew.")
+        self.assertNotContains(response, "Nothing changed.")
+        self.subscription.refresh_from_db()
+        self.assertFalse(self.subscription.cancel_at_period_end)
+        self.assertEqual((self.subscription.plan_code, self.subscription.next_plan_code), ("essential", ""))
+
     def test_renewal_moves_the_queued_plan_into_effect(self):
         self.subscription.next_plan_code = "business"
         self.subscription.save()

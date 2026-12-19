@@ -13,7 +13,7 @@ from consultants.forms import BootstrapFormMixin
 from core.flags import flag_required
 from staff.decorators import staff_required
 
-from . import payouts
+from . import payout_jobs, payouts
 from .models import Payout, PayoutAccount
 
 
@@ -61,6 +61,16 @@ def consultant_payouts(request):
 @staff_required(platform_admin=True)
 @require_http_methods(["GET", "POST"])
 def staff_payouts(request):
+    if request.method == "POST" and "recheck" in request.POST:
+        try:
+            payout_id = int(request.POST["recheck"])
+        except ValueError:
+            payout_id = 0
+        if payout_jobs.recheck(request.user, payout_id):
+            messages.success(request, _("HISN will ask Moyasar about this transfer again."))
+        else:
+            messages.error(request, _("This transfer is not waiting for a check."))
+        return redirect("staff:payouts")
     if request.method == "POST":
         try:
             count = payouts.mark_paid(request.user, int(request.POST.get("consultant", 0)),

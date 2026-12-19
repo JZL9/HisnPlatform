@@ -2,19 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="color-scheme" content="light dark">
-  <title>HISN test warnings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test warnings</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body class="warning-tests">
-  <header class="brand"><a href="popup.html" class="test-back" data-t="back">Back to Site Guard</a></header>
-  <h1 data-t="title">Test warnings</h1>
-  <p class="meta" id="test-help" data-t="help">Check sample addresses with your HISN workspace.</p>
-  <fieldset id="test-cases" aria-labelledby="test-help"></fieldset>
-  <p id="test-status" role="status"></p>
-  <div id="test-result"></div>
-  <script src="config.js"></script>
-  <script src="api-client.js"></script>
+  <main>
+    <header class="brand test-brand"><img src="icons/32.png" alt="" width="24" height="24"> HISN Site Guard</header>
+    <h1 id="test-title">Test warnings</h1>
+    <p class="meta" id="test-help"></p>
+    <p class="test-note" id="test-note"></p>
+    <div class="test-grid" id="test-cases" role="group" aria-labelledby="test-title"></div>
+    <p id="test-status" role="status"></p>
+  </main>
   <script src="banner.js"></script>
   <script src="test-warnings.js"></script>
 </body>

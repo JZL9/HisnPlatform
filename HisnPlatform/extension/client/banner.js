@@ -19,7 +19,6 @@ const HISN_CSS = `
     text-align: start;
   }
   .card.danger { --tone: #c3262a; }
-  .card.preview { position: static; width: auto; padding: 10px 12px; border-radius: 12px; box-shadow: none; }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .card { --glass: #f8faf9; } }
   @media (prefers-color-scheme: dark) {
     .card {
@@ -52,11 +51,32 @@ const HISN_CSS = `
   li { position: relative; padding-block: 6px; padding-inline-start: 18px; border-block-start: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
   li::before { content: ""; position: absolute; inset-inline-start: 3px; top: 0.95em; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
   .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-  button { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 18px; border-radius: 999px; }
+  button, .report { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px 18px; border-radius: 999px; }
   .leave { color: var(--button-ink); background: var(--button); border: 1px solid var(--button); }
-  .stay { color: var(--ink); background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
-  button:hover { filter: brightness(1.1); }
-  button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .stay, .report { color: var(--ink); background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 30%, transparent); }
+  .report { display: inline-flex; align-items: center; text-decoration: none; }
+  button:hover, .report:hover { filter: brightness(1.1); }
+  button:focus-visible, .report:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .top { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .mark {
+    display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px;
+    background: var(--brand); color: var(--brand-ink); font-weight: 700; font-size: 15px;
+  }
+  .company { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .chip {
+    margin-inline-start: auto; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+    color: var(--muted); border: 1px dashed color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .note {
+    grid-column: 1 / -1; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 14px;
+    border-inline-start: 4px solid var(--brand); background: color-mix(in srgb, var(--brand) 12%, transparent);
+  }
+  .blocked { grid-column: 1 / -1; margin: 10px 0 0; font-weight: 600; color: var(--tone); }
+  .shield {
+    position: fixed; z-index: 2147483647; inset: 0; display: grid; place-items: center; padding: 14px;
+    background: rgba(8, 18, 16, 0.78); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  .shield .card { position: relative; inset: auto; margin: 0; width: min(600px, 100%); }
 `;
 const HISN_ICONS = {
   warning: "M12 3.5l9.5 16.5h-19z M12 10v4.5 M12 17.2v.01",
@@ -75,23 +95,75 @@ function hisnStyle(root) {
   }
 }
 
-function showHisnWarning(verdict, container = document.documentElement) {
-  const preview = container !== document.documentElement;
+const HISN_DEFAULT_ACCENT = "#0b6b50";
+
+function hisnAccent(value) {
+  const color = /^#[0-9a-f]{6}$/i.test(value || "") ? value : HISN_DEFAULT_ACCENT;
+  const [r, g, b] = [1, 3, 5].map((index) => {
+    const channel = parseInt(color.slice(index, index + 2), 16) / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4;
+  return { color, ink: light ? "#14201c" : "#ffffff" };
+}
+
+// Only email addresses and https:// pages, whatever the policy says.
+function hisnReportLink(report, verdict, arabic) {
+  if (!report || typeof report.address !== "string") return null;
+  if (report.kind === "url") return /^https:\/\//i.test(report.address) ? report.address : null;
+  if (report.kind !== "email" || !/^[^\s@:/?#]+@[^\s@:/?#]+$/.test(report.address)) return null;
+  const subject = arabic ? `موقع مشبوه: ${verdict.host}` : `Suspicious website: ${verdict.host}`;
+  const body = arabic ? `حذّرني حارس المواقع من حصن من الموقع ${verdict.host} (${verdict.label}).`
+    : `HISN Site Guard warned me about ${verdict.host} (${verdict.label}).`;
+  return `mailto:${report.address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+/* options.policy: the workspace's warning settings (company, accent, message, report, block_dangerous).
+   options.preview: shown on the Test warnings page, where every button only closes the preview. */
+function showHisnWarning(verdict, options = {}) {
+  const policy = options.policy || {};
+  const preview = Boolean(options.preview);
   const arabic = navigator.language.startsWith("ar");
   const danger = verdict.level === "danger";
+  const blocking = danger && policy.block_dangerous === true;
+  const company = typeof policy.company === "string" ? policy.company.trim() : "";
+  document.getElementById("hisn-site-guard")?.remove();
+
   const host = document.createElement("div");
-  if (!preview) host.id = "hisn-site-guard";
+  host.id = "hisn-site-guard";
   const root = host.attachShadow({ mode: "closed" });
   hisnStyle(root);
 
+  const accent = hisnAccent(policy.accent);
   const card = document.createElement("div");
   card.classList.add("card");
   if (danger) card.classList.add("danger");
-  if (preview) card.classList.add("preview");
-  card.setAttribute("role", preview ? "alert" : "alertdialog");
-  if (!preview) card.setAttribute("aria-labelledby", "hisn-title");
+  card.style.setProperty("--brand", accent.color);
+  card.style.setProperty("--brand-ink", accent.ink);
+  card.setAttribute("role", "alertdialog");
+  card.setAttribute("aria-labelledby", "hisn-title");
   card.dir = arabic ? "rtl" : "ltr";
   card.lang = arabic ? "ar" : "en";
+
+  const top = document.createElement("div");
+  top.className = "top";
+  if (company) {
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = Array.from(company)[0].toUpperCase();
+    const name = document.createElement("span");
+    name.className = "company";
+    name.dir = "auto";
+    name.textContent = company;
+    top.append(mark, name);
+  }
+  if (preview) {
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.textContent = arabic ? "معاينة" : "Preview";
+    top.append(chip);
+  }
 
   const icon = document.createElement("span");
   icon.className = "icon";
@@ -110,7 +182,7 @@ function showHisnWarning(verdict, container = document.documentElement) {
   const title = document.createElement("p");
   title.className = "title";
   title.id = "hisn-title";
-  title.textContent = verdict.label;
+  title.textContent = blocking ? (arabic ? "تم حظر هذا الموقع" : "This site is blocked") : verdict.label;
   heading.append(brand, title);
 
   const site = document.createElement("p");
@@ -125,6 +197,33 @@ function showHisnWarning(verdict, container = document.documentElement) {
     list.append(item);
   }
 
+  const parts = [icon, heading, site, list];
+  if (blocking) {
+    const blocked = document.createElement("p");
+    blocked.className = "blocked";
+    blocked.dir = "auto";
+    blocked.textContent = company
+      ? (arabic ? `حظرت ${company} هذا الموقع لحمايتك.` : `${company} blocks this site to protect you.`)
+      : (arabic ? "هذا الموقع محظور لحمايتك." : "This site is blocked to protect you.");
+    parts.push(blocked);
+  }
+  if (typeof policy.message === "string" && policy.message.trim()) {
+    const note = document.createElement("p");
+    note.className = "note";
+    note.dir = "auto";
+    note.textContent = policy.message.trim().slice(0, 280);
+    parts.push(note);
+  }
+
+  const close = () => {
+    host.remove();
+    document.removeEventListener("keydown", onKey, true);
+    if (blocking && !preview && document.body) document.body.inert = false;
+  };
+  const onKey = (event) => {
+    if (event.key === "Escape") close();
+  };
+
   const actions = document.createElement("div");
   actions.className = "actions";
   const leave = document.createElement("button");
@@ -132,25 +231,59 @@ function showHisnWarning(verdict, container = document.documentElement) {
   leave.className = "leave";
   leave.textContent = arabic ? "ارجع للخلف" : "Go back";
   leave.addEventListener("click", () => {
+    if (preview) return close();
     if (history.length > 1) history.back();
     else location.replace("about:blank");
   });
-  const stay = document.createElement("button");
-  stay.type = "button";
-  stay.className = "stay";
-  stay.textContent = preview ? (arabic ? "إغلاق المعاينة" : "Dismiss preview") :
-    (arabic ? "فهمت، أكمل" : "I understand, continue");
-  stay.addEventListener("click", () => host.remove());
-  if (!preview) actions.append(leave);
-  actions.append(stay);
+  actions.append(leave);
+  const reportHref = hisnReportLink(policy.report, verdict, arabic);
+  if (reportHref) {
+    const report = document.createElement("a");
+    report.className = "report";
+    report.href = reportHref;
+    report.target = "_blank";
+    report.rel = "noopener noreferrer";
+    report.textContent = arabic ? "أبلغ فريق التقنية" : "Report to IT";
+    actions.append(report);
+  }
+  if (!blocking || preview) {
+    const stay = document.createElement("button");
+    stay.type = "button";
+    stay.className = "stay";
+    stay.textContent = preview ? (arabic ? "إغلاق المعاينة" : "Close preview")
+      : (arabic ? "فهمت، أكمل" : "I understand, continue");
+    stay.addEventListener("click", () => {
+      if (!preview) hisnDismissed = true;
+      close();
+    });
+    actions.append(stay);
+  }
+  parts.push(actions);
 
-  card.append(icon, heading, site, list, actions);
+  if (top.childElementCount) card.append(top);
+  card.append(...parts);
   if (!list.childElementCount) list.remove();
-  root.append(card);
-  container.append(host);
-  if (!preview) leave.focus({ preventScroll: true });
+  if (blocking) {
+    const shield = document.createElement("div");
+    shield.className = "shield";
+    shield.append(card);
+    root.append(shield);
+    if (!preview && document.body) document.body.inert = true; // The page behind cannot be used.
+  } else {
+    root.append(card);
+  }
+  document.documentElement.append(host);
+  if (preview) document.addEventListener("keydown", onKey, true);
+  leave.focus({ preventScroll: true });
 }
 
+// Once the person chooses to continue, this page stays quiet: a hash link or an in-app route change
+// sends the same verdict again, but it is not news. A new page load starts with a fresh script.
+let hisnDismissed = false;
+
 chrome.runtime.onMessage.addListener((message) => {
-  if (message.type === "hisn-verdict" && !document.getElementById("hisn-site-guard")) showHisnWarning(message.verdict);
+  if (message.type === "hisn-verdict" && message.url === location.href && !hisnDismissed &&
+      !document.getElementById("hisn-site-guard")) {
+    showHisnWarning(message.verdict, { policy: message.policy });
+  }
 });

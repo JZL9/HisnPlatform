@@ -10,7 +10,10 @@
   {% endif %}
   {% if sending %}
     <h2 class="h5">{% translate "Being sent" %}</h2>
-    <ul class="list-group mb-4">{% for p in sending %}<li class="list-group-item small" data-sending>{{ p.ticket.consultant.display_name }} · {% riyal p.net_halalas|sar %} · {{ p.transfer_status }}</li>{% endfor %}</ul>
+    <ul class="list-group mb-4">{% for p in sending %}<li class="list-group-item small" data-sending>{{ p.ticket.consultant.display_name }} · {% riyal p.net_halalas|sar %} · {{ p.transfer_status }}
+      {% if p.transfer_error %}<form method="post" class="d-flex flex-wrap align-items-center gap-2 mt-1" data-transfer-held>{% csrf_token %}
+        <span class="text-danger">{% blocktranslate with reason=p.transfer_error %}Moyasar has not confirmed this transfer ({{ reason }}). Do not pay it by hand.{% endblocktranslate %}</span>
+        <button class="btn btn-sm btn-outline-secondary" type="submit" name="recheck" value="{{ p.pk }}">{% translate "Check again" %}</button></form>{% endif %}</li>{% endfor %}</ul>
   {% endif %}
   {% if owed %}
     <form method="post" action="{% url 'staff:payouts_export' %}" class="mb-3">{% csrf_token %}<button class="btn btn-outline-secondary" type="submit">{% translate "Download transfer list (CSV)" %}</button>

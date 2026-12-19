@@ -11,10 +11,11 @@ from django.utils import timezone
 from billing.models import Subscription
 from brandwatch.models import Lookalike
 from core.testing import add_member, make_domain, make_workspace, use_workspace
-from organizations.models import Role
+from organizations.models import AuditEvent, Role
 from staff.tests.helpers import TEST_KEY
 
-from .models import ExtensionDevice
+from .forms import WarningSettingsForm
+from .models import ExtensionDevice, WarningSettings
 from .risk import rate
 
 
@@ -45,6 +46,42 @@ class RiskTests(SimpleTestCase):
     def test_only_web_addresses(self):
         self.assertIsNone(rate("javascript:alert(1)"))
         self.assertIsNone(rate("chrome://settings"))
+
+    def test_trusted_sites_and_their_subdomains_are_never_warned(self):
+        trusted = ["185.12.4.9", "partner-portal.example"]
+        self.assertEqual(self.level("https://185.12.4.9", trusted=trusted), "safe")
+        verdict = rate("http://login.partner-portal.example", trusted=trusted)
+        self.assertEqual((verdict.level, [r["code"] for r in verdict.reasons]), ("safe", ["trusted"]))
+        tricked = rate("https://partner-portal.example.evil.top", trusted=trusted)
+        self.assertNotIn("trusted", [r["code"] for r in tricked.reasons])
+        neighbour = rate("https://notpartner-portal.example", trusted=trusted)  # Only the same name or its subdomains.
+        self.assertNotIn("trusted", [r["code"] for r in neighbour.reasons])
+
+
+class WarningSettingsFormTests(SimpleTestCase):
+    def form(self, **data):
+        base = {"accent_color": "#0B6B50", "message": "", "report_contact": "", "trusted_sites": ""}
+        return WarningSettingsForm({**base, **data})
+
+    def test_valid_settings_are_cleaned(self):
+        form = self.form(message="  Call   IT \n first ", report_contact="it@najd-trading.example", block_dangerous="on",
+                         trusted_sites="https://Intranet.Najd.example/home\n*.partner.example, intranet.najd.example\nمثال.السعودية")
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["accent_color"], "#0b6b50")
+        self.assertEqual(form.cleaned_data["message"], "Call IT first")
+        self.assertTrue(form.cleaned_data["block_dangerous"])
+        self.assertEqual(form.cleaned_data["trusted_sites"].split("\n"),
+                         ["intranet.najd.example", "partner.example", "xn--mgbh0fb.xn--mgberp4a5d4ar"])
+        self.assertTrue(self.form(report_contact="https://help.najd.example/report").is_valid())
+
+    def test_bad_values_are_refused(self):
+        self.assertIn("accent_color", self.form(accent_color="red").errors)
+        for contact in ["http://help.example", "javascript:alert(1)", "not an address"]:
+            self.assertIn("report_contact", self.form(report_contact=contact).errors, contact)
+        self.assertIn("localhost", str(self.form(trusted_sites="localhost\nok.example").errors["trusted_sites"]))
+        many = "\n".join(f"site{number}.example" for number in range(101))
+        self.assertIn("trusted_sites", self.form(trusted_sites=many).errors)
+        self.assertIn("message", self.form(message="x" * 281).errors)
 
 
 @override_settings(HISN_FLAGS_ON=["extension"], HISN_FLAGS_OFF=[], CREDENTIALS_ENCRYPTION_KEY=TEST_KEY, LANGUAGE_CODE="en")
@@ -96,6 +133,17 @@ class ExtensionTests(TestCase):
         self.assertEqual((status, data["error"]), (403, "no_seats"))
         self.assertEqual(self.activate("device-0003")[0], 200)  # Re-activating the same browser uses no new seat.
         self.assertEqual(ExtensionDevice.objects.filter(revoked_at=None).count(), 10)
+
+    def test_essential_gets_the_standard_warning_and_an_upgrade_prompt(self):
+        status, data = self.activate()
+        self.assertEqual(data["policy"], {"version": "standard", "sample_domain": "najd-trading.example"})
+        page = self.client.get(reverse("extension:index"))
+        self.assertContains(page, "Customize the warning")
+        self.assertContains(page, "On the Business plan")
+        self.assertNotContains(page, 'name="trusted_sites"')
+        response = self.client.post(reverse("extension:customize"), {"accent_color": "#123456", "trusted_sites": "x.example"})
+        self.assertRedirects(response, reverse("extension:index"))
+        self.assertFalse(WarningSettings.objects.exists())
 
     def test_owner_removes_a_device_and_rotates_the_key(self):
         _status, data = self.activate()
@@ -198,6 +246,20 @@ class StoreInstallTests(TestCase):
             call_command("build_extension", origin="http://insecure.example", out="unused.zip")
 
 
+@override_settings(DEBUG=True, HISN_ENV="local", ALLOWED_HOSTS=["localhost", "paypal-login.localhost"])
+class LocalTestSiteTests(SimpleTestCase):
+    def test_local_test_sites_open_without_a_workspace_session(self):
+        url = reverse("extension:test_site")
+        company = self.client.get(url, {"case": "demo-domain"}, HTTP_HOST="localhost")
+        self.assertContains(company, "najd-trading.example")
+        lookalike = self.client.get(url, HTTP_HOST="paypal-login.localhost")
+        self.assertContains(lookalike, "paypal-login.localhost")
+
+        self.assertEqual(self.client.get(url, HTTP_HOST="localhost", REMOTE_ADDR="192.0.2.1").status_code, 404)
+        with override_settings(DEBUG=False):
+            self.assertEqual(self.client.get(url, HTTP_HOST="localhost").status_code, 404)
+
+
 class CrxBuildTests(SimpleTestCase):
     def test_crx_contains_a_signed_archive_and_reuses_its_key(self):
         import struct
@@ -236,3 +298,108 @@ class CrxBuildTests(SimpleTestCase):
             manifest = json.loads(package.read("manifest.json"))
             self.assertEqual(manifest["host_permissions"], ["http://localhost:8000/*"])
             self.assertIsNone(package.testzip())
+
+
+@override_settings(HISN_FLAGS_ON=["extension"], HISN_FLAGS_OFF=[], CREDENTIALS_ENCRYPTION_KEY=TEST_KEY, LANGUAGE_CODE="en")
+class WarningCustomizationTests(TestCase):
+    def setUp(self):
+        self.organization, self.owner = make_workspace("Najd Trading", plan="business")
+        make_domain(self.organization, "najd-trading.example")
+        Subscription.objects.create(organization=self.organization, plan_code="business", provider_id="sub_2",
+                                    status="active", current_period_end=timezone.now() + timedelta(days=20))
+        use_workspace(self.client, self.owner, self.organization)
+        self.key = self.client.get(reverse("extension:index")).context["key"]
+
+    def api(self, name, token=None, **body):
+        headers = {"HTTP_AUTHORIZATION": f"Bearer {token}"} if token else {}
+        response = self.client.post(f"/api/extension/{name}/", json.dumps(body), content_type="application/json", **headers)
+        return response.json()
+
+    def save(self, **data):
+        base = {"accent_color": "#c98a1b", "message": "Call IT on 1234.", "report_contact": "it@najd-trading.example",
+                "block_dangerous": "on", "trusted_sites": "185.12.4.9"}
+        return self.client.post(reverse("extension:customize"), {**base, **data})
+
+    def test_saved_settings_reach_the_extension(self):
+        token = self.api("activate", key=self.key, device_id="device-0001")["token"]
+        before = self.api("status", token)["policy"]
+        self.assertEqual(before, {"version": "custom", "sample_domain": "najd-trading.example", "company": "Najd Trading"})
+        self.assertEqual(self.api("check", token, url="https://185.12.4.9")["level"], "warning")
+
+        response = self.save()
+        self.assertRedirects(response, reverse("extension:index") + "#customize", fetch_redirect_response=False)
+        saved = WarningSettings.objects.get()
+        self.assertEqual(saved.updated_by, self.owner)
+        self.assertTrue(AuditEvent.objects.filter(organization=self.organization, action="extension.warning_updated").exists())
+
+        verdict = self.api("check", token, url="https://185.12.4.9")
+        self.assertEqual((verdict["level"], verdict["reasons"][0]["code"]), ("safe", "trusted"))
+        policy = verdict["policy"]
+        self.assertTrue(policy["version"].startswith("custom-"))
+        self.assertEqual(policy["accent"], "#c98a1b")
+        self.assertEqual(policy["message"], "Call IT on 1234.")
+        self.assertEqual(policy["report"], {"kind": "email", "address": "it@najd-trading.example"})
+        self.assertTrue(policy["block_dangerous"])
+
+        self.save(report_contact="https://help.najd-trading.example/report", block_dangerous="")
+        policy = self.api("status", token)["policy"]
+        self.assertEqual(policy["report"], {"kind": "url", "address": "https://help.najd-trading.example/report"})
+        self.assertFalse(policy["block_dangerous"])
+
+    def test_page_shows_the_form_and_errors_keep_what_was_typed(self):
+        page = self.client.get(reverse("extension:index"))
+        self.assertContains(page, 'name="trusted_sites"')
+        self.assertContains(page, 'value="#0b6b50"')  # The HISN colour until the owner picks one.
+        response = self.save(report_contact="http://help.example", message="Keep this text")
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "Keep this text", status_code=400)
+        self.assertContains(response, "starts with https://", status_code=400)
+        self.assertFalse(WarningSettings.objects.exists())
+
+    def test_only_owners_customize(self):
+        analyst = add_member(self.organization, "ext-analyst-2", Role.ANALYST)
+        use_workspace(self.client, analyst, self.organization)
+        self.assertNotContains(self.client.get(reverse("extension:index")), "Customize the warning")
+        self.assertEqual(self.save().status_code, 403)
+        self.assertFalse(WarningSettings.objects.exists())
+
+    def test_settings_stop_applying_when_the_plan_drops(self):
+        self.save()
+        self.organization.plan_code = "essential"
+        self.organization.save()
+        token = self.api("activate", key=self.key, device_id="device-0001")["token"]
+        verdict = self.api("check", token, url="https://185.12.4.9")
+        self.assertEqual(verdict["level"], "warning")
+        self.assertEqual(verdict["policy"]["version"], "standard")
+
+
+@override_settings(HISN_FLAGS_ON=["extension"], HISN_FLAGS_OFF=[], CREDENTIALS_ENCRYPTION_KEY=TEST_KEY, LANGUAGE_CODE="en",
+                   EXTENSION_CHROME_STORE_URL="", EXTENSION_EDGE_STORE_URL="")
+class DemoInstallTests(TestCase):
+    def setUp(self):
+        self.organization, self.owner = make_workspace("Nakheel", plan="business", is_demo=True)
+        use_workspace(self.client, self.owner, self.organization)
+
+    def test_demo_page_has_the_one_click_install(self):
+        page = self.client.get(reverse("extension:index"))
+        self.assertContains(page, 'data-install-panel data-state="idle"')
+        self.assertContains(page, "data-extension-install")
+        self.assertContains(page, "js/extension-install.js")
+        self.assertContains(page, "data-extension-key")
+
+    def test_a_fresh_demo_browser_takes_the_oldest_seat(self):
+        from extension import services
+
+        key = self.client.get(reverse("extension:index")).context["key"]
+        seats = services.seats_for(self.organization)
+        for number in range(seats):
+            cache.clear()
+            self.client.post("/api/extension/activate/", json.dumps({"key": key, "device_id": f"device-{number:04d}"}),
+                             content_type="application/json")
+        ExtensionDevice.objects.filter(device_id="device-0000").update(last_seen_at=timezone.now() - timedelta(days=9))
+        cache.clear()
+        response = self.client.post("/api/extension/activate/", json.dumps({"key": key, "device_id": "device-new1"}),
+                                    content_type="application/json")
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNotNone(ExtensionDevice.objects.get(device_id="device-0000").revoked_at)
+        self.assertEqual(ExtensionDevice.objects.filter(revoked_at=None).count(), seats)

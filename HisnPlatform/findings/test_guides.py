@@ -4,6 +4,7 @@ from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import override
 
 from core import charts
 from core.testing import add_member, make_domain, make_workspace, use_workspace
@@ -23,6 +24,9 @@ class RecordValueTests(TestCase):
     def test_spf_for_microsoft_mail(self):
         value = guides.spf_value(None, ["acme-example.mail.protection.outlook.com"])
         self.assertEqual(value, "v=spf1 include:spf.protection.outlook.com ~all")
+
+    def test_spf_with_redirect_is_not_replaced(self):
+        self.assertIsNone(guides.spf_value("v=spf1 redirect=_spf.example.com", ["aspmx.l.google.com"]))
 
     def test_dmarc_upgrades_policy_and_keeps_report_address(self):
         value = guides.dmarc_value("v=DMARC1; p=none; rua=mailto:reports@acme.example", "acme.example")
@@ -76,6 +80,19 @@ class GuidePageTests(TestCase):
         self.client.get(reverse("findings:detail", args=[self.finding.pk]))
         self.client.get(reverse("findings:detail", args=[self.finding.pk]))
         self.assertEqual(nameservers.call_count, 1)
+
+    def test_spf_guide_withholds_a_replacement_for_delegated_or_incomplete_policy(self, _nameservers):
+        self.finding.control = "email.spf"
+        for observed in (
+            {"record": "v=spf1 Redirect=_spf.example.com"},
+            {"record": "v=spf1 " + "a" * 248},
+            {"record": "v=spf1 mx ~all", "count": 2},
+        ):
+            with self.subTest(observed=observed), override("en"):
+                self.finding.latest_observation.observed = observed
+                guide = guides.build(self.finding)
+                self.assertEqual(guide.records, [])
+                self.assertIn("Review the full SPF policy", str(guide.steps[-1]))
 
     def test_viewers_get_the_plain_advice_only(self, _nameservers):
         viewer = add_member(self.organization, "viewer", "viewer")

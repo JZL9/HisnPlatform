@@ -46,17 +46,20 @@ def create(request):
     data = request.POST if request.method == "POST" else None
     form = CampaignForm(data, request.FILES or None, organization=request.organization)
     if form.is_valid():
+        send_now = "send_now" in request.POST
         with transaction.atomic():
             campaign = form.save(commit=False)
             campaign.organization = request.organization
             campaign.created_by = request.user
             campaign.acknowledged_at = timezone.now()
+            if send_now:
+                campaign.scheduled_at = None
             campaign.save()
             for target in form.targets:
                 target.campaign = campaign
             Target.objects.bulk_create(form.targets)
             audit(request.organization, request.user, "awareness.created", campaign.pk, targets=len(form.targets))
-        if "send_now" in request.POST:
+        if send_now:
             try:
                 with transaction.atomic():
                     services.schedule(campaign, request.user)

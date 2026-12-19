@@ -13,6 +13,10 @@ const TEXT = AR ? {
 document.documentElement.lang = AR ? "ar" : "en";
 document.documentElement.dir = AR ? "rtl" : "ltr";
 for (const node of document.querySelectorAll("[data-t]")) node.textContent = TEXT[node.dataset.t];
+document.querySelector(".test-link").addEventListener("click", async () => {
+  await chrome.tabs.create({ url: chrome.runtime.getURL("test-warnings.html") });
+  window.close();
+});
 
 async function render() {
   const s = await chrome.storage.local.get(["token", "expiresAt", "workspace", "lastError"]);
@@ -25,7 +29,9 @@ async function render() {
   document.getElementById("until").textContent = new Date(s.expiresAt).toLocaleDateString(navigator.language);
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const stored = tab ? await chrome.storage.session.get("tab:" + tab.id) : {};
-  const verdict = tab && stored["tab:" + tab.id];
+  const entry = tab && stored["tab:" + tab.id];
+  const verdict = entry && tab.status === "complete" && !tab.pendingUrl &&
+    entry.origin === checkOrigin(tab.url) ? entry.verdict : null;
   const box = document.getElementById("verdict");
   const list = document.getElementById("reasons");
   list.replaceChildren();

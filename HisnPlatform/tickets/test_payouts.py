@@ -1,5 +1,6 @@
 import csv
 import io
+from datetime import timedelta
 from unittest.mock import patch
 
 from django.core import mail
@@ -171,6 +172,132 @@ class AutomaticPayoutTests(PayoutTests):
         request.assert_called_once_with("GET", f"/payout/{payout.transfer_id}")
         payout.refresh_from_db()
         self.assertEqual(payout.status, Payout.Status.PAID)
+
+    def test_manual_payment_cannot_claim_a_payout_during_the_provider_request(self):
+        admin = make_staff("in-flight-payout-admin", {"platform_admin": "lead"}, enrol=False)
+
+        def answer(method, path, json=None):
+            self.assertEqual(payouts.mark_paid(admin, self.consultant.pk, "MANUAL"), 0)
+            self.assertEqual(len(list(csv.reader(io.StringIO(payouts.export_csv(admin))))), 1)
+            return {"id": json["given_id"], "status": "paid", "sequence_number": "AUTOMATIC"}
+
+        payout, request = self.close_with({"side_effect": answer})
+        request.assert_called_once()
+        self.assertEqual((payout.status, payout.bank_reference), (Payout.Status.PAID, "AUTOMATIC"))
+
+    def test_export_reserves_payout_for_manual_payment(self):
+        admin = make_staff("export-payout-admin", {"platform_admin": "lead"}, enrol=False)
+        with self.captureOnCommitCallbacks(execute=True):
+            ticket = self.closed_ticket()
+        self.assertIn(self.iban, payouts.export_csv(admin))
+        with patch("billing.moyasar._request") as request:
+            self.run_jobs("consultant_payout_send")
+        request.assert_not_called()
+        ticket.payout.refresh_from_db()
+        self.assertIsNotNone(ticket.payout.manual_exported_at)
+        self.assertEqual(payouts.mark_paid(admin, self.consultant.pk, "MANUAL"), 1)
+
+    def test_uncertain_transfer_is_held_until_provider_confirms_failure(self):
+        admin = make_staff("uncertain-payout-admin", {"platform_admin": "lead"}, enrol=False)
+        payout, _request = self.close_with({"side_effect": MoyasarError("unreachable", retryable=True)})
+        self.assertEqual(payout.status, Payout.Status.SENDING)
+        self.assertEqual(payouts.mark_paid(admin, self.consultant.pk, "MANUAL"), 0)
+
+        with patch("billing.moyasar._request", side_effect=MoyasarError("auth_failed")):
+            self.run_jobs("consultant_payout_send")
+        payout.refresh_from_db()
+        self.assertEqual(payout.status, Payout.Status.SENDING)
+        with patch("billing.moyasar._request", return_value={
+            "id": str(payout.transfer_id), "status": "failed", "failure_reason": "invalid_iban",
+        }):
+            self.run_jobs("consultant_payout_check")
+        payout.refresh_from_db()
+        self.assertEqual((payout.status, payout.transfer_id), (Payout.Status.OWED, None))
+        self.assertEqual(payouts.mark_paid(admin, self.consultant.pk, "MANUAL"), 1)
+
+    def queued(self, kind):
+        from core.models import Job
+
+        return list(Job.objects.filter(kind=kind, status=Job.Status.QUEUED).order_by("pk"))
+
+    def test_transfer_moyasar_never_received_is_sent_again_with_the_same_id(self):
+        payout, _request = self.close_with({"side_effect": MoyasarError("unreachable", retryable=True)})
+        with patch("billing.moyasar._request", side_effect=MoyasarError("rejected")):
+            self.run_jobs("consultant_payout_send")  # On a retry, a rejection may only mean the id was used.
+        with patch("billing.moyasar._request", side_effect=MoyasarError("not_found")):
+            self.run_jobs("consultant_payout_check")
+        payout.refresh_from_db()
+        self.assertEqual(payout.status, Payout.Status.SENDING)
+        self.assertEqual([job.payload for job in self.queued("consultant_payout_send")],
+                         [{"payout": payout.pk, "resend": True}])
+
+        with patch("billing.moyasar._request", side_effect=lambda m, p, json=None: {
+                "id": json["given_id"], "status": "paid", "sequence_number": "RESENT"}) as request:
+            self.run_jobs("consultant_payout_send")
+        self.assertEqual(request.call_args.kwargs["json"]["given_id"], str(payout.transfer_id))
+        payout.refresh_from_db()
+        self.assertEqual((payout.status, payout.bank_reference), (Payout.Status.PAID, "RESENT"))
+
+    def test_transfer_still_missing_after_sending_again_goes_back_to_staff(self):
+        admin = make_staff("missing-payout-admin", {"platform_admin": "lead"}, enrol=False)
+        payout, _request = self.close_with({"side_effect": MoyasarError("unreachable", retryable=True)})
+        for kind, code in (("consultant_payout_send", "rejected"), ("consultant_payout_check", "not_found"),
+                           ("consultant_payout_send", "rejected"), ("consultant_payout_check", "not_found")):
+            payout.refresh_from_db()
+            self.assertEqual(payout.status, Payout.Status.SENDING)
+            self.assertEqual(payouts.mark_paid(admin, self.consultant.pk, "MANUAL"), 0)
+            with patch("billing.moyasar._request", side_effect=MoyasarError(code)):
+                self.run_jobs(kind)
+        payout.refresh_from_db()
+        self.assertEqual((payout.status, payout.transfer_id, payout.transfer_error),
+                         (Payout.Status.OWED, None, "not_created"))
+        self.assertEqual((self.queued("consultant_payout_send"), self.queued("consultant_payout_check")), ([], []))
+        self.assertEqual(payouts.mark_paid(admin, self.consultant.pk, "MANUAL"), 1)
+
+    @patch("tickets.payout_jobs.CHECK_FAILURE_LIMIT", 3)
+    def test_unconfirmed_transfer_is_held_until_staff_ask_again(self):
+        from django.utils import timezone
+
+        payout, _request = self.close_with({"side_effect": lambda m, p, json=None: {
+            "id": json["given_id"], "status": "initiated"}})
+        # Moyasar already confirmed this transfer, so a later 404 is a failed check, not proof it never existed.
+        with patch("billing.moyasar._request", side_effect=MoyasarError("not_found")):
+            self.run_jobs("consultant_payout_check")
+        [retry] = self.queued("consultant_payout_check")
+        self.assertEqual(retry.payload["failures"], 1)
+        self.assertGreater(retry.run_after, timezone.now() + timedelta(minutes=9))
+        self.assertEqual(self.queued("consultant_payout_send"), [])
+        for error in (MoyasarError("unreachable", retryable=True), MoyasarError("auth_failed")):
+            with patch("billing.moyasar._request", side_effect=error):
+                self.run_jobs("consultant_payout_check")
+        payout.refresh_from_db()
+        self.assertEqual((payout.status, payout.transfer_error), (Payout.Status.SENDING, "auth_failed"))
+        self.assertEqual(self.queued("consultant_payout_check"), [])
+
+        admin = make_staff("held-payout-admin", {"platform_admin": "lead"}, enrol=False)
+        sign_in(self.client, admin)
+        self.assertContains(self.client.get(reverse("staff:payouts")), "data-transfer-held")
+        self.client.post(reverse("staff:payouts"), {"recheck": payout.pk})
+        payout.refresh_from_db()
+        self.assertEqual(payout.transfer_error, "")
+        self.assertTrue(StaffAuditEvent.objects.filter(action="marketplace.payout.recheck", actor=admin).exists())
+        self.assertEqual(len(self.queued("consultant_payout_check")), 1)
+        with patch("billing.moyasar._request", return_value={
+                "id": str(payout.transfer_id), "status": "paid", "sequence_number": "LATE"}):
+            self.run_jobs("consultant_payout_check")
+        payout.refresh_from_db()
+        self.assertEqual((payout.status, payout.bank_reference), (Payout.Status.PAID, "LATE"))
+
+    def test_retry_without_payout_settings_still_checks_the_transfer(self):
+        payout, _request = self.close_with({"side_effect": MoyasarError("unreachable", retryable=True)})
+        with override_settings(MOYASAR_PAYOUT_SOURCE_ID=""), patch("billing.moyasar._request") as request:
+            self.run_jobs("consultant_payout_send")
+            self.run_jobs("consultant_payout_check")
+        request.assert_not_called()
+        payout.refresh_from_db()
+        self.assertEqual(payout.status, Payout.Status.SENDING)
+        [retry] = self.queued("consultant_payout_check")
+        self.assertEqual(retry.payload["failures"], 1)
 
     def test_failure_returns_the_payout_to_the_staff_page(self):
         payout, _request = self.close_with({"side_effect": lambda m, p, json=None: {

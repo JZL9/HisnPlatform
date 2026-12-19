@@ -130,22 +130,20 @@ class CampaignForm(forms.ModelForm):
             raise ValidationError(_("Upload a CSV file or paste targets. Choose one method."))
         domains = verified_domains(self.organization)
         team = team_targets(self.organization, domains) if cleaned.get("include_team") else []
-        if not upload and not pasted:
-            if not team:
-                raise ValidationError(_("Choose who receives the test: your team, a CSV file or pasted emails."))
-            self.targets = team
-            return cleaned
-        if upload and upload.content_type != "text/csv":
-            raise ValidationError(_("The uploaded file must have the text/csv content type."))
-        if (upload.size if upload else len(pasted.encode("utf-8"))) > MAX_BYTES:
-            raise ValidationError(_("The target list must be 200 KB or smaller."))
-        try:
-            source = upload.read(MAX_BYTES + 1).decode("utf-8-sig") if upload else pasted
-            extra = parse_targets(source, domains, has_header=bool(upload))
-        except (UnicodeError, csv.Error) as error:
-            raise ValidationError(_("Use valid UTF-8 CSV for the target list.")) from error
         merged = {target.email: target for target in team}
-        merged.update({target.email: target for target in extra})
+        if upload or pasted:
+            if upload and upload.content_type != "text/csv":
+                raise ValidationError(_("The uploaded file must have the text/csv content type."))
+            if (upload.size if upload else len(pasted.encode("utf-8"))) > MAX_BYTES:
+                raise ValidationError(_("The target list must be 200 KB or smaller."))
+            try:
+                source = upload.read(MAX_BYTES + 1).decode("utf-8-sig") if upload else pasted
+                extra = parse_targets(source, domains, has_header=bool(upload))
+            except (UnicodeError, csv.Error) as error:
+                raise ValidationError(_("Use valid UTF-8 CSV for the target list.")) from error
+            merged.update({target.email: target for target in extra})
+        if not merged:
+            raise ValidationError(_("Choose who receives the test: your team, a CSV file or pasted emails."))
         if len(merged) > MAX_ROWS:
             raise ValidationError(_("A campaign can have at most 500 people."))
         self.targets = list(merged.values())

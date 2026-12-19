@@ -33,6 +33,23 @@ class ExtensionKey(models.Model):
         return decrypt(self.encrypted_key)["key"]
 
 
+class WarningSettings(models.Model):
+    """How Site Guard's warning looks and behaves for one workspace. Used only on the Business plan."""
+
+    organization = models.OneToOneField("organizations.Organization", on_delete=models.CASCADE,
+                                        related_name="extension_warning")
+    accent_color = models.CharField(_("Accent colour"), max_length=7, blank=True)
+    message = models.CharField(_("Message on the warning"), max_length=280, blank=True)
+    report_contact = models.CharField(_("Report to IT"), max_length=254, blank=True)
+    block_dangerous = models.BooleanField(_("Block dangerous sites"), default=False)
+    trusted_sites = models.TextField(_("Trusted sites"), blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+
+    def trusted_hosts(self):
+        return self.trusted_sites.split()
+
+
 class ExtensionDevice(models.Model):
     """A browser where the extension was activated. Holds a token (hashed) that expires with the subscription."""
 
