@@ -236,12 +236,14 @@ docker compose exec web python manage.py seed_demo
 `seed_demo` builds a realistic, fully labeled story so every screen has something to show. Nothing in a
 demo workspace touches the network, sends a message, calls an AI or charges money.
 
-> **Dar Al-Nakheel Trading** signs up on the Business plan with two domains. Over twelve weeks the owner
-> fixes SPF and DMARC, catches a fake supplier invoice, hires a verified consultant for 1,800 SAR and rates
-> the work five stars, runs a phishing test for 14 staff and installs the browser extension on 11 devices.
+> **DNC Group**, a construction and maintenance group headquartered in Unayzah, signs up on the Business plan
+> with its website and supplier portal. Over twelve weeks the IT director fixes SPF and DMARC, catches a fake
+> steel invoice for 485,000 SAR, hires a verified consultant for 6,500 SAR to harden the supplier portal and
+> rates the work five stars, runs a phishing test for 14 head-office staff and installs the browser extension
+> on 11 devices.
 > The security score climbs to 86. A second workspace, **Al-Rawdah Dental Clinic**, shows the Essential plan.
 
-All names and domains are fictional and use the reserved `.example` domain.
+The company profile follows the public dnc.sa site. All people, domains and security findings are fictional, and every domain uses the reserved `.example` domain.
 
 ## 🧰 Commands
 
@@ -415,36 +417,6 @@ backups and restore, and what to do when something breaks:
 | [UML](HisnPlatform/docs/uml.md) | Models and flows |
 | [Wireframes](HisnPlatform/docs/wireframes/README.md) | Screen designs |
 | [Course requirements](HisnPlatform/docs/requirements.md) | Requirement checklist |
-
-## 🗺️ Status
-
-| Phase | Scope | Status |
-| --- | --- | :---: |
-| 0 | AI gateway, account types, staff console with 2FA, queues, plan gating, feature flags | ✅ |
-| 0.5 | Landing and pricing, sign-up for companies and consultants, role-based app shells | ✅ |
-| 1 | AI scan report for websites | ✅ |
-| 2–3 | Consultant marketplace and paid consultations with refunds and payouts | ✅ |
-| 4 | Content moderation with an AI pre-screen and appeals | ✅ |
-| 5–6 | Email protection, report-phish, phishing simulations, lookalike domains, breach alerts | ✅ |
-| 7 | Pentest agent with OWASP ZAP | ✅ |
-| — | Browser extension, fix-it guides, two-step sign-in, weekly summary, consultant photos | ✅ |
-| — | Scan tiers and ownership proof by file, pentest analysis, scope gate, Hisn Noir design, About and Contact | ✅ |
-
-### Known limitations
-
-- **Live credentials.** Moyasar, Microsoft 365, Google Workspace, Cloudflare, Telegram, DeepSeek and Have I Been Pwned are built and tested against mocks, but not yet proven with live accounts. OWASP ZAP has run live behind the scope gate against a domain we own. Until they are configured, HISN shows them as unavailable and never fakes a success.
-- **Extension stores.** HISN Site Guard is built and signed, but not yet published on the Chrome Web Store or Edge Add-ons.
-- **Tax.** VAT and ZATCA invoicing still need legal review.
-- **Pentests on CDNs** may stop early: any DNS answer outside the addresses pinned at the start ends the run.
-- **PDF export** needs the Pango libraries in the Docker image; on Windows without them the report page offers printing instead.
-
-## 🤝 Contributing
-
-1. Branch from `main` and keep branches short-lived.
-2. Run `python manage.py test` and `python manage.py makemigrations --check` before opening a pull request.
-3. New text needs an Arabic translation; `core.test_i18n` fails if one is missing.
-4. Ask the other developer for a review; CI must pass.
-5. Keep secrets, `.env`, databases, customer data and local AI-agent folders out of Git.
 
 ## 🔒 Security
 

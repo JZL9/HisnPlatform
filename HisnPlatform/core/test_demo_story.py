@@ -27,7 +27,7 @@ class DemoStoryTests(TestCase):
 
     def test_story_has_a_history_and_a_present(self):
         company = Organization.objects.get(name=COMPANY)
-        main = company.domains.get(name="daralnakheel.example")
+        main = company.domains.get(name="dncgroup.example")
         scores = list(main.runs.filter(score__isnull=False).order_by("created_at").values_list("score", flat=True))
         self.assertGreaterEqual(len(scores), 10)
         self.assertLess(scores[0], 40)

@@ -45,9 +45,9 @@ def _corrected(today):
     return results
 
 
-# The demo story: Dar Al-Nakheel Trading, its online store, and Al-Rawdah Dental Clinic.
-# Names end in .example so they never point at a real business.
-NAKHEEL_MX = ["daralnakheel-example.mail.protection.outlook.com"]
+# The demo story: DNC Group, its supplier portal, and Al-Rawdah Dental Clinic.
+# Names end in .example so they never point at a real system.
+DNC_MX = ["dncgroup-example.mail.protection.outlook.com"]
 STORY_ISSUER = "Let's Encrypt"
 
 
@@ -58,8 +58,8 @@ def _with(results, *replacements):
     return [by_control[result.control] for result in results]
 
 
-def _nakheel_start(today):
-    mx = NAKHEEL_MX
+def _dnc_start(today):
+    mx = DNC_MX
     return [
         failed("email.spf", "low", record="v=spf1 include:spf.protection.outlook.com ?all", ending="?all or none", mx=mx),
         failed("email.dmarc", "high", record=None, mx=mx),
@@ -86,27 +86,27 @@ def _nakheel_start(today):
     ]
 
 
-def _nakheel_mid(today):
+def _dnc_mid(today):
     return _with(
-        _nakheel_start(today),
-        passed("email.spf", record="v=spf1 include:spf.protection.outlook.com ~all", mx=NAKHEEL_MX),
+        _dnc_start(today),
+        passed("email.spf", record="v=spf1 include:spf.protection.outlook.com ~all", mx=DNC_MX),
         passed("web.redirect", status=301, permanent=True),
         passed("web.tls_expiry", expires_on=(today + timedelta(days=83)).isoformat(), days_left=83),
     )
 
 
-def _nakheel_now(today):
+def _dnc_now(today):
     return _with(
-        _nakheel_mid(today),
-        passed("email.dmarc", record="v=DMARC1; p=quarantine; rua=mailto:dmarc@daralnakheel.example",
-               policy="quarantine", mx=NAKHEEL_MX),
+        _dnc_mid(today),
+        passed("email.dmarc", record="v=DMARC1; p=quarantine; rua=mailto:dmarc@dncgroup.example",
+               policy="quarantine", mx=DNC_MX),
         passed("web.tech_banner", banners={}),
         passed("web.tls_versions", legacy_accepted=[]),
         passed("web.tls_expiry", expires_on=(today + timedelta(days=62)).isoformat(), days_left=62),
     )
 
 
-def _store_start(today):
+def _portal_start(today):
     return [
         failed("email.spf", "medium", record=None, mx=[]),
         failed("email.dmarc", "high", record=None, mx=[]),
@@ -134,9 +134,9 @@ def _store_start(today):
     ]
 
 
-def _store_now(today):
+def _portal_now(today):
     return _with(
-        _store_start(today),
+        _portal_start(today),
         passed("email.spf", record="v=spf1 -all", mx=[]),
         passed("email.dmarc", record="v=DMARC1; p=reject", policy="reject", mx=[]),
         passed("web.cookies", cookies=[{"name": "PHPSESSID", "secure": True, "httponly": True, "samesite": "Lax"}]),
@@ -151,7 +151,7 @@ def _store_now(today):
 def _clinic(today):
     mx = ["rawdahdental-example.mail.protection.outlook.com"]
     return _with(
-        _nakheel_start(today),
+        _dnc_start(today),
         failed("email.spf", "medium", record=None, mx=mx),
         failed("email.dmarc", "high", record=None, mx=mx),
         failed("web.tls_expiry", "critical", expires_on=(today + timedelta(days=4)).isoformat(), days_left=4),
@@ -164,11 +164,11 @@ def _clinic(today):
 SCENARIOS = {
     "initial": _base,
     "corrected": _corrected,
-    "nakheel_start": _nakheel_start,
-    "nakheel_mid": _nakheel_mid,
-    "nakheel_now": _nakheel_now,
-    "store_start": _store_start,
-    "store_now": _store_now,
+    "dnc_start": _dnc_start,
+    "dnc_mid": _dnc_mid,
+    "dnc_now": _dnc_now,
+    "portal_start": _portal_start,
+    "portal_now": _portal_now,
     "clinic": _clinic,
 }
 

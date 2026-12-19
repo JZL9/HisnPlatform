@@ -5,10 +5,10 @@
 
 {% block content %}
   <div class="demo-intro">
-    <h1 class="h2 mb-2">{% translate "Meet Dar Al-Nakheel Trading" %}</h1>
-    <p class="lead mb-2">{% translate "A family business in Riyadh that sells premium dates and gift boxes, wholesale and through its online store. Fourteen staff, two websites, Microsoft 365 email." %}</p>
-    <p class="text-body-secondary">{% translate "Eleven weeks ago a supplier of theirs lost money to invoice fraud, so the general manager signed up for HISN. Step into the story as any of the people below." %}</p>
-    <p class="small text-body-secondary">{% translate "The company, people and domains are invented, and every domain ends in .example. The demo makes no network checks, sends nothing and charges nothing." %}</p>
+    <h1 class="h2 mb-2">{% translate "Meet DNC Group" %}</h1>
+    <p class="lead mb-2">{% translate "A general construction and maintenance group since 1985, headquartered in Unayzah with branches in Riyadh, Jeddah, Dammam and Madinah. Thousands of staff across its sites, a website and a supplier portal, Microsoft 365 email." %}</p>
+    <p class="text-body-secondary">{% translate "Eleven weeks ago a supplier of theirs lost money to invoice fraud, so the IT director signed up for HISN. Step into the story as any of the people below." %}</p>
+    <p class="small text-body-secondary">{% translate "The company profile follows the public DNC Group website; the people, domains and security findings are invented, and every domain ends in .example. The demo makes no network checks, sends nothing and charges nothing." %}</p>
   </div>
 
   {% if demo_available %}
@@ -16,7 +16,7 @@
       <div class="col-md-6 col-lg-3">
         <div class="card h-100"><div class="card-body d-flex flex-column">
           <h2 class="h5 mb-0">Abdulrahman Al-Ghamdi</h2>
-          <p class="small text-body-secondary mb-2">{% translate "General manager, owner" %}</p>
+          <p class="small text-body-secondary mb-2">{% translate "IT director, owner" %}</p>
           <p class="flex-grow-1">{% translate "Sees the score, decides what gets fixed, hires help and pays for it." %}</p>
           <form method="post" action="{% url 'core:demo_login' %}">{% csrf_token %}<button class="btn btn-primary w-100" name="role" value="owner">{% translate "Enter as owner" %}</button></form>
         </div></div>
@@ -24,7 +24,7 @@
       <div class="col-md-6 col-lg-3">
         <div class="card h-100"><div class="card-body d-flex flex-column">
           <h2 class="h5 mb-0">Lama Al-Zahrani</h2>
-          <p class="small text-body-secondary mb-2">{% translate "IT and operations, analyst" %}</p>
+          <p class="small text-body-secondary mb-2">{% translate "IT infrastructure, analyst" %}</p>
           <p class="flex-grow-1">{% translate "Fixes what is assigned to her, follows the step-by-step guides and rechecks." %}</p>
           <form method="post" action="{% url 'core:demo_login' %}">{% csrf_token %}<button class="btn btn-outline-primary w-100" name="role" value="analyst">{% translate "Enter as analyst" %}</button></form>
         </div></div>
@@ -41,7 +41,7 @@
         <div class="card h-100"><div class="card-body d-flex flex-column">
           <h2 class="h5 mb-0">Yousef Al-Anazi</h2>
           <p class="small text-body-secondary mb-2">{% translate "Independent consultant" %}</p>
-          <p class="flex-grow-1">{% translate "Hardened the online store for a fixed price and got a five-star rating." %}</p>
+          <p class="flex-grow-1">{% translate "Hardened the supplier portal for a fixed price and got a five-star rating." %}</p>
           <form method="post" action="{% url 'core:demo_login' %}">{% csrf_token %}<button class="btn btn-outline-secondary w-100" name="role" value="consultant">{% translate "Enter as consultant" %}</button></form>
         </div></div>
       </div>
@@ -53,12 +53,12 @@
         <ol class="guide-steps">
           <li><strong>{% translate "Week 1" %}</strong> · {% translate "Sign-up and the first check: missing DMARC, a certificate expiring in nine days, an old PHP version on show. Score: at risk." %}</li>
           <li><strong>{% translate "Week 2" %}</strong> · {% translate "Microsoft 365 and Cloudflare connected read-only. Abdulrahman assigns the urgent work to Lama." %}</li>
-          <li><strong>{% translate "Week 3" %}</strong> · {% translate "A fake Gulf Packaging invoice asks for 48,500 SAR to a new IBAN. Turki calls the number on file: fraud, nothing paid." %}</li>
+          <li><strong>{% translate "Week 3" %}</strong> · {% translate "A fake Gulf Steel Supply invoice for site rebar asks for 485,000 SAR to a new IBAN. Turki calls the number on file: fraud, nothing paid." %}</li>
           <li><strong>{% translate "Week 4" %}</strong> · {% translate "The scheduled check confirms the SPF fix, the HTTPS redirect and the renewed certificate." %}</li>
-          <li><strong>{% translate "Week 6" %}</strong> · {% translate "Brand watch finds daralnakhee1.example, a copy of the company name with a mail server." %}</li>
-          <li><strong>{% translate "Week 7" %}</strong> · {% translate "Yousef hardens the online store for 1,800 SAR. HISN pays him automatically after its 20% fee." %}</li>
-          <li><strong>{% translate "Week 8" %}</strong> · {% translate "Phishing practice for 14 staff: three clicked, eight reported it." %}</li>
-          <li><strong>{% translate "Week 10" %}</strong> · {% translate "DMARC at quarantine, and the browser extension on 11 company computers." %}</li>
+          <li><strong>{% translate "Week 6" %}</strong> · {% translate "Brand watch finds dncgr0up.example, a copy of the company name with a mail server." %}</li>
+          <li><strong>{% translate "Week 7" %}</strong> · {% translate "Yousef hardens the supplier portal for 6,500 SAR. HISN pays him automatically after its 20% fee." %}</li>
+          <li><strong>{% translate "Week 8" %}</strong> · {% translate "Phishing practice for 14 head-office staff: three clicked, eight reported it." %}</li>
+          <li><strong>{% translate "Week 10" %}</strong> · {% translate "DMARC at quarantine, and the browser extension on 11 head-office computers." %}</li>
           <li><strong>{% translate "Today" %}</strong> · {% translate "Score: strong. Still open: multifactor sign-in for everyone, HSTS and a few low items." %}</li>
         </ol>
       </section>

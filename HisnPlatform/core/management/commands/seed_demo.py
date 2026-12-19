@@ -8,11 +8,11 @@ from organizations.models import Organization
 from tickets.models import Payout, Rating, Ticket, TicketPayment
 
 DEMO_ORGS = [COMPANY, CLINIC]
-EARLIER_DEMO_ORGS = ["Najd Trading (demo)", "Al-Waha Clinic (demo)"]
+EARLIER_DEMO_ORGS = ["Najd Trading (demo)", "Al-Waha Clinic (demo)", "Dar Al-Nakheel Trading"]
 
 
 class Command(BaseCommand):
-    help = "Create or reset the demo workspaces with the Dar Al-Nakheel story. Refused in production."
+    help = "Create or reset the demo workspaces with the DNC Group story. Refused in production."
 
     def handle(self, *args, **options):
         if settings.HISN_ENV == "production" or not settings.DEMO_MODE_ENABLED:

@@ -3,9 +3,9 @@ from .cloudflare import evaluate
 from .microsoft import build_result
 
 CLOUDFLARE_STATES = {
-    "initial": {"zone_name": "daralnakheel.example", "zone_status": "active", "ssl": "full",
+    "initial": {"zone_name": "dncgroup.example", "zone_status": "active", "ssl": "full",
                 "always_use_https": "off", "min_tls_version": "1.0"},
-    "corrected": {"zone_name": "daralnakheel.example", "zone_status": "active", "ssl": "full",
+    "corrected": {"zone_name": "dncgroup.example", "zone_status": "active", "ssl": "full",
                   "always_use_https": "on", "min_tls_version": "1.0"},
 }
 
