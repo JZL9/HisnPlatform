@@ -20,6 +20,8 @@ media/*
 htmlcov/
 .pytest_cache/
 .wrangler/
+.wrangler-dry-run/
+.wrangler-stage.json
 playwright-report/
 test-results/
 
