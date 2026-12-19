@@ -6,9 +6,10 @@ from django.conf import settings
 from django.core.cache import cache
 
 
-# Headers a trusted proxy may set to the visitor's address, first match wins. Cloudflare (including a
-# Cloudflare Tunnel) sends CF-Connecting-IP; nginx-style proxies are told to overwrite X-Real-IP.
-CLIENT_IP_HEADERS = ("HTTP_CF_CONNECTING_IP", "HTTP_X_REAL_IP")
+CLIENT_IP_HEADERS = {
+    "cf-connecting-ip": "HTTP_CF_CONNECTING_IP",
+    "x-real-ip": "HTTP_X_REAL_IP",
+}
 
 
 @lru_cache(maxsize=8)
@@ -16,7 +17,7 @@ def _trusted_networks(entries):
     networks = []
     for entry in entries:
         try:
-            networks.append(ip_network(entry.strip(), strict=False))
+            networks.append(ip_network(entry.strip()))
         except ValueError:
             continue
     return tuple(networks)
@@ -31,21 +32,15 @@ def _is_trusted(peer):
 
 
 def trusted_proxy_client_ip(request):
-    """Use the proxy's client address only when the immediate peer is a trusted proxy.
-
-    ``HISN_TRUSTED_PROXY_IPS`` takes addresses or networks (``172.16.0.0/12`` for a tunnel container on a
-    Docker network). A header from anyone else is ignored, so a visitor cannot pick their own address.
-    """
+    """Read the single header the trusted, directly connected proxy overwrites."""
     peer = request.META.get("REMOTE_ADDR")
-    if _is_trusted(peer):
-        for header in CLIENT_IP_HEADERS:
-            forwarded = request.META.get(header, "").strip()
-            if forwarded:
-                try:
-                    return str(ip_address(forwarded))
-                except ValueError:
-                    continue
-    return peer
+    header = CLIENT_IP_HEADERS.get(settings.HISN_TRUSTED_PROXY_HEADER.lower())
+    if not header or not _is_trusted(peer):
+        return peer
+    try:
+        return str(ip_address(request.META.get(header, "").strip()))
+    except ValueError:
+        return peer
 
 
 def client_ip(request):

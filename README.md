@@ -59,7 +59,7 @@ Most small businesses in Saudi Arabia have no security team. Their owners still 
 - **Email protection** for Microsoft 365 and Gmail mailboxes, with a report-phish button
 - **Lookalike domains** and **breach alerts** (Have I Been Pwned)
 - **AI scan report** for websites, through one budgeted AI gateway
-- **Pentest agent** on OWASP ZAP, with signed rules of engagement and a kill switch, behind a **scope gate**: ZAP has no route to the internet except a gate that lets out only signed hosts, at addresses pinned at the start, on port 443, with a matching TLS name. Anything else is refused before it leaves
+- **Pentest reporting** with signed rules of engagement and a kill switch. The scope gate restricts outbound TLS connections to signed hosts and pinned addresses. Live runs with excluded HTTPS paths are refused.
 - **Pentest analysis** in plain language (problem, impact, fix steps), partial results when a safety stop ends a run, and repeat findings linked instead of duplicated
 
 </td>
@@ -119,7 +119,7 @@ Most small businesses in Saudi Arabia have no security team. Their owners still 
 - **Login lockout** (django-axes) and rate limits on a shared cache
 - **Strict Content Security Policy**: no inline scripts or styles anywhere
 - **Tenant isolation** checked by tests, roles of Owner, Analyst and Viewer, and an append-only staff audit log
-- **Scope gate** for real pentests: ZAP sits on a Docker network with no route out; the gate is its only exit and denies everything outside the run's signed scope
+- **Scope gate** for real pentests: the scanner uses an isolated Docker network and the gate closes active tunnels at revocation or expiry.
 - **Read-only by design**: HISN never changes a customer's settings, never collects card details and never sends message text to an AI
 - **Deploy checks** that refuse to start with unsafe production settings
 
@@ -219,9 +219,6 @@ docker compose exec web python manage.py seed_demo
 | --- | --- |
 | HISN | http://localhost:8000 |
 | Mailpit (captured email) | http://localhost:8025 |
-| OWASP ZAP and the scope gate (optional) | `docker compose --profile pentest up -d`, with `ZAP_API_KEY` and `PENTEST_GATE_KEY` (16+ characters) in `.env` |
-
-To check that ZAP cannot reach the internet on its own: `docker compose exec zap curl -m 5 https://example.com` must fail, and the same request through `-x http://scopegate:3128` must get a 403 from the gate.
 
 ## 🎬 The demo
 
@@ -392,7 +389,7 @@ starts, and reports health at `/healthz/`. The full runbook covers settings, the
 backups and restore, and what to do when something breaks:
 [`HisnPlatform/docs/deploy.md`](HisnPlatform/docs/deploy.md).
 
-**Behind Cloudflare** (or a Cloudflare Tunnel), set `HISN_TRUSTED_PROXY_IPS` to the address or network that connects to Django, so HISN reads each visitor from `CF-Connecting-IP`. Without it every visitor shares one address, and sign-in and contact limits apply to everyone at once.
+**Behind Cloudflare** (or a Cloudflare Tunnel), configure visitor IP handling for the authenticated ingress. [Deployment guide](HisnPlatform/docs/deploy.md#settings)
 
 ## 📚 Documentation
 
