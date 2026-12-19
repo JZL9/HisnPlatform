@@ -10,6 +10,7 @@
     <li>{% blocktranslate count n=s.accepted_findings|length %}{{ n }} accepted risk{% plural %}{{ n }} accepted risks{% endblocktranslate %}</li>
     <li>{% blocktranslate with total=s.reviews.total suspicious=s.reviews.suspicious escalated=s.reviews.escalated %}{{ total }} messages reviewed in 30 days, {{ suspicious }} suspicious, {{ escalated }} escalated{% endblocktranslate %}</li>
   </ul>
+  <div class="table-responsive">
   <table class="table table-sm">
     <caption>{% translate "Domains" %}</caption>
     <thead><tr><th scope="col">{% translate "Domain" %}</th><th scope="col">{% translate "Score" %}</th><th scope="col">{% translate "Coverage" %}</th><th scope="col">{% translate "Last check" %}</th></tr></thead>
@@ -18,7 +19,7 @@
         <tr><td><bdi dir="ltr">{{ d.display_name }}</bdi>{% if d.run_source == "fixture" %} ({% translate "sample" %}){% endif %}</td><td>{% if d.score is not None %}<bdi>{{ d.score }}%</bdi>{% else %}{% translate "withheld" %}{% endif %}</td><td>{% if d.coverage is not None %}<bdi>{{ d.coverage }}%</bdi>{% else %}—{% endif %}</td><td>{{ d.run_at_dt|date:"Y-m-d"|default:"—" }}</td></tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   {% for p in s.providers %}
     <p class="small">{{ p.provider }}: {{ p.status }}{% if p.stale %} ({% translate "stale" %}){% endif %}{% if p.mode == "fixture" %} ({% translate "sample" %}){% endif %}{% if p.score.current is not None %} · {% translate "Secure Score reported by Microsoft" %} <bdi>{{ p.score.current }}/{{ p.score.max }}</bdi>{% endif %}</p>
   {% endfor %}
@@ -62,6 +63,7 @@
     {% for d in s.domains %}
       {% if d.observations %}
         <h3 class="h6"><bdi dir="ltr">{{ d.display_name }}</bdi> · {% blocktranslate with v=d.score_version %}score method {{ v }}{% endblocktranslate %}</h3>
+        <div class="table-responsive">
         <table class="table table-sm small">
           <thead><tr><th scope="col">{% translate "Control" %}</th><th scope="col">{% translate "Result" %}</th><th scope="col">{% translate "Details" %}</th></tr></thead>
           <tbody>
@@ -69,7 +71,7 @@
               <tr><td>{{ o.title }}</td><td>{% result_badge o.result %}</td><td>{{ o.reason_text }}{% for key, value in o.observed|observed_items %} <code dir="ltr">{{ key }}={{ value|truncatechars:80 }}</code>{% endfor %}</td></tr>
             {% endfor %}
           </tbody>
-        </table>
+        </table></div>
       {% endif %}
     {% endfor %}
   {% endif %}

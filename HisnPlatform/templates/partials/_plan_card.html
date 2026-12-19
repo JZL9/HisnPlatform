@@ -9,8 +9,9 @@
       {% blocktranslate count n=plan.max_domains %}{{ n }} domain{% plural %}{{ n }} domains{% endblocktranslate %} ·
       {% blocktranslate count n=plan.max_members %}{{ n }} member{% plural %}{{ n }} members{% endblocktranslate %}
     </p>
+    {# The same list as the public pricing page, so a plan never reads differently in two places. #}
     <ul class="mb-4">
-      {% for benefit in plan.benefits %}<li>{{ benefit }}</li>{% endfor %}
+      {% for item in plan.highlights %}<li>{{ item }}</li>{% endfor %}
     </ul>
     <div class="mt-auto">
       {% if not plan.is_paid and not in_billing %}

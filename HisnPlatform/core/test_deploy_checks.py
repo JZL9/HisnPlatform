@@ -1,4 +1,4 @@
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from core.checks import hisn_deploy_checks
 
@@ -46,3 +46,17 @@ class DeployCheckTests(TestCase):
 
     def test_missing_security_contact_warns(self):
         self.assertIn("hisn.W005", _ids(CACHES=LOCMEM, SECURITY_CONTACT=""))
+
+
+class AiModelCheckTests(SimpleTestCase):
+    @override_settings(DEEPSEEK_ENABLED=True, DEEPSEEK_MODEL="deepseek-chat")
+    def test_unknown_model_is_reported(self):
+        from core.checks import ai_model_check
+
+        self.assertEqual([w.id for w in ai_model_check(None)], ["hisn.W006"])
+
+    @override_settings(DEEPSEEK_ENABLED=True, DEEPSEEK_MODEL="deepseek-flash")
+    def test_known_model_is_quiet(self):
+        from core.checks import ai_model_check
+
+        self.assertEqual(ai_model_check(None), [])

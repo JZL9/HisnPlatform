@@ -60,7 +60,7 @@ class LandingPageTests(TestCase):
         response = self.client.get(reverse("core:home"))
         self.assertContains(response, 'data-reveal="compareTable" aria-expanded="false"')
         self.assertContains(response, '<div id="compareTable" class="table-responsive" hidden>')
-        self.assertEqual(len(response.context["compare_rows"]), 18)
+        self.assertEqual(len(response.context["compare_rows"]), 21)
 
     def test_hero_form_sends_the_domain_to_company_signup(self):
         html = _hero(self.client.get(reverse("core:home")).content.decode())
