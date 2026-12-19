@@ -6,6 +6,8 @@
 
 ### Find your security gaps. Close them with confidence.
 
+<a href="https://hisnplatform.site/"><img src="https://img.shields.io/badge/Visit_the_live_site-hisnplatform.site-0b5a3f?style=for-the-badge&logo=googlechrome&logoColor=white&labelColor=0d1117" alt="Visit the live site: hisnplatform.site" height="44"></a>
+
 An Arabic-first security platform for Saudi small businesses. HISN checks your domains, email and
 connected services, explains every finding in plain language, shows you how to fix it step by step,
 and keeps checking until the fix is proven.
@@ -28,7 +30,7 @@ and keeps checking until the fix is proven.
 
 <br>
 
-<img src="HisnPlatform/docs/screenshots/home.jpg" alt="HISN home page in Arabic, night theme: a fortress wall lit by a flashlight showing a crack the attacker sees, next to the domain scan box" width="820">
+<a href="https://hisnplatform.site/"><img src="HisnPlatform/docs/screenshots/home.jpg" alt="HISN home page in Arabic, night theme: a fortress wall lit by a flashlight showing a crack the attacker sees, next to the domain scan box" width="820"></a>
 
 </div>
 
