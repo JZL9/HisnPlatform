@@ -14,11 +14,16 @@ EARLIER_DEMO_ORGS = ["Najd Trading (demo)", "Al-Waha Clinic (demo)", "Dar Al-Nak
 class Command(BaseCommand):
     help = "Create or reset the demo workspaces with the DNC Group story. Refused in production."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--if-empty", action="store_true", help="Keep an existing demo workspace.")
+
     def handle(self, *args, **options):
         if settings.HISN_ENV == "production" or not settings.DEMO_MODE_ENABLED:
             raise CommandError("Demo data is only allowed when HISN_DEMO_MODE is on outside production.")
         with transaction.atomic():
             demo = Organization.objects.filter(is_demo=True, name__in=DEMO_ORGS + EARLIER_DEMO_ORGS)
+            if options["if_empty"] and demo.exists():
+                return
             # Marketplace money records are protected from cascades; demo ones go first, explicitly.
             tickets = Ticket.objects.filter(organization__in=demo)
             for model in (Rating, Payout, TicketPayment):

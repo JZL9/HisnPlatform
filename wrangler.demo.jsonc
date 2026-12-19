@@ -1,0 +1,17 @@
+{
+  "name": "hisn-platform-demo",
+  "main": "cloudflare/demo.js",
+  "compatibility_date": "2026-12-19",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "demo.hisnplatform.site", "custom_domain": true }],
+  "containers": [{
+    "class_name": "HisnDemoContainer",
+    "scheduling_policy": "durable_object",
+    "images": { "base": { "dockerfile": "./HisnPlatform/Dockerfile", "build_context": "." } }
+  }],
+  "durable_objects": { "bindings": [{ "name": "HISN_DEMO", "class_name": "HisnDemoContainer" }] },
+  "exports": { "HisnDemoContainer": { "type": "durable-object", "storage": "sqlite" } },
+  "vars": { "HISN_SITE_URL": "https://demo.hisnplatform.site" }
+}

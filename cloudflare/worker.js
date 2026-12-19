@@ -32,14 +32,14 @@ export class HisnContainer extends DurableObject {
   async startAndWait() {
     const container = this.ctx.container;
     if (!container.running) {
-      container.start({ image: container.images.base, instance: "basic", enableInternet: true, env: this.environment() });
+      container.start(this.startOptions(container));
     }
     await container.setInactivityTimeout(IDLE_MS);
     const port = container.getTcpPort(8000);
     for (let attempt = 0; attempt < 120; attempt++) {
       try {
         const response = await port.fetch("http://container/healthz/", {
-          headers: { "X-Forwarded-Host": "hisnplatform.site", "X-Forwarded-Proto": "https" },
+          headers: { "X-Forwarded-Host": new URL(this.env.HISN_SITE_URL).host, "X-Forwarded-Proto": "https" },
           signal: AbortSignal.timeout(2000),
         });
         const ok = response.ok;
@@ -49,6 +49,10 @@ export class HisnContainer extends DurableObject {
       await scheduler.wait(1000);
     }
     throw new Error("HISN container did not become healthy");
+  }
+
+  startOptions(container) {
+    return { image: container.images.base, instance: "basic", enableInternet: true, env: this.environment() };
   }
 
   async fetch(request) {
