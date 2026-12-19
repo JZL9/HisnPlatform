@@ -408,15 +408,8 @@ backups and restore, and what to do when something breaks:
 
 | Document | What it covers |
 | --- | --- |
-| [Readiness](HisnPlatform/docs/readiness.md) | What is proven, and what still needs live credentials |
-| [Production readiness](HisnPlatform/docs/specs/production-readiness.md) | The production checklist, with evidence |
-| [Deployment runbook](HisnPlatform/docs/deploy.md) | Running HISN in production |
-| [Product spec](HisnPlatform/docs/master-prompt.md) | HISN 2.0 spec and phased plan |
-| [Phase progress](HisnPlatform/docs/specs/phases-progress.md) | What each phase delivered |
-| [User stories](HisnPlatform/docs/user-stories.md) | Stories and acceptance criteria |
 | [UML](HisnPlatform/docs/uml.md) | Models and flows |
 | [Wireframes](HisnPlatform/docs/wireframes/README.md) | Screen designs |
-| [Course requirements](HisnPlatform/docs/requirements.md) | Requirement checklist |
 
 ## 🔒 Security
 
