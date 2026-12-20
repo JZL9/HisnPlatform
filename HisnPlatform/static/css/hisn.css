@@ -656,8 +656,6 @@ details > summary { cursor: pointer; }
 .hero-scan:focus-within { outline: 3px solid var(--hisn-saffron); outline-offset: 3px; }
 [dir="rtl"] .hero-scan input { text-align: end; }
 @media (max-width: 479.98px) { .hero-scan { flex-direction: column; border-radius: var(--radius-lg); } .hero-scan .btn { inline-size: 100%; } }
-.trust-row { margin-block-start: 1rem; font-size: var(--text-sm); color: var(--hisn-muted); }
-.trust-row .icon { color: var(--hisn-oasis); }
 
 .fortress {
   position: relative; max-inline-size: 26rem; margin-inline: auto;

@@ -19,11 +19,6 @@
             <input class="form-control form-control-lg" id="heroDomain" name="domain" type="text" inputmode="url" autocomplete="url" maxlength="253" placeholder="example.sa" dir="ltr" required>
             <button class="btn btn-primary btn-lg text-nowrap" type="submit">{% translate "Scan my site" %}</button>
           </form>
-          <ul class="trust-row list-inline mb-0">
-            <li class="list-inline-item me-3">{% include "partials/_icon.html" with name="check" %} {% translate "No card needed" %}</li>
-            <li class="list-inline-item me-3">{% include "partials/_icon.html" with name="check" %} {% translate "Arabic first" %}</li>
-            <li class="list-inline-item">{% include "partials/_icon.html" with name="check" %} {% translate "Read-only by default" %}</li>
-          </ul>
           <button type="button" class="eye-switch" data-theme-toggle aria-pressed="false" aria-label="{% translate "Attacker's eye" %}">
             <span class="eye-half eye-night">{% include "partials/_icon.html" with name="moon" %} {% translate "Attacker's eye" %}</span>
             <span class="eye-half eye-day">{% include "partials/_icon.html" with name="sun" %} {% translate "Defender's eye" %}</span>
