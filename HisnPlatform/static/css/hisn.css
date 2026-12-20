@@ -412,7 +412,7 @@ details > summary { cursor: pointer; }
   margin-inline: auto;
 }
 .site-header .navbar-collapse.show, .site-header .navbar-collapse.collapsing { padding-block: 0.75rem 0.5rem; }
-@media (max-width: 767.98px) { .site-header .navbar { border-radius: var(--radius-lg); } }
+@media (max-width: 991.98px) { .site-header .navbar { border-radius: var(--radius-lg); } }
 .navbar-brand { display: flex; align-items: center; gap: 0.5rem; padding: 0; }
 .brand-ar { font-weight: 700; font-size: 1.4rem; line-height: 1; }
 .brand-en { font-weight: 600; letter-spacing: 0.14em; font-size: 0.78rem; color: var(--hisn-muted); }
