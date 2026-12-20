@@ -27,14 +27,15 @@ export class HisnDemoContainer extends HisnContainer {
     };
   }
 
-  startOptions(container) {
+  // The first start after a deploy resets the demo, so its story matches the deployed code.
+  startOptions(container, { newVersion = false } = {}) {
     return {
       ...super.startOptions(container),
       entrypoint: ["/bin/sh", "-ec", [
         "cd /app",
         "python manage.py migrate --noinput",
         "python manage.py createcachetable",
-        "python manage.py seed_demo --if-empty",
+        newVersion ? "python manage.py seed_demo" : "python manage.py seed_demo --if-empty",
         "exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 2 --access-logfile -",
       ].join("\n")],
     };
