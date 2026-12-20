@@ -83,7 +83,11 @@ class LandingPageTests(TestCase):
     def test_consultant_band_links_to_consultant_signup(self):
         self.assertContains(self.client.get(reverse("core:home")), f'{reverse("accounts:signup")}?path=consultant')
 
-    @override_settings(HISN_FLAGS_ON=[])
+    @override_settings(HISN_FLAGS_ON=[], HISN_FLAGS_OFF=[])
+    def test_new_home_page_is_the_default(self):
+        self.assertTemplateUsed(self.client.get(reverse("core:home")), "core/landing.html")
+
+    @override_settings(HISN_FLAGS_OFF=["landing_v2"])
     def test_flag_off_keeps_the_old_home_page(self):
         self.assertTemplateUsed(self.client.get(reverse("core:home")), "core/home.html")
 
