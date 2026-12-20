@@ -8,7 +8,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.mail import send_mail
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Avg, Case, Count, F, FloatField, Prefetch, Q, Value, When
+from django.db.models import Avg, Case, Count, F, FloatField, Prefetch, Q, Sum, Value, When
 from django.db.models.functions import Cast
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
@@ -22,7 +22,7 @@ from organizations.tenancy import workspace_required
 from staff import permissions, services
 from staff.decorators import staff_required
 from staff.models import QueueItem, StaffGroup
-from tickets.models import Rating, RatingReply, Ticket
+from tickets.models import Payout, Rating, RatingReply, Ticket
 
 from .decorators import consultant_required
 from .forms import DecisionForm, DirectoryForm, ProfileForm
@@ -30,6 +30,33 @@ from .models import ConsultantProfile
 
 
 VERIFICATION_KIND = "consultant_application"
+
+
+@flag_required("marketplace")
+@consultant_required
+@require_safe
+def overview(request):
+    """The consultant's landing page: what is waiting, what is solved and what is earned."""
+    from tickets.views import STATUS_GROUPS, group_counts, waiting_on_me
+
+    profile = ConsultantProfile.objects.filter(user=request.user).first()
+    if profile is None or profile.status != ConsultantProfile.Status.VERIFIED:
+        return redirect("consultants:home")
+    tickets = Ticket.objects.filter(consultant__user=request.user)
+    counts = group_counts(tickets)
+    open_count = counts["new"] + counts["quoted"] + counts["active"] + counts["review"] + counts["support"]
+    payouts = Payout.objects.filter(ticket__consultant__user=request.user).aggregate(
+        owed=Sum("net_halalas", filter=~Q(status=Payout.Status.PAID), default=0),
+        paid=Sum("net_halalas", filter=Q(status=Payout.Status.PAID), default=0),
+    )
+    labels = {key: label for key, label, _statuses in STATUS_GROUPS}
+    return render(request, "consultants/overview.html", {
+        "profile": profile, "counts": counts, "labels": labels,
+        "solved": tickets.filter(status=Ticket.Status.CLOSED).count(), "open_count": open_count,
+        "payouts": payouts,
+        "needs_reply": tickets.filter(waiting_on_me(True)).select_related("organization").order_by("waiting_since")[:6],
+        "recent": tickets.select_related("organization").order_by("-updated_at")[:5],
+    })
 
 
 @consultant_required

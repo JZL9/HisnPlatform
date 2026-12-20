@@ -319,7 +319,58 @@ def build(consultant):
     clinic_domain.mark_verified()
     clinic_domain.save()
     _check(clinic, clinic_domain, "clinic", owner, _local(2, 20, 40), trigger="manual")
+    _open_tickets(consultant, owner, dnc, clinic, now)
     return dnc, clinic
+
+
+def _open_tickets(consultant, owner, dnc, clinic, now):
+    """Live consultation work, so the consultant overview, ticket tabs and conversations are not empty.
+
+    Each ticket sits at a different step: a new request, a quote waiting for payment, paid work where
+    the client wrote last, and finished work waiting for the client to confirm.
+    """
+    from tickets.models import Ticket, TicketMessage, TicketPayment
+
+    profile = consultant.consultantprofile
+    hours = lambda n: now - timedelta(hours=n)  # noqa: E731
+    stories = [
+        (clinic, "Our booking site shows a certificate warning", Ticket.Status.REQUESTED, None, True, [
+            (5, owner, False, "Patients see a certificate warning when they open rawdahdental.example to book. "
+                              "HISN says the certificate expires soon and TLS 1.0 is still on. Can you help this week?"),
+        ]),
+        (dnc, "Review the phishing practice results with our team", Ticket.Status.QUOTED, 90000, False, [
+            (30, owner, False, "Three of our staff clicked the practice email. Could you run a short session with them?"),
+            (26, consultant, True, "Happy to. A one-hour session online with examples from your own results: 900 SAR."),
+        ]),
+        (dnc, "Turn on DMARC enforcement for dncgroup.example", Ticket.Status.IN_PROGRESS, 120000, True, [
+            (52, owner, False, "We are at p=none and HISN keeps flagging it. We want to move to reject without "
+                               "breaking our invoices from the accounting system."),
+            (50, consultant, True, "Paid, thank you. First I will read two weeks of DMARC reports to find every sender."),
+            (20, consultant, True, "Found it: the accounting system sends from its own server without DKIM. "
+                                   "Please ask them to enable DKIM signing for your domain and send me the record."),
+            (3, owner, False, "Lama got the DKIM record from them. It is selector acc1. What is the next step?"),
+        ]),
+        (clinic, "Hide the server version on the clinic website", Ticket.Status.RESOLVED, 45000, False, [
+            (40, owner, False, "The scan says our web server shows its version. Can you hide it?"),
+            (38, consultant, True, "Yes, 450 SAR, it takes an hour."),
+            (12, consultant, True, "Done: server tokens are off and the X-Powered-By header is removed. "
+                                   "Run a recheck in HISN and confirm here if it shows green."),
+        ]),
+    ]
+    for organization, title, status, quote, waiting_for_consultant, conversation in stories:
+        first = hours(conversation[0][0])
+        last = hours(conversation[-1][0])
+        with at(first):
+            ticket = Ticket.objects.create(
+                organization=organization, consultant=profile, opened_by=owner, title=title, status=status,
+                quote_halalas=quote, waiting_for_consultant=waiting_for_consultant, updated_at=last, waiting_since=last)
+        for age, author, by_consultant, body in conversation:
+            with at(hours(age)):
+                TicketMessage.objects.create(ticket=ticket, author=author, by_consultant=by_consultant, body=body)
+        if status in (Ticket.Status.IN_PROGRESS, Ticket.Status.RESOLVED):
+            TicketPayment.objects.create(ticket=ticket, checkout_id=uuid.uuid4(),
+                                         checkout_url="https://checkout.example/demo",
+                                         provider_payment_id=uuid.uuid4(), paid_at=hours(conversation[1][0]))
 
 
 def _weekly_history(organization, owner):

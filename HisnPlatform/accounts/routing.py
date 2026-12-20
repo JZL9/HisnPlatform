@@ -3,6 +3,8 @@
 from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from core.flags import flag_enabled
+
 from .models import AccountType
 
 AREAS = {
@@ -16,7 +18,10 @@ def home_for(user):
     if user.account_type == AccountType.STAFF:
         return reverse("staff:dashboard")
     if user.account_type == AccountType.CONSULTANT:
-        return reverse("consultants:home")
+        from consultants.models import ConsultantProfile
+
+        verified = ConsultantProfile.objects.filter(user=user, status=ConsultantProfile.Status.VERIFIED).exists()
+        return reverse("consultants:overview" if verified and flag_enabled("marketplace") else "consultants:home")
     return reverse("core:overview")
 
 

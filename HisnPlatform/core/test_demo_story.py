@@ -43,7 +43,7 @@ class DemoStoryTests(TestCase):
         targets = Target.objects.filter(campaign__organization=company)
         self.assertEqual(targets.count(), 14)
         self.assertEqual(targets.filter(clicked_at__isnull=False).count(), 3)
-        ticket = Ticket.objects.get(organization=company)
+        ticket = Ticket.objects.get(organization=company, status=Ticket.Status.CLOSED)
         self.assertEqual(ticket.status, Ticket.Status.CLOSED)
         self.assertEqual(ticket.payout.commission_halalas, ticket.quote_halalas // 5)
         self.assertEqual(ticket.rating.stars, 5)
@@ -52,5 +52,5 @@ class DemoStoryTests(TestCase):
     def test_seeding_again_resets_cleanly(self):
         call_command("seed_demo", stdout=StringIO())
         self.assertEqual(Organization.objects.filter(name=COMPANY).count(), 1)
-        self.assertEqual(Ticket.objects.count(), 1)
+        self.assertEqual(Ticket.objects.count(), 5)
         self.assertGreater(CheckRun.objects.count(), 0)

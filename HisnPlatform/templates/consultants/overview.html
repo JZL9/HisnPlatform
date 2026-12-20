@@ -1,0 +1,83 @@
+{% extends "app_base.html" %}
+{% load i18n hisn %}
+{% block title %}{% translate "Overview" %}{% endblock %}
+{% block app_content %}
+  <h1 class="h3 mb-1">{% blocktranslate with name=profile.display_name %}Welcome, {{ name }}{% endblocktranslate %}</h1>
+  <p class="text-muted-hisn mb-4">{% translate "Your consultation requests, conversations and earnings in one place." %}</p>
+
+  <div class="dash" data-consultant-overview>
+    <a class="glass pane span-3 consult-stat{% if counts.new %} is-hot{% endif %}" href="{% url 'consultants:consultant_tickets:index' %}?tab=new" data-count="new">
+      <span class="stat-label">{% translate "New requests" %}</span>
+      <span class="stat-value"><bdi>{{ counts.new }}</bdi></span>
+      <span class="small text-muted-hisn">{% translate "Waiting for your quote" %}</span>
+    </a>
+    <a class="glass pane span-3 consult-stat" href="{% url 'consultants:consultant_tickets:index' %}?tab=active" data-count="active">
+      <span class="stat-label">{% translate "In progress" %}</span>
+      <span class="stat-value"><bdi>{{ counts.active }}</bdi></span>
+      <span class="small text-muted-hisn">{% blocktranslate count n=counts.quoted %}{{ n }} waiting for payment{% plural %}{{ n }} waiting for payment{% endblocktranslate %}</span>
+    </a>
+    <a class="glass pane span-3 consult-stat" href="{% url 'consultants:consultant_tickets:index' %}?tab=review" data-count="review">
+      <span class="stat-label">{% translate "Awaiting confirmation" %}</span>
+      <span class="stat-value"><bdi>{{ counts.review }}</bdi></span>
+      <span class="small text-muted-hisn">{% translate "You marked them solved" %}</span>
+    </a>
+    <a class="glass pane span-3 consult-stat" href="{% url 'consultants:consultant_tickets:index' %}?tab=closed" data-count="solved">
+      <span class="stat-label">{% translate "Solved" %}</span>
+      <span class="stat-value tone-good"><bdi>{{ solved }}</bdi></span>
+      <span class="small text-muted-hisn">{% blocktranslate count n=open_count %}{{ n }} still open{% plural %}{{ n }} still open{% endblocktranslate %}</span>
+    </a>
+
+    <section class="glass pane span-7" aria-labelledby="needsReply">
+      <h2 class="pane-title" id="needsReply">{% translate "Needs your reply" %}<a href="{% url 'consultants:consultant_tickets:conversations' %}">{% translate "All conversations" %}</a></h2>
+      {% if needs_reply %}
+        <ul class="list-group list-group-flush">
+          {% for ticket in needs_reply %}
+            <li class="list-group-item px-0 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="min-w-0">
+                <a class="fw-semibold text-break" href="{% url 'consultants:consultant_tickets:conversation' ticket.pk %}">{{ ticket.title }}</a>
+                <p class="small text-muted-hisn mb-0">{{ ticket.organization.name }} · <time datetime="{{ ticket.waiting_since|date:'c' }}">{% blocktranslate with since=ticket.waiting_since|timesince %}waiting {{ since }}{% endblocktranslate %}</time></p>
+              </div>
+              <span class="badge {% if ticket.status == 'requested' %}text-bg-warning{% else %}text-bg-success{% endif %}">{% if ticket.status == 'requested' %}{% translate "Send a quote" %}{% else %}{% translate "Reply" %}{% endif %}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        {% translate "You are all caught up" as empty_title %}
+        {% translate "New requests and client messages that wait for you appear here." as empty_text %}
+        {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+      {% endif %}
+    </section>
+
+    <div class="span-5 d-flex flex-column gap-3">
+      <section class="glass pane" aria-labelledby="earnings">
+        <h2 class="pane-title" id="earnings">{% translate "Earnings" %}<a href="{% url 'consultants:payouts' %}">{% translate "Payouts" %}</a></h2>
+        <div class="d-flex flex-wrap gap-4">
+          <div><p class="stat-label mb-1">{% translate "Owed to you" %}</p><p class="h4 mb-0">{% riyal payouts.owed|sar %}</p></div>
+          <div><p class="stat-label mb-1">{% translate "Paid" %}</p><p class="h4 mb-0">{% riyal payouts.paid|sar %}</p></div>
+        </div>
+      </section>
+      <section class="glass pane" aria-labelledby="ratingTitle">
+        <h2 class="pane-title" id="ratingTitle">{% translate "Rating" %}</h2>
+        {% if profile.rating_count %}
+          <p class="mb-0">{% include "partials/_stars.html" with value=profile.rating_average %} <bdi>{{ profile.rating_average|floatformat:1 }}</bdi> · {% blocktranslate count n=profile.rating_count %}{{ n }} rating{% plural %}{{ n }} ratings{% endblocktranslate %}</p>
+        {% else %}
+          <p class="small text-muted-hisn mb-0">{% translate "Clients can rate you once a ticket is closed." %}</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <section class="glass pane span-12" aria-labelledby="recentTickets">
+      <h2 class="pane-title" id="recentTickets">{% translate "Latest tickets" %}<a href="{% url 'consultants:consultant_tickets:index' %}">{% translate "All tickets" %}</a></h2>
+      <ul class="list-group list-group-flush">
+        {% for ticket in recent %}
+          <li class="list-group-item px-0 d-flex flex-wrap justify-content-between gap-2">
+            <div class="min-w-0"><a class="text-break" href="{% url 'consultants:consultant_tickets:detail' ticket.pk %}">{{ ticket.title }}</a> <span class="small text-muted-hisn">· {{ ticket.organization.name }}</span></div>
+            <span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item px-0">{% translate "No consultation tickets yet." %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+{% endblock %}

@@ -2,11 +2,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db.models import Count, OuterRef, Q, Subquery
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext as _, gettext_lazy
 from django.views.decorators.http import require_http_methods, require_safe
 
 from billing import moyasar
@@ -57,13 +58,50 @@ def _ticket_scope(request):
     raise PermissionDenied
 
 
+S = Ticket.Status
+# Tabs on the ticket list and the counts on the consultant overview: each status belongs to one group.
+STATUS_GROUPS = (
+    ("new", gettext_lazy("New requests"), (S.REQUESTED,)),
+    ("quoted", gettext_lazy("Waiting for payment"), (S.QUOTED,)),
+    ("active", gettext_lazy("In progress"), (S.IN_PROGRESS,)),
+    ("review", gettext_lazy("Awaiting confirmation"), (S.RESOLVED,)),
+    ("closed", gettext_lazy("Closed"), (S.CLOSED, S.DECLINED, S.CANCELLED, S.REFUNDED)),
+    ("support", gettext_lazy("With customer service"), (S.DISPUTED, S.ESCALATED)),
+)
+
+
+def group_counts(tickets):
+    """``{group: count}`` for the tabs, in one query."""
+    totals = tickets.aggregate(**{key: Count("pk", filter=Q(status__in=statuses)) for key, _l, statuses in STATUS_GROUPS})
+    return totals
+
+
+def waiting_on_me(by_consultant):
+    """Tickets whose next step belongs to this side."""
+    if by_consultant:
+        return Q(status=S.REQUESTED) | Q(status=S.IN_PROGRESS, waiting_for_consultant=True)
+    return Q(status__in=(S.QUOTED, S.RESOLVED)) | Q(status=S.IN_PROGRESS, waiting_for_consultant=False)
+
+
 @flag_required("marketplace")
 @login_required
 @require_safe
 def index(request):
-    tickets = _ticket_scope(request).select_related("consultant", "organization")
+    scope = _ticket_scope(request)
+    counts = group_counts(scope)
+    tab = request.GET.get("tab", "")
+    groups = {key: statuses for key, _label, statuses in STATUS_GROUPS}
+    tickets = scope.select_related("consultant", "organization")
+    if tab in groups:
+        tickets = tickets.filter(status__in=groups[tab])
+    else:
+        tab = ""
     page = Paginator(tickets, 25).get_page(request.GET.get("page"))
-    return render(request, "tickets/index.html", {"page": page})
+    tabs = [(key, label, counts[key]) for key, label, _statuses in STATUS_GROUPS]
+    return render(request, "tickets/index.html", {
+        "page": page, "tabs": tabs, "tab": tab, "total": sum(counts.values()),
+        "waiting": set(scope.filter(waiting_on_me(request.user.is_consultant)).values_list("pk", flat=True)),
+    })
 
 
 def _available_forms(ticket, by_consultant):
@@ -245,3 +283,69 @@ def resolution(request, pk):
         "ticket": ticket, "item": item, "form": form if refund is None else None,
         "refund": refund, "can_approve": can_approve,
     }, status=400 if request.method == "POST" else 200)
+
+
+def _conversation_route(by_consultant):
+    return "consultants:consultant_tickets:conversation" if by_consultant else "tickets:conversation"
+
+
+@flag_required("marketplace")
+@login_required
+@require_http_methods(["GET", "POST"])
+def conversations(request, pk=None):
+    """One inbox of ticket conversations: the list on one side, the chosen ticket's chat on the other.
+
+    Every action here follows the same rules as the ticket page (messages only once the ticket is paid,
+    a fixed quote to accept a request); payment itself stays on the ticket page.
+    """
+    scope = _ticket_scope(request)
+    by_consultant = request.user.is_consultant
+    can_write = by_consultant or request.membership.role in {Role.OWNER, Role.ANALYST}
+    route = _conversation_route(by_consultant)
+    form = None
+    if request.method == "POST":
+        if not can_write or pk is None:
+            raise PermissionDenied
+        action = request.POST.get("action")
+        with transaction.atomic():
+            ticket = get_object_or_404(scope.select_for_update(of=("self",)), pk=pk)
+            if action in TRANSITIONS.get((ticket.status, by_consultant), {}):
+                transition(ticket, request.user, by_consultant, action)
+                return redirect(route, pk=pk)
+            form_spec = _available_forms(ticket, by_consultant).get(action) if action in {"accept", "message"} else None
+            if not form_spec:
+                return HttpResponse(_("This action is unavailable for the ticket."), status=409)
+            form = form_spec[0](request.POST)
+            if form.is_valid():
+                _save_form(ticket, request.user, by_consultant, action, form)
+                return redirect(route, pk=pk)
+            failed_action = action
+
+    last = TicketMessage.objects.filter(ticket=OuterRef("pk")).order_by("-created_at", "-pk")
+    items = (scope.select_related("consultant", "organization")
+             .annotate(last_body=Subquery(last.values("body")[:1]), last_at=Subquery(last.values("created_at")[:1]))
+             .order_by("-updated_at", "-pk"))
+    waiting = set(scope.filter(waiting_on_me(by_consultant)).values_list("pk", flat=True))
+    if pk is None:
+        first = items.first()
+        if first is None:
+            return render(request, "tickets/conversations.html", {"items": [], "ticket": None})
+        return redirect(route, pk=first.pk)
+    ticket = get_object_or_404(items, pk=pk)
+    forms = _available_forms(ticket, by_consultant) if can_write else {}
+    context = {
+        "items": items[:100], "ticket": ticket, "waiting": waiting, "by_consultant": by_consultant,
+        "thread": ticket.messages.select_related("author").order_by("created_at", "pk"),
+        "can_write": can_write, "route": route, "can_report": flag_enabled("moderation"),
+        "actions": [(name, label) for name, (_status, label) in
+                    (TRANSITIONS.get((ticket.status, by_consultant), {}) if can_write else {}).items()],
+        "quote_form": (form if form is not None and failed_action == "accept" else QuoteForm())
+        if "accept" in forms else None,
+        "message_form": (form if form is not None and failed_action == "message" else MessageForm())
+        if "message" in forms else None,
+        "live": ticket.status in MESSAGE_STATES,
+        "detail_url": reverse("consultants:consultant_tickets:detail" if by_consultant else "tickets:detail", args=[pk]),
+    }
+    if request.headers.get("HX-Request") and request.GET.get("part") == "thread":
+        return render(request, "tickets/_thread.html", context)
+    return render(request, "tickets/conversations.html", context, status=400 if form is not None else 200)

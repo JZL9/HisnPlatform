@@ -131,7 +131,9 @@ def demo_login(request):
     if user.account_type == "consultant":  # consultants have no workspace
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         messages.info(request, _("You are in the demo as a consultant. Everything here is sample data."))
-        return redirect("consultants:home")
+        from accounts.routing import home_for
+
+        return redirect(home_for(user))
     membership = user.memberships.filter(organization__is_demo=True).select_related("organization").order_by("organization__created_at").first()
     if membership is None:
         messages.error(request, _("The demo data has not been loaded on this server."))

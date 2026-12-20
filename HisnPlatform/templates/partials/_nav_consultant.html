@@ -1,14 +1,17 @@
 {% load i18n hisn %}
-{% with url_name=request.resolver_match.url_name app=request.resolver_match.app_name %}
 {% flag "marketplace" as marketplace_on %}
+{% with url_name=request.resolver_match.url_name app=request.resolver_match.app_name namespace=request.resolver_match.namespace %}
 <ul class="nav flex-column gap-1 app-nav" data-nav="primary">
-  {% if DEMO_MODE_ENABLED and marketplace_on %}
-  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'home' %} active" aria-current="page{% endif %}" href="{% url 'consultants:home' %}">{% include "partials/_icon.html" with name="user" %}<span>{% translate "Consultant profile" %}</span></a></li>
-  <li class="nav-item"><a class="nav-link{% if app == 'consultant_tickets' %} active" aria-current="page{% endif %}" href="{% url 'consultants:consultant_tickets:index' %}">{% include "partials/_icon.html" with name="list" %}<span>{% translate "Tickets" %}</span></a></li>
-  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'payouts' %} active" aria-current="page{% endif %}" href="{% url 'consultants:payouts' %}">{% include "partials/_icon.html" with name="card" %}<span>{% translate "Payouts" %}</span></a></li>
+  {% if marketplace_on %}{% consultant_waiting as nav_waiting %}
+  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'overview' %} active" aria-current="page{% endif %}" href="{% url 'consultants:overview' %}">{% include "partials/_icon.html" with name="home" %}<span>{% translate "Overview" %}</span></a></li>
+  <li class="nav-item"><a class="nav-link{% if namespace == 'consultants:consultant_tickets' and url_name == 'index' or namespace == 'consultants:consultant_tickets' and url_name == 'detail' %} active" aria-current="page{% endif %}" href="{% url 'consultants:consultant_tickets:index' %}">{% include "partials/_icon.html" with name="list" %}<span>{% translate "Tickets" %}</span></a></li>
+  <li class="nav-item"><a class="nav-link{% if namespace == 'consultants:consultant_tickets' and url_name == 'conversations' or namespace == 'consultants:consultant_tickets' and url_name == 'conversation' %} active" aria-current="page{% endif %}" href="{% url 'consultants:consultant_tickets:conversations' %}">{% include "partials/_icon.html" with name="mail" %}<span>{% translate "Conversations" %}</span>{% if nav_waiting %}<span class="badge rounded-pill text-bg-danger ms-auto" data-nav-waiting>{{ nav_waiting }}</span>{% endif %}</a></li>
+  <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'home' %} active" aria-current="page{% endif %}" href="{% url 'consultants:home' %}">{% include "partials/_icon.html" with name="user-check" %}<span>{% translate "Consultant profile" %}</span></a></li>
   {% else %}
   <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'home' %} active" aria-current="page{% endif %}" href="{% url 'consultants:home' %}">{% include "partials/_icon.html" with name="list" %}<span>{% translate "Tickets" %}</span></a></li>
+  {% endif %}
   <li class="nav-item"><a class="nav-link{% if app == 'consultants' and url_name == 'payouts' %} active" aria-current="page{% endif %}" href="{% url 'consultants:payouts' %}">{% include "partials/_icon.html" with name="card" %}<span>{% translate "Payouts" %}</span></a></li>
+  {% if not DEMO_MODE_ENABLED or not marketplace_on %}
   <li class="nav-item"><a class="nav-link{% if app == 'accounts' %} active" aria-current="page{% endif %}" href="{% url 'accounts:profile' %}">{% include "partials/_icon.html" with name="user" %}<span>{% translate "My account" %}</span></a></li>
   {% endif %}
 </ul>
