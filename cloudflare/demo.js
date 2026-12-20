@@ -43,8 +43,8 @@ export class HisnDemoContainer extends HisnContainer {
 
 export default {
   fetch(request, env) {
-    const { pathname } = new URL(request.url);
-    if (pathname === "/") return Response.redirect(new URL("/demo/", request.url), 302);
+    const url = new URL(request.url);
+    const { pathname } = url;
     if (pathname === "/accounts/login/" && request.method === "GET") {
       return Response.redirect(new URL("/demo/", request.url), 302);
     }
@@ -55,6 +55,10 @@ export default {
     ) return new Response("Unavailable in the demo", { status: 404 });
     if (!env.DATABASE_URL || !env.DJANGO_SECRET_KEY || !env.CREDENTIALS_ENCRYPTION_KEY) {
       return new Response("Demo setup is in progress", { status: 503 });
+    }
+    if (pathname === "/") {
+      url.pathname = "/demo/";
+      request = new Request(url, request);
     }
     return env.HISN_DEMO.getByName("demo").fetch(request);
   },
