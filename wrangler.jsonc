@@ -1,5 +1,6 @@
 {
-  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+    "keep_vars": true,
+"$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
   "name": "hisn-platform",
   "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-19",
