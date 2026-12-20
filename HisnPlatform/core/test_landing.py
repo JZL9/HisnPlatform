@@ -26,6 +26,14 @@ def _words(text):
 class LandingPageTests(TestCase):
     """UX1."""
 
+    @override_settings(DEMO_MODE_ENABLED=False, HOSTED_DEMO_URL="https://demo.hisnplatform.site/")
+    def test_direct_demo_url_redirects_to_hosted_demo(self):
+        self.assertRedirects(
+            self.client.get(reverse("core:demo")),
+            settings.HOSTED_DEMO_URL,
+            fetch_redirect_response=False,
+        )
+
     def test_headline_is_short_in_both_languages_with_one_primary_action(self):
         for language in ("ar", "en"):
             with self.subTest(language=language):

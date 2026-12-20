@@ -113,6 +113,8 @@ def terms(request):
 
 
 def demo(request):
+    if settings.HOSTED_DEMO_URL:
+        return redirect(settings.HOSTED_DEMO_URL)
     available = settings.DEMO_MODE_ENABLED and get_user_model().objects.filter(username__in=DEMO_USERS.values()).exists()
     return render(request, "core/demo.html", {"demo_available": available})
 
