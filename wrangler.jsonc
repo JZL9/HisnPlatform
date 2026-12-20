@@ -9,7 +9,7 @@
     { "pattern": "hisnplatform.site", "custom_domain": true },
     { "pattern": "www.hisnplatform.site", "custom_domain": true }
   ],
-  "triggers": { "crons": ["*/15 * * * *"] },
+  "triggers": { "crons": ["* * * * *"] },
   "containers": [
     {
       "class_name": "HisnContainer",
@@ -36,7 +36,13 @@
     "HISN_TRUSTED_PROXY_HEADER": "X-Real-IP",
     "HISN_SITE_URL": "https://hisnplatform.site",
     "HISN_HOSTED_DEMO_URL": "https://demo.hisnplatform.site/",
-    "HISN_FLAGS_ON": "brandwatch,awareness,moderation,extension",
+    "HISN_FLAGS_ON": "landing_v2,marketplace,scan_ai,mailguard,awareness,brandwatch,pentest,moderation,extension",
+    "DEEPSEEK_ENABLED": "true",
+    "DEEPSEEK_MODEL": "deepseek-flash",
+    "DEEPSEEK_BUDGET_USD": "5.00",
+    "PENTEST_ENGINE": "mock",
+    "HISN_SECURITY_CONTACT": "mailto:security@hisnplatform.site",
+    "HISN_CONTACT_INBOX": "security@hisnplatform.site",
     "DJANGO_ADMIN_URL": "ops-admin/",
     "WEB_CONCURRENCY": "2",
     "POSTGRES_CONN_MAX_AGE": "0",

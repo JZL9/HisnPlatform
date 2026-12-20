@@ -15,9 +15,13 @@ from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
+from dotenv import dotenv_values
+
 
 ROOT = Path(__file__).resolve().parent.parent
-ORIGIN = os.environ.get("HISN_DEMO_ORIGIN", "http://127.0.0.1:8000").rstrip("/")
+LOCAL_SETTINGS = dotenv_values(ROOT / "HisnPlatform" / ".env")
+ORIGIN = (os.environ.get("HISN_DEMO_ORIGIN") or LOCAL_SETTINGS.get("HISN_SITE_URL")
+          or "http://127.0.0.1:8000").rstrip("/")
 CLIENT = ROOT / "HisnPlatform" / "extension" / "client"
 DEMO_DIR = ROOT / "dist" / "hisn-extension-demo"
 EXTENSION_DIR = DEMO_DIR / "extension"
@@ -73,7 +77,7 @@ def main():
                 raise RuntimeError("The local HISN demo is not responding.")
     except (URLError, HTTPError, TimeoutError) as exc:
         raise RuntimeError(
-            "Start the HISN server at http://127.0.0.1:8000 first, then run this launcher again."
+            "Start the HISN server at " + ORIGIN + " first, then run this launcher again."
         ) from exc
     build_extension()
     if args.keep_profile:
