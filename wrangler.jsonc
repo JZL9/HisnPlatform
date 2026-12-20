@@ -36,6 +36,7 @@
     "HISN_TRUSTED_PROXY_HEADER": "X-Real-IP",
     "HISN_SITE_URL": "https://hisnplatform.site",
     "HISN_HOSTED_DEMO_URL": "https://demo.hisnplatform.site/",
+    "HISN_FLAGS_ON": "brandwatch,awareness,moderation,extension",
     "DJANGO_ADMIN_URL": "ops-admin/",
     "WEB_CONCURRENCY": "2",
     "POSTGRES_CONN_MAX_AGE": "0",
