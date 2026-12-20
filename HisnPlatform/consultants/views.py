@@ -49,9 +49,12 @@ def overview(request):
         owed=Sum("net_halalas", filter=~Q(status=Payout.Status.PAID), default=0),
         paid=Sum("net_halalas", filter=Q(status=Payout.Status.PAID), default=0),
     )
+    # The stored rating fields on the profile are not kept up to date; count the public ratings, as the directory does.
+    rating = Rating.objects.filter(ticket__consultant=profile, visibility=Rating.Visibility.PUBLIC).aggregate(
+        count=Count("pk"), average=Avg("stars"))
     labels = {key: label for key, label, _statuses in STATUS_GROUPS}
     return render(request, "consultants/overview.html", {
-        "profile": profile, "counts": counts, "labels": labels,
+        "profile": profile, "counts": counts, "labels": labels, "rating": rating,
         "solved": tickets.filter(status=Ticket.Status.CLOSED).count(), "open_count": open_count,
         "payouts": payouts,
         "needs_reply": tickets.filter(waiting_on_me(True)).select_related("organization").order_by("waiting_since")[:6],

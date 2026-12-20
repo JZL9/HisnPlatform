@@ -58,8 +58,8 @@
       </section>
       <section class="glass pane" aria-labelledby="ratingTitle">
         <h2 class="pane-title" id="ratingTitle">{% translate "Rating" %}</h2>
-        {% if profile.rating_count %}
-          <p class="mb-0">{% include "partials/_stars.html" with value=profile.rating_average %} <bdi>{{ profile.rating_average|floatformat:1 }}</bdi> · {% blocktranslate count n=profile.rating_count %}{{ n }} rating{% plural %}{{ n }} ratings{% endblocktranslate %}</p>
+        {% if rating.count %}
+          <p class="mb-0">{% include "partials/_stars.html" with value=rating.average %} <bdi>{{ rating.average|floatformat:1 }}</bdi> · {% blocktranslate count n=rating.count %}{{ n }} rating{% plural %}{{ n }} ratings{% endblocktranslate %}</p>
         {% else %}
           <p class="small text-muted-hisn mb-0">{% translate "Clients can rate you once a ticket is closed." %}</p>
         {% endif %}

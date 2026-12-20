@@ -9,7 +9,7 @@ from consultants.models import ConsultantProfile
 from core.testing import add_member, make_user, make_workspace, use_workspace
 from organizations.models import Role
 
-from .models import Payout, Ticket, TicketMessage, TicketPayment
+from .models import Payout, Rating, Ticket, TicketMessage, TicketPayment
 
 S = Ticket.Status
 
@@ -69,6 +69,18 @@ class ConsultantWorkspaceTests(TestCase):
         self.assertEqual({t.pk for t in response.context["needs_reply"]}, {self.new.pk, self.active.pk})
         self.assertNotContains(response, "Not yours")
         self.assertContains(response, 'data-nav-waiting>2<')
+
+    def test_overview_shows_public_ratings_only(self):
+        self.client.force_login(self.consultant)
+        self.assertContains(self.client.get(reverse("consultants:overview")), "Clients can rate you")
+        rating = Rating.objects.create(ticket=self.closed, author=self.owner, stars=4, expertise=4, communication=4,
+                                       timeliness=4, comment="Good work.")
+        self.assertEqual(self.client.get(reverse("consultants:overview")).context["rating"]["count"], 0)
+        rating.make_public()
+        response = self.client.get(reverse("consultants:overview"))
+        self.assertEqual(response.context["rating"]["count"], 1)
+        self.assertContains(response, "4.0")
+        self.assertContains(response, "1 rating")
 
     def test_unverified_consultant_is_sent_to_the_profile(self):
         self.client.force_login(self.other)
