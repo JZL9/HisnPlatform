@@ -465,6 +465,36 @@
       update();
     }
 
+    // ---- Site header: tucks away while scrolling down, returns on any scroll up.
+    var header = document.querySelector(".site-header");
+    if (header) {
+      var lastY = window.scrollY;
+      var headerTicking = false;
+      var keepShown = function () {
+        return header.contains(document.activeElement) || header.querySelector(".navbar-collapse.show, .navbar-collapse.collapsing");
+      };
+      var tuck = function () {
+        headerTicking = false;
+        var y = Math.max(window.scrollY, 0);
+        var delta = y - lastY;
+        if (Math.abs(delta) < 6) {
+          return;
+        }
+        var hide = delta > 0 && y > header.offsetHeight + 40 && !keepShown();
+        header.classList.toggle("is-tucked", hide);
+        lastY = y;
+      };
+      window.addEventListener("scroll", function () {
+        if (!headerTicking) {
+          headerTicking = true;
+          window.requestAnimationFrame(tuck);
+        }
+      }, { passive: true });
+      header.addEventListener("focusin", function () {
+        header.classList.remove("is-tucked");
+      });
+    }
+
     document.querySelectorAll("[data-soft-scroll]").forEach(setUpSoftScroll);
     setUpDialogButtons();
   });

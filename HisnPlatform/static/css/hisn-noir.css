@@ -145,6 +145,10 @@ textarea.form-control { border-radius: var(--radius-md); }
   .site-header .navbar { view-transition-name: site-header; }
 }
 html[data-theme-shift] .site-header .navbar { view-transition-name: none; }
+/* Tucks away while scrolling down (hisn.js), back on scroll up. */
+.site-header { transition: transform 0.3s var(--ease-out, ease); }
+.site-header.is-tucked { transform: translateY(calc(-100% - 0.5rem)); }
+@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
 
 /* ---------- Headings: bold line + light second line ---------- */
 .hero-title .light, h1 .light, h2 .light { font-weight: 300; display: block; }
