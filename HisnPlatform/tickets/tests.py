@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from accounts.models import AccountType
 from consultants.models import ConsultantProfile
+from core.demo_extras import DEMO_CONSULTANT
 from core.testing import add_member, make_user, make_workspace, use_workspace
 from findings.models import Finding
 from organizations.models import AuditEvent, Role
@@ -132,6 +133,35 @@ class TicketTests(TestCase):
         self.assertEqual(ticket.status, Ticket.Status.DECLINED)
         self.act(ticket, self.consultant, "accept", 409)
         self.act(ticket, self.owner, "confirm", 409)
+
+    @override_settings(DEMO_MODE_ENABLED=True)
+    def test_demo_quote_closes_with_simulated_payout(self):
+        self.consultant.username = DEMO_CONSULTANT
+        self.consultant.save(update_fields=["username"])
+        real_ticket = self.open_ticket()
+        self.quote(real_ticket)
+        self.act(real_ticket, self.owner, "simulate_payment", 403)
+        self.assertFalse(real_ticket.is_paid)
+
+        self.organization.is_demo = True
+        self.organization.save(update_fields=["is_demo"])
+        ticket = self.open_ticket()
+        self.quote(ticket)
+        self.act(ticket, self.viewer, "simulate_payment", 403)
+        self.act(ticket, self.owner, "simulate_payment")
+        self.assertEqual(ticket.status, Ticket.Status.IN_PROGRESS)
+        self.assertTrue(ticket.is_paid)
+        self.act(ticket, self.owner, "simulate_payment", 403)
+        self.act(ticket, self.consultant, "resolve")
+        with patch("tickets.payout_jobs.queue_send") as queue_send:
+            self.act(ticket, self.owner, "confirm")
+        queue_send.assert_not_called()
+        self.assertEqual(ticket.payout.status, Payout.Status.PAID)
+        self.assertEqual(ticket.payout.net_halalas, 16_000)
+        self.client.force_login(self.consultant)
+        payouts_url = reverse("consultants:payouts")
+        self.assertContains(self.client.get(payouts_url), f"DEMO-{ticket.pk}")
+        self.assertEqual(self.client.post(payouts_url).status_code, 403)
 
     def test_tenancy_applies_to_lists_threads_actions_and_finding_selection(self):
         foreign_finding = Finding.objects.create(organization=self.foreign_org, fingerprint="foreign")

@@ -9,7 +9,7 @@
     <p><span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span></p>
     {% if ticket.quote_halalas %}
       <p>{% riyal ticket.quote_halalas|sar as amount %}{% blocktranslate %}Fixed quote: {{ amount }}{% endblocktranslate %}</p>
-      {% if demo_payment %}<p class="small text-body-secondary" data-demo-payment>{% translate "In a real workspace you would accept this quote and pay through Moyasar here. The demo never charges anything." %}</p>{% endif %}
+      {% if demo_payment %}<p class="small text-body-secondary" data-demo-payment>{% translate "Accept the quote to practice paying. No money moves in the demo." %}</p>{% endif %}
     {% endif %}
     {% if ticket.refund %}
       <p>{{ ticket.refund.get_status_display }} · {% riyal ticket.refund.amount_halalas|sar %}</p>
@@ -24,7 +24,7 @@
     {% if user.is_company and ticket.finding.organization_id == workspace.pk %}
       <p>{% translate "Related finding" %} <a href="{% url 'findings:detail' ticket.finding_id %}">{{ ticket.finding }}</a></p>
     {% endif %}
-    {% if actions or can_pay or can_cancel %}
+    {% if actions or can_pay or demo_payment or can_cancel %}
       <form method="post" class="d-flex flex-wrap gap-2 mb-4">
         {% csrf_token %}
         {% for action, label in actions %}
@@ -35,6 +35,9 @@
           {% if ticket.payment %}
             <button class="btn btn-outline-secondary" name="action" value="refresh_payment">{% translate "Check payment status" %}</button>
           {% endif %}
+        {% endif %}
+        {% if demo_payment %}
+          <button class="btn btn-primary" name="action" value="simulate_payment">{% translate "Simulate payment" %}</button>
         {% endif %}
         {% if can_cancel %}
           <button class="btn btn-outline-secondary" name="action" value="cancel">{% translate "Cancel ticket" %}</button>

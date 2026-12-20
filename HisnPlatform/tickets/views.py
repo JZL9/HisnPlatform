@@ -124,6 +124,9 @@ def detail(request, pk):
             if action in TRANSITIONS.get((ticket.status, by_consultant), {}):
                 transition(ticket, request.user, by_consultant, action)
                 return redirect(detail_route, pk=pk)
+            if not by_consultant and action == "simulate_payment":
+                payments.simulate_payment(ticket, request.user)
+                return redirect(detail_route, pk=pk)
             if not by_consultant and ticket.status == Ticket.Status.QUOTED and action in {"pay", "cancel", "refresh_payment"}:
                 try:
                     if action == "cancel":

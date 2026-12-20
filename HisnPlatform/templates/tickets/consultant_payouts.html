@@ -3,12 +3,16 @@
 {% block title %}{% translate "Payouts" %}{% endblock %}
 {% block app_content %}
   <h1 class="h3">{% translate "Payouts" %}</h1>
+  {% if demo_payouts %}
+  <p class="text-body-secondary">{% translate "These are simulated payouts. Closing a paid demo ticket adds its earnings here. No bank details are needed and no money moves." %}</p>
+  {% else %}
   <p class="text-body-secondary">{% if automatic %}{% translate "When a consultation closes, HISN keeps a 20% fee and sends you the rest automatically to your bank account. It usually arrives within minutes on working days." %}{% else %}{% translate "When a consultation closes, HISN keeps a 20% fee and sends you the rest by bank transfer." %}{% endif %}</p>
   <section class="card mb-4" aria-labelledby="bankTitle"><div class="card-body">
     <h2 class="h5" id="bankTitle">{% translate "Bank details" %}</h2>
     {% if account %}<p data-payout-account>{{ account.holder_name }} · {{ account.bank_name }} · <bdi dir="ltr">{{ account.masked_iban }}</bdi></p>{% endif %}
     <form method="post" autocomplete="off">{% csrf_token %}{% include "partials/_form.html" %}<button class="btn btn-primary" type="submit">{% if account %}{% translate "Replace bank details" %}{% else %}{% translate "Save bank details" %}{% endif %}</button></form>
   </div></section>
+  {% endif %}
   <h2 class="h5">{% translate "Earnings" %}</h2>
   {% if payouts %}
     <div class="table-responsive"><table class="table align-middle">

@@ -1,5 +1,5 @@
 from urllib.parse import urlsplit
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
@@ -97,6 +97,13 @@ def reconcile(ticket, actor):
         return False
     checkout = _fetch_checkout(payment, ticket)
     return _reconcile_checkout(ticket, payment, checkout, actor)
+
+
+def simulate_payment(ticket, actor):
+    if not ticket.organization.is_demo or ticket.status != Ticket.Status.QUOTED or ticket.is_paid:
+        raise PermissionDenied
+    TicketPayment.objects.create(ticket=ticket, checkout_id=uuid4(), paid_at=timezone.now())
+    change_status(ticket, actor, Ticket.Status.IN_PROGRESS, "demo_payment", amount_halalas=ticket.quote_halalas)
 
 
 def _reconcile_checkout(ticket, payment, checkout, actor):

@@ -1,6 +1,7 @@
 from django import forms
+from django.conf import settings
 from django.contrib import messages
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
@@ -10,6 +11,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from consultants.decorators import consultant_required
 from consultants.forms import BootstrapFormMixin
+from core.demo_extras import DEMO_CONSULTANT
 from core.flags import flag_required
 from staff.decorators import staff_required
 
@@ -39,6 +41,13 @@ class PayoutAccountForm(BootstrapFormMixin, forms.Form):
 @consultant_required
 @require_http_methods(["GET", "POST"])
 def consultant_payouts(request):
+    if settings.DEMO_MODE_ENABLED and request.user.get_username() == DEMO_CONSULTANT:
+        if request.method == "POST":
+            raise PermissionDenied
+        rows = Payout.objects.filter(ticket__consultant__user=request.user, ticket__organization__is_demo=True)
+        return render(request, "tickets/consultant_payouts.html", {
+            "payouts": rows.select_related("ticket").order_by("-created_at"), "demo_payouts": True,
+        })
     account = PayoutAccount.objects.filter(user=request.user).first()
     form = PayoutAccountForm(request.POST or None, initial={
         "holder_name": account.holder_name, "bank_name": account.bank_name, "mobile": account.mobile,

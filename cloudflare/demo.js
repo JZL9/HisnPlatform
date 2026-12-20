@@ -15,7 +15,7 @@ export class HisnDemoContainer extends HisnContainer {
       HISN_DEMO_MODE: "true",
       HISN_JOBS_RUN_INLINE: "true",
       HISN_CACHE: "database",
-      HISN_FLAGS_ON: "landing_v2,extension",
+      HISN_FLAGS_ON: "landing_v2,extension,marketplace",
       HISN_FLAGS_OFF: "staff_console",
       DJANGO_DEBUG: "false",
       DJANGO_ALLOWED_HOSTS: new URL(HISN_SITE_URL).host,

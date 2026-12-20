@@ -38,9 +38,12 @@ class ProfileForm(BootstrapFormMixin, forms.ModelForm):
 
     field_order = ["photo_upload", "remove_photo"]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, demo_profile=False, **kwargs):
         super().__init__(*args, **kwargs)
-        if not (self.instance and self.instance.has_photo):
+        if demo_profile:
+            for field in ("photo_upload", "remove_photo", "portfolio_url", "website_url"):
+                del self.fields[field]
+        elif not (self.instance and self.instance.has_photo):
             del self.fields["remove_photo"]
         else:
             self.fields["remove_photo"].widget.attrs["class"] = "form-check-input"

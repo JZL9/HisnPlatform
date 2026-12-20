@@ -7037,6 +7037,24 @@ msgstr "أنت في العرض التجريبي كمستشار. كل ما هنا
 msgid "Account holder name"
 msgstr "اسم صاحب الحساب"
 
+msgid "Sample profile saved. It is visible in the demo directory."
+msgstr "تم حفظ الملف التجريبي، وهو ظاهر في دليل العرض التجريبي."
+
+msgid "This profile is shared in the demo. Use sample details only. Saved changes appear in the demo directory immediately."
+msgstr "هذا الملف مشترك في العرض التجريبي. استخدم بيانات وهمية فقط. تظهر التغييرات المحفوظة فورًا في دليل العرض التجريبي."
+
+msgid "Save sample profile"
+msgstr "احفظ الملف التجريبي"
+
+msgid "Accept the quote to practice paying. No money moves in the demo."
+msgstr "اقبل العرض لتجربة الدفع. لا تُحوَّل أي أموال في العرض التجريبي."
+
+msgid "Simulate payment"
+msgstr "حاكِ الدفع"
+
+msgid "These are simulated payouts. Closing a paid demo ticket adds its earnings here. No bank details are needed and no money moves."
+msgstr "هذه تحويلات تجريبية. تظهر الأرباح هنا عند إغلاق طلب تجريبي مدفوع. لا حاجة إلى بيانات بنكية ولا تُحوَّل أي أموال."
+
 msgid ""
 "After a consultation closes, HISN keeps its commission and sends you the "
 "rest by bank transfer."

@@ -69,14 +69,18 @@ def change_status(ticket, actor, next_status, action, **detail):
 
 def record_payout(ticket, actor, gross):
     commission = int((gross * get_setting("commission_percent") / 100).quantize(1, rounding=ROUND_HALF_UP))
+    demo = ticket.organization.is_demo
     payout = Payout.objects.create(
         ticket=ticket, gross_halalas=gross, commission_halalas=commission, net_halalas=gross - commission,
+        status=Payout.Status.PAID if demo else Payout.Status.OWED,
+        paid_at=timezone.now() if demo else None, bank_reference=f"DEMO-{ticket.pk}" if demo else "",
     )
     audit(ticket.organization, actor, "marketplace.payout.recorded", ticket.pk,
           gross_halalas=gross, commission_halalas=commission, net_halalas=payout.net_halalas, currency="SAR")
-    from .payout_jobs import queue_send
+    if not demo:
+        from .payout_jobs import queue_send
 
-    queue_send(payout)
+        queue_send(payout)
 
 
 def open_dispute(ticket, actor, reason):

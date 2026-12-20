@@ -12,10 +12,12 @@
       <p><span class="badge text-bg-secondary">{{ profile.get_status_display }}</span></p>
       {% if profile.decision_reason %}<p>{{ profile.decision_reason|linebreaksbr }}</p>{% endif %}
     {% endif %}
-    {% if profile.status == "pending" %}
+    {% if profile.status == "pending" and not demo_profile %}
       <p>{% translate "HISN is reviewing your profile. Your application is hidden from the directory during review." %}</p>
     {% else %}
-      {% if profile.status == "verified" %}
+      {% if demo_profile %}
+        <p>{% translate "This profile is shared in the demo. Use sample details only. Saved changes appear in the demo directory immediately." %}</p>
+      {% elif profile.status == "verified" %}
         <p>{% translate "Saving changes hides your profile until HISN approves it again." %}</p>
       {% endif %}
       <form method="post" enctype="multipart/form-data">
@@ -26,8 +28,12 @@
         </div>
         {% include "partials/_form.html" %}
         <div class="d-flex flex-wrap gap-2">
-          <button class="btn btn-primary" name="action" value="submit">{% translate "Submit for verification" %}</button>
-          <button class="btn btn-outline-secondary" name="action" value="save">{% translate "Save draft" %}</button>
+          {% if demo_profile %}
+            <button class="btn btn-primary" name="action" value="save">{% translate "Save sample profile" %}</button>
+          {% else %}
+            <button class="btn btn-primary" name="action" value="submit">{% translate "Submit for verification" %}</button>
+            <button class="btn btn-outline-secondary" name="action" value="save">{% translate "Save draft" %}</button>
+          {% endif %}
         </div>
       </form>
     {% endif %}

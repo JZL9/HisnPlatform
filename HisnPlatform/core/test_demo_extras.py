@@ -35,6 +35,27 @@ class DemoConsultantTests(TestCase):
         self.assertRedirects(response, reverse("consultants:home"), fetch_redirect_response=False)
         self.assertEqual(self.client.get(reverse("consultants:home")).status_code, 200)
 
+    @override_settings(DEMO_MODE_ENABLED=True, HISN_FLAGS_ON=["marketplace"])
+    def test_sample_profile_changes_keep_the_consultant_in_the_directory(self):
+        from django.urls import reverse
+
+        from consultants.models import ConsultantProfile
+        from core.demo_extras import seed_consultant
+
+        user = seed_consultant()
+        self.client.force_login(user)
+        profile_url = reverse("consultants:home")
+        response = self.client.post(profile_url, {
+            "action": "save", "display_name": "Sample Consultant", "years_experience": 12,
+            "bio": "Sample consultant biography.", "specialties": "Web security",
+            "languages": "Arabic, English", "availability": "Weekdays",
+            "website_url": "https://example.com",
+        })
+        self.assertRedirects(response, profile_url)
+        profile = ConsultantProfile.public().get(user=user)
+        self.assertEqual(profile.display_name, "Sample Consultant")
+        self.assertEqual(profile.website_url, "")
+
     def test_sar_filter(self):
         from core.templatetags.hisn import sar
 

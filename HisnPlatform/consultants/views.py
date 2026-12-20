@@ -1,6 +1,7 @@
 from functools import partial
 
 from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -14,6 +15,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_http_methods, require_safe
 
+from core.demo_extras import DEMO_CONSULTANT
 from core.flags import flag_enabled, flag_required
 from organizations.models import Role
 from organizations.tenancy import workspace_required
@@ -37,31 +39,36 @@ def home(request):
         if request.method == "POST":
             raise Http404
         return render(request, "consultants/home.html")
+    demo_profile = settings.DEMO_MODE_ENABLED and request.user.get_username() == DEMO_CONSULTANT
     if request.method == "POST":
         with transaction.atomic():
             get_user_model().objects.select_for_update().get(pk=request.user.pk)
             profile = ConsultantProfile.objects.select_for_update().filter(user=request.user).first()
-            if profile and profile.status == ConsultantProfile.Status.PENDING:
+            if not demo_profile and profile and profile.status == ConsultantProfile.Status.PENDING:
                 return HttpResponse(_("Your profile is already in review."), status=409)
             action = request.POST.get("action")
             if action not in {"save", "submit"}:
                 return HttpResponseBadRequest(_("Choose how to save your profile."))
-            form = ProfileForm(request.POST, request.FILES, instance=profile)
+            form = ProfileForm(request.POST, request.FILES, instance=profile, demo_profile=demo_profile)
             if form.is_valid():
                 profile = form.save(commit=False)
                 profile.user = request.user
                 profile.status = ConsultantProfile.Status.DRAFT
                 profile.decision_reason = ""
-                if action == "submit":
+                if demo_profile:
+                    profile.status = ConsultantProfile.Status.VERIFIED
+                elif action == "submit":
                     profile.status = ConsultantProfile.Status.PENDING
                 profile.save()
-                if action == "submit":
+                if demo_profile:
+                    messages.success(request, _("Sample profile saved. It is visible in the demo directory."))
+                elif action == "submit":
                     services.create_item(VERIFICATION_KIND, profile.display_name, subject=profile)
                 return redirect("consultants:home")
     else:
         profile = ConsultantProfile.objects.filter(user=request.user).first()
-        form = ProfileForm(instance=profile)
-    return render(request, "consultants/profile.html", {"profile": profile, "form": form})
+        form = ProfileForm(instance=profile, demo_profile=demo_profile)
+    return render(request, "consultants/profile.html", {"profile": profile, "form": form, "demo_profile": demo_profile})
 
 
 def _directory(request, workspace=False):
