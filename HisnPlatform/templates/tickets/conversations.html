@@ -1,0 +1,78 @@
+{% extends "app_base.html" %}
+{% load i18n hisn %}
+{% block title %}{% if ticket %}{{ ticket.title }} · {% endif %}{% translate "Conversations" %}{% endblock %}
+{% block app_content %}
+  <h1 class="h3 mb-3">{% translate "Conversations" %}</h1>
+  {% if not ticket %}
+    {% translate "No conversations yet" as empty_title %}
+    {% if user.is_consultant %}{% translate "Each consultation ticket gets its own conversation with the client. They appear here when a company sends you a request." as empty_text %}{% else %}{% translate "Each consultation ticket gets its own conversation with the consultant." as empty_text %}{% endif %}
+    {% include "partials/_empty_state.html" with title=empty_title text=empty_text %}
+  {% else %}
+  <div class="chat-shell" data-chat-shell>
+    <nav class="glass chat-list" aria-label="{% translate 'Conversations' %}" data-chat-list>
+      {% for item in items %}
+        <a href="{% url route item.pk %}"{% if item.pk == ticket.pk %} aria-current="page"{% endif %} data-conversation="{{ item.pk }}">
+          <span class="who">
+            <span class="text-truncate">{% if by_consultant %}{{ item.organization.name }}{% else %}{{ item.consultant.display_name }}{% endif %}</span>
+            {% if item.pk in waiting %}<span class="chat-dot" title="{% translate 'Your turn' %}"><span class="visually-hidden">{% translate "Your turn" %}</span></span>{% endif %}
+          </span>
+          <span class="d-block small text-break">{{ item.title }}</span>
+          <span class="preview">{{ item.last_body|default:"" }}</span>
+          <span class="d-flex justify-content-between small text-muted-hisn mt-1"><span>{{ item.get_status_display }}</span>{% if item.last_at %}<time datetime="{{ item.last_at|date:'c' }}">{{ item.last_at|date:"j M" }}</time>{% endif %}</span>
+        </a>
+      {% endfor %}
+    </nav>
+
+    <section class="glass chat-pane" aria-labelledby="chatTitle" data-chat-pane="{{ ticket.pk }}">
+      <header class="chat-head">
+        <div class="min-w-0">
+          <h2 class="h5 mb-1 text-break" id="chatTitle">{{ ticket.title }}</h2>
+          <p class="small text-muted-hisn mb-0">
+            {% if by_consultant %}{{ ticket.organization.name }}{% else %}{{ ticket.consultant.display_name }}{% endif %}
+            · <span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span>
+            {% if ticket.quote_halalas %} · {% riyal ticket.quote_halalas|sar %}{% endif %}
+          </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          {% if actions %}
+            <form method="post" class="d-flex gap-2">
+              {% csrf_token %}
+              {% for action, label in actions %}
+                <button class="btn btn-sm {% if action == 'decline' or action == 'reopen' %}btn-outline-secondary{% else %}btn-primary{% endif %}" name="action" value="{{ action }}">{{ label }}</button>
+              {% endfor %}
+            </form>
+          {% endif %}
+          <a class="btn btn-sm btn-outline-secondary" href="{{ detail_url }}">{% translate "Ticket details" %}</a>
+        </div>
+      </header>
+
+      <div class="chat-thread" data-chat-thread aria-live="polite"
+           {% if live %}hx-get="{% url route ticket.pk %}?part=thread" hx-trigger="every 10s" hx-swap="innerHTML"{% endif %}>
+        {% include "tickets/_thread.html" %}
+      </div>
+
+      {% if quote_form %}
+        <form method="post" class="chat-compose" data-quote-form>
+          {% csrf_token %}
+          <p class="small mb-2">{% translate "Accept this request by sending a fixed price. The client pays it before the conversation continues." %}</p>
+          {% include "partials/_form.html" with form=quote_form %}
+          <button class="btn btn-primary" name="action" value="accept">{% translate "Accept and send quote" %}</button>
+        </form>
+      {% elif message_form %}
+        <form method="post" class="chat-compose" data-chat-compose>
+          {% csrf_token %}
+          {% include "partials/_form.html" with form=message_form %}
+          <button class="btn btn-primary" name="action" value="message">{% translate "Send message" %}</button>
+        </form>
+      {% else %}
+        <p class="chat-note mb-0" data-chat-note>
+          {% if ticket.status == 'quoted' %}{% if by_consultant %}{% translate "Quote sent. The conversation opens once the client pays." %}{% else %}{% translate "Pay the quote from the ticket details to open the conversation." %}{% endif %}
+          {% elif ticket.status == 'requested' %}{% translate "Waiting for the consultant to accept and send a quote." %}
+          {% elif not can_write %}{% translate "You can read this conversation but not reply." %}
+          {% else %}{% translate "This conversation is closed." %}{% endif %}
+        </p>
+      {% endif %}
+    </section>
+  </div>
+  {% endif %}
+{% endblock %}

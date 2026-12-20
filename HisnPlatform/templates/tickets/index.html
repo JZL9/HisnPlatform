@@ -2,22 +2,39 @@
 {% load i18n %}
 {% block title %}{% translate "Consultation tickets" %}{% endblock %}
 {% block app_content %}
-  <h1 class="h3">{% translate "Consultation tickets" %}</h1>
-  {% if user.is_consultant %}
-    <p><a href="{% url 'consultants:home' %}">{% translate "Consultant profile" %}</a></p>
-  {% else %}
-    <p><a href="{% url 'consultants:workspace_directory' %}">{% translate "Find a consultant" %}</a></p>
-  {% endif %}
+  {% if user.is_consultant %}{% url 'consultants:consultant_tickets:index' as list_url %}{% else %}{% url 'tickets:index' as list_url %}{% endif %}
+  <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+    <h1 class="h3 mb-0">{% translate "Consultation tickets" %}</h1>
+    {% if user.is_consultant %}
+      <a href="{% url 'consultants:consultant_tickets:conversations' %}">{% translate "Open conversations" %}</a>
+    {% else %}
+      <a href="{% url 'consultants:workspace_directory' %}">{% translate "Find a consultant" %}</a>
+    {% endif %}
+  </div>
+  <nav aria-label="{% translate 'Filter tickets by status' %}">
+    <ul class="ticket-tabs" data-ticket-tabs>
+      <li><a href="{{ list_url }}"{% if not tab %} aria-current="page"{% endif %}>{% translate "All" %} <span class="count">{{ total }}</span></a></li>
+      {% for key, label, count in tabs %}
+        {% if count or tab == key %}<li><a href="{{ list_url }}?tab={{ key }}"{% if tab == key %} aria-current="page"{% endif %} data-tab="{{ key }}">{{ label }} <span class="count">{{ count }}</span></a></li>{% endif %}
+      {% endfor %}
+    </ul>
+  </nav>
   <ul class="list-group">
     {% for ticket in page %}
-      <li class="list-group-item d-flex flex-wrap justify-content-between gap-2">
-        <div>
+      <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="min-w-0">
           <a href="{% if user.is_consultant %}{% url 'consultants:consultant_tickets:detail' ticket.pk %}{% else %}{% url 'tickets:detail' ticket.pk %}{% endif %}" class="fw-semibold text-break">{{ ticket.title }}</a>
-          <div class="small text-body-secondary">{% if user.is_consultant %}{{ ticket.organization.name }}{% else %}{% include "consultants/_avatar.html" with consultant=ticket.consultant size="sm" decorative=True %} {{ ticket.consultant.display_name }}{% endif %}</div>
+          <div class="small text-body-secondary">{% if user.is_consultant %}{{ ticket.organization.name }}{% else %}{% include "consultants/_avatar.html" with consultant=ticket.consultant size="sm" decorative=True %} {{ ticket.consultant.display_name }}{% endif %} · <time datetime="{{ ticket.updated_at|date:'c' }}">{{ ticket.updated_at|date:"j M" }}</time></div>
         </div>
-        <div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if ticket.pk in waiting %}<span class="badge text-bg-danger" data-waiting>{% translate "Your turn" %}</span>{% endif %}
           <span class="badge text-bg-secondary">{{ ticket.get_status_display }}</span>
           {% if ticket.stuck_reason %}<span class="badge text-bg-warning">{% translate "With customer service" %}</span>{% endif %}
+          {% if user.is_consultant and ticket.status == 'requested' %}
+            <a class="btn btn-sm btn-primary" href="{% url 'consultants:consultant_tickets:conversation' ticket.pk %}" data-accept="{{ ticket.pk }}">{% translate "Review and quote" %}</a>
+          {% else %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% if user.is_consultant %}{% url 'consultants:consultant_tickets:conversation' ticket.pk %}{% else %}{% url 'tickets:conversation' ticket.pk %}{% endif %}">{% translate "Conversation" %}</a>
+          {% endif %}
         </div>
       </li>
     {% empty %}

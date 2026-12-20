@@ -32,7 +32,8 @@ class DemoConsultantTests(TestCase):
 
         seed_consultant()
         response = self.client.post(reverse("core:demo_login"), {"role": "consultant"})
-        self.assertRedirects(response, reverse("consultants:home"), fetch_redirect_response=False)
+        self.assertRedirects(response, reverse("consultants:overview"), fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse("consultants:overview")).status_code, 200)
         self.assertEqual(self.client.get(reverse("consultants:home")).status_code, 200)
 
     @override_settings(DEMO_MODE_ENABLED=True, HISN_FLAGS_ON=["marketplace"])

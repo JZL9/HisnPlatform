@@ -6,6 +6,8 @@ app_name = "tickets"
 
 participant_patterns = [
     path("", views.index, name="index"),
+    path("messages/", views.conversations, name="conversations"),
+    path("messages/<int:pk>/", views.conversations, name="conversation"),
     path("<int:pk>/", views.detail, name="detail"),
 ]
 

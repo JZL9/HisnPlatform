@@ -25,6 +25,18 @@ def flag(name):
 
     return flag_enabled(name)
 
+@register.simple_tag(takes_context=True)
+def consultant_waiting(context):
+    """How many of the signed-in consultant's tickets are waiting on them (sidebar badge)."""
+    request = context.get("request")
+    if request is None or not request.user.is_authenticated or not request.user.is_consultant:
+        return 0
+    from tickets.models import Ticket
+    from tickets.views import waiting_on_me
+
+    return Ticket.objects.filter(waiting_on_me(True), consultant__user=request.user).count()
+
+
 RESULT_BADGES = {
     "pass": ("text-bg-success", "✓", _("Pass")),
     "fail": ("text-bg-danger", "✕", _("Needs attention")),

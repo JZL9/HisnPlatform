@@ -651,3 +651,28 @@
     measure();
   }
 })();
+
+/* Ticket conversations: keep the newest message in view, and do not refresh the thread while
+   someone is writing a report or a reply (the poll would wipe what they typed). */
+(function () {
+  function toBottom(thread) {
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    toBottom(document.querySelector("[data-chat-thread]"));
+  });
+  document.addEventListener("htmx:beforeRequest", function (event) {
+    var thread = event.detail.elt;
+    if (!thread.matches || !thread.matches("[data-chat-thread]")) return;
+    var compose = document.querySelector("[data-chat-compose] textarea");
+    if (thread.querySelector("details[open]") || (compose && document.activeElement === compose && compose.value)) {
+      event.preventDefault();
+      return;
+    }
+    thread.dataset.atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40 ? "1" : "";
+  });
+  document.addEventListener("htmx:afterSwap", function (event) {
+    var thread = event.detail.elt;
+    if (thread.matches && thread.matches("[data-chat-thread]") && thread.dataset.atBottom) toBottom(thread);
+  });
+})();

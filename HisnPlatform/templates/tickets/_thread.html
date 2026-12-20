@@ -1,0 +1,21 @@
+{% load i18n %}
+{% for entry in thread %}
+  <article class="bubble{% if entry.by_consultant == by_consultant %} mine{% endif %}" data-message="{{ entry.pk }}">
+    <p class="meta mb-0">{% if entry.by_consultant %}{{ ticket.consultant.display_name }}{% else %}{{ ticket.organization.name }}{% endif %} · <time datetime="{{ entry.created_at|date:'c' }}">{{ entry.created_at|date:"j M, H:i" }}</time></p>
+    <p class="text-break mb-0">{{ entry.body|linebreaksbr }}</p>
+    {% if can_report and entry.author_id != request.user.pk %}
+      <details class="mt-1 small" data-report-message="{{ entry.pk }}">
+        <summary>{% translate "Report this message" %}</summary>
+        <form method="post" action="{% url 'moderation:report' 'tickets.ticketmessage' entry.pk %}" class="mt-2">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url route ticket.pk %}">
+          <label class="form-label" for="report-{{ entry.pk }}">{% translate "What is wrong with this message?" %}</label>
+          <textarea class="form-control form-control-sm mb-2" id="report-{{ entry.pk }}" name="reason" rows="2" maxlength="500" required></textarea>
+          <button class="btn btn-sm btn-outline-danger" type="submit">{% translate "Send report" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </article>
+{% empty %}
+  <p class="text-muted-hisn small mb-0">{% translate "No messages yet." %}</p>
+{% endfor %}
