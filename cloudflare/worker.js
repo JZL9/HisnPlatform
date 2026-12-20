@@ -38,8 +38,17 @@ export class HisnContainer extends DurableObject {
 
   async startAndWait() {
     const container = this.ctx.container;
+    // A container keeps the image and settings it started with, and the job cron keeps it
+    // from ever going idle, so replace it once after each new deploy.
+    const version = this.env.CF_VERSION_METADATA?.id;
+    if (container.running && version && (await this.ctx.storage.get("containerVersion")) !== version) {
+      const exited = container.monitor().catch(() => {});
+      await container.destroy();
+      await Promise.race([exited, scheduler.wait(30_000)]);
+    }
     if (!container.running) {
       container.start(this.startOptions(container));
+      if (version) await this.ctx.storage.put("containerVersion", version);
     }
     await container.setInactivityTimeout(IDLE_MS);
     const port = container.getTcpPort(8000);
