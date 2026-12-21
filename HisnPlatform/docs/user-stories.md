@@ -45,7 +45,7 @@ Status key: `done` built and covered by automated tests with fixtures or mocks, 
 | O6 | As an owner, I want to accept a risk for a limited time. | Only owners can accept; a reason and an end date of at most 180 days are required; the finding reopens when the exception ends. | done |
 | O7 | As an owner, I want to subscribe to a paid plan. | Consent is recorded, the amount comes from the server, access starts only after HISN confirms the subscription with Moyasar. | blocked (sandbox keys needed) |
 | O8 | As an owner, I want alerts on Telegram. | The chat is linked with a one-time code; messages contain no customer details. | blocked (bot token needed) |
-| A4 | As an analyst, I want a plain-language explanation of a finding. | Uses only the control code and result; falls back to built-in guidance when unavailable; capped at USD 5 overall. | blocked (key needed), fallback done |
+| A4 | As an analyst, I want a plain-language explanation of a finding. | Uses only the control code and result; falls back to built-in guidance when unavailable; capped at USD 5 overall. | done (see S2) |
 | A5 | As an analyst, I want to export findings to CSV. | Only this workspace; spreadsheet formulas are neutralized; the export is audited. | done |
 
 ## Platform operator
@@ -81,3 +81,41 @@ Plan: `docs/specs/phase-0.5.md`.
 | UX5 | As a company on a smaller plan, I want to see what an upgrade unlocks without pop-ups. | Locked nav items show a lock and an Upgrade link; direct URLs return 403 with the same hint. | done (`core/test_shells.py`, `billing/test_gating.py`) |
 | UX6 | As the team, we want visual proof on phones, tablets and desktops. | Screenshots at 360/768/1440 px in AR/EN, light/dark; Lighthouse for `/`. | not done (see readiness) |
 | F05-3 | As an Arabic-speaking user, I want every new screen in Arabic. | No string in templates or code is missing from `locale/ar`. | done (`core/test_i18n.py`) |
+
+## HISN 2.0 — Security checks
+
+| ID | Story | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| S1 | As an owner, I want a quick scan now and a full scan by plan, with a security score. | Quick scan skips private-file probes; probes for `/.env` and `/.git` run only on a proven domain; the score is weighted and shown only at 60% coverage or more; HISN never requests private or internal addresses. | done (`domains/test_scan_tiers.py`, `domains/test_surface_checks.py`) |
+| S2 | As an owner, I want the scan report explained in plain Arabic or English. | AI analysis of the results with a token and budget cap; built-in explanations when AI is off, out of budget or fails, so the report always renders. | done (`domains/test_scan_report.py`, `core/test_ai_gateway.py`) |
+| S3 | As an owner, I want fix steps written for my DNS provider. | Guides for Cloudflare, GoDaddy, Namecheap, Route 53, Google Cloud DNS, Azure DNS, Hostinger and Wix. | done (`findings/test_guides.py`, `domains/test_guidance.py`) |
+
+## HISN 2.0 — Pentest
+
+| ID | Story | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| PT1 | As an owner, I want to authorize a pentest before it runs. | Rules of engagement are signed for a proven domain and a time window; nothing runs outside that window; viewers cannot start runs. | done (`pentest/test_safeguards.py`) |
+| PT2 | As an owner, I want the scanner to touch only my domain. | ZAP sits on an internal network; its only way out is the scope gate; the gate allows a CONNECT to the signed host on port 443 at the address pinned at run start, with a public IP and a matching SNI, and refuses everything else; refusals are recorded on the run. | done (`pentest/test_scope_gate.py`) |
+| PT3 | As an owner, I want results I can act on even when a run stops early. | Partial results are kept; duplicates are merged; findings can be confirmed or dismissed; an AI summary ranks the risks with a built-in fallback. | done (`pentest/test_partial_results.py`, `pentest/test_report.py`) |
+| PT4 | As a visitor of the hosted site, I want to know when results are simulated. | With `PENTEST_ENGINE=mock` the pages say the results are a simulation; the real engine needs ZAP and the gate. | done (hosted runs the simulation; live runs from Docker) |
+
+## HISN 2.0 — Email and people
+
+| ID | Story | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| E1 | As an owner, I want incoming mail checked for fraud. | Flags payment-change requests with a mismatched reply-to, lookalike senders, display-name impersonation and risky attachments; an allowlist never hides a forged sender; text inside the email cannot steer the verdict. | done (`mailguard/tests.py`) |
+| E2 | As an owner, I want to train my staff with phishing practice. | The owner acknowledges first; every target domain must be verified or the whole list is refused; the landing page records clicks and has no form; results by department and person, including repeat clickers. | done (`awareness/tests.py`) |
+| E3 | As an owner, I want to know when someone registers a name like mine. | Typos, look-alike letters and TLD swaps are watched, plus certificate transparency; an alert is sent once per stage, not daily. | done (`brandwatch/tests.py`) |
+| E4 | As an owner, I want to hear when my domain appears in a data breach. | One alert per new breach; secrets are discarded; only verified domains of this workspace. | done (`breaches/tests.py`) |
+| E5 | As an employee, I want my browser to warn me on suspicious sites. | The HISN Site Guard extension activates with a key and a seat; trusted sites and their subdomains are never warned; access follows the subscription. | done (`extension/tests.py`) |
+
+## HISN 2.0 — Consultants
+
+| ID | Story | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| C1 | As an owner, I want to request help from a verified consultant. | Directory of verified consultants with ratings; a ticket goes to one consultant; payment is taken before work starts; 20% commission on payout. | done (`tickets/tests.py`, `tickets/test_payouts.py`) |
+| C2 | As a consultant, I want an overview of my work when I sign in. | Verified consultants land on the overview; counts of new, in progress, awaiting confirmation and solved; what waits for my reply; earnings owed and paid; my rating. | done (`tickets/test_consultant_workspace.py`) |
+| C3 | As a consultant, I want to accept a request from the conversation. | Accept with a fixed quote or decline; the chat opens only after the client pays; payment stays on the ticket page. | done (`tickets/test_consultant_workspace.py`) |
+| C4 | As a consultant or owner, I want one inbox of conversations, one per ticket. | List beside the chat with a "your turn" marker; refreshes every 10 seconds and pauses while typing; viewers read but cannot write; another consultant's ticket returns 404. | done (`tickets/test_consultant_workspace.py`) |
+| C5 | As the platform, I want reviews and messages kept civil. | Abusive Arabic or English text is held for a person, never deleted by AI alone; payment outside HISN is always held; hiding or deleting needs a reason and is audited. | done (`moderation/tests.py`) |
+

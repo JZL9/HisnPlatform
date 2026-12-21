@@ -410,6 +410,7 @@ backups and restore, and what to do when something breaks:
 
 | Document | What it covers |
 | --- | --- |
+| [User stories](HisnPlatform/docs/user-stories.md) | Who uses HISN, what they need and how we check it |
 | [UML](HisnPlatform/docs/uml.md) | Models and flows |
 | [Wireframes](HisnPlatform/docs/wireframes/README.md) | Screen designs |
 
